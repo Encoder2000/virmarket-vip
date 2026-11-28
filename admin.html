@@ -614,50 +614,53 @@
         html.theme-light .erp-sort-th.is-sorted .erp-sort-indicator {
             color: #3F6212 !important;
         }
+        html, body {
+            overflow-x: clip;
+        }
     </style>
 </head>
 <body class="text-zinc-100 font-sans antialiased min-h-screen flex flex-col selection:bg-acid selection:text-obsidian">
 
     <!-- Barra Superior -->
     <header class="sticky top-0 z-40 bg-obsidian shadow-lg border-b border-obsidian-border">
-        <div class="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-1.5 sm:gap-3">
-            <div class="flex items-center space-x-2 sm:space-x-2.5 min-w-0 shrink-0">
+        <div class="max-w-7xl mx-auto px-2.5 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-3">
+            <div class="flex items-center gap-2 sm:gap-2.5 min-w-0 flex-1">
                 <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-acid text-obsidian flex items-center justify-center font-display font-bold text-base sm:text-lg shrink-0">
                     V
                 </div>
                 <div class="leading-none min-w-0">
-                    <span class="font-display text-xs sm:text-base md:text-lg font-bold tracking-tight uppercase text-white whitespace-nowrap block">VIR<span class="text-acid">MARKET</span> STUDIO</span>
-                    <span class="hidden sm:block font-mono text-[10px] sm:text-xs uppercase tracking-wider text-zinc-400 mt-0.5 truncate">Gestión de Drops &amp; Asistente Vinted</span>
+                    <span class="font-display text-[11px] sm:text-base md:text-lg font-bold tracking-tight uppercase text-white truncate block">VIR<span class="text-acid">MARKET</span> STUDIO</span>
+                    <span class="hidden md:block font-mono text-[10px] sm:text-xs uppercase tracking-wider text-zinc-400 mt-0.5 truncate">Gestión de Drops &amp; Asistente Vinted</span>
                 </div>
             </div>
 
             <div class="flex items-center gap-1 sm:gap-2 shrink-0">
                 <!-- Accesos directos al ecosistema (restringidos: solo visibles tras autenticación) -->
                 <div id="headerNavLinks" class="hidden items-center gap-1 sm:gap-1.5">
-                    <a href="./?landing=1" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 px-2 sm:px-2.5 py-1.5 rounded-lg bg-obsidian-elevated border border-zinc-800 hover:border-acid/60 text-xs text-zinc-200 transition-colors group shrink-0" title="Ver Landing Page de Captación QR">
+                    <a href="./?landing=1" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 px-1.5 sm:px-2.5 py-1.5 rounded-lg bg-obsidian-elevated border border-zinc-800 hover:border-acid/60 text-xs text-zinc-200 transition-colors group shrink-0" title="Ver Landing Page de Captación QR">
                         <i aria-hidden="true" data-lucide="globe" class="w-3.5 h-3.5 text-acid group-hover:scale-110 transition-transform"></i>
                         <span class="hidden lg:inline">Landing Page</span>
                     </a>
-                    <a href="tarjeta_qr.html" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 px-2 sm:px-2.5 py-1.5 rounded-lg bg-obsidian-elevated border border-zinc-800 hover:border-acid/60 text-xs text-zinc-200 transition-colors group shrink-0" title="Ver e imprimir Tarjetas de Agradecimiento QR">
+                    <a href="tarjeta_qr.html" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 px-1.5 sm:px-2.5 py-1.5 rounded-lg bg-obsidian-elevated border border-zinc-800 hover:border-acid/60 text-xs text-zinc-200 transition-colors group shrink-0" title="Ver e imprimir Tarjetas de Agradecimiento QR">
                         <i aria-hidden="true" data-lucide="qr-code" class="w-3.5 h-3.5 text-acid group-hover:scale-110 transition-transform"></i>
                         <span class="hidden lg:inline">Tarjetas QR</span>
                     </a>
-                    <a id="liveShowroomLink" href="./?escaparate=1" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 px-2 sm:px-2.5 py-1.5 rounded-lg bg-obsidian-elevated border border-zinc-800 hover:border-acid/60 text-xs text-zinc-200 transition-colors group shrink-0" title="Ver Escaparate VIP Activo">
+                    <a id="liveShowroomLink" href="./?escaparate=1" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 px-1.5 sm:px-2.5 py-1.5 rounded-lg bg-obsidian-elevated border border-zinc-800 hover:border-acid/60 text-xs text-zinc-200 transition-colors group shrink-0" title="Ver Escaparate VIP Activo">
                         <i aria-hidden="true" data-lucide="shopping-bag" class="w-3.5 h-3.5 text-acid group-hover:scale-110 transition-transform"></i>
                         <span class="hidden lg:inline">Escaparate</span>
                     </a>
-                    <button id="headerVersionBadgeBtn" type="button" class="inline-flex items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-lg bg-obsidian-elevated border border-zinc-800 hover:border-acid/60 font-mono text-[11px] font-bold text-acid transition-colors cursor-pointer whitespace-nowrap shrink-0" title="Ver Control de Versiones y Changelog">
-                        <i aria-hidden="true" data-lucide="git-branch" class="w-3.5 h-3.5 shrink-0"></i>
+                    <button id="headerVersionBadgeBtn" type="button" class="inline-flex items-center gap-1 px-1.5 sm:px-2.5 py-1.5 rounded-lg bg-obsidian-elevated border border-zinc-800 hover:border-acid/60 font-mono text-[10px] sm:text-[11px] font-bold text-acid transition-colors cursor-pointer whitespace-nowrap shrink-0" title="Ver Control de Versiones y Changelog">
+                        <i aria-hidden="true" data-lucide="git-branch" class="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0"></i>
                         <span id="headerVersionBadgeLabel">v...</span>
                     </button>
                 </div>
-                <button id="themeToggleBtn" type="button" aria-label="Cambiar tema claro u oscuro" title="Cambiar tema (Claro / Oscuro)" class="inline-flex items-center gap-1.5 px-2 sm:px-2.5 py-1.5 rounded-lg bg-obsidian-elevated border border-zinc-800 hover:border-acid/60 font-mono text-[11px] font-semibold text-zinc-200 hover:text-white transition-all cursor-pointer shrink-0">
+                <button id="themeToggleBtn" type="button" aria-label="Cambiar tema claro u oscuro" title="Cambiar tema (Claro / Oscuro)" class="inline-flex items-center gap-1.5 px-1.5 sm:px-2.5 py-1.5 rounded-lg bg-obsidian-elevated border border-zinc-800 hover:border-acid/60 font-mono text-[11px] font-semibold text-zinc-200 hover:text-white transition-all cursor-pointer shrink-0">
                     <i aria-hidden="true" id="themeToggleIcon" data-lucide="sun" class="w-3.5 h-3.5 text-amber-300"></i>
                     <span id="themeToggleLabel" class="hidden lg:inline">Modo Claro</span>
                 </button>
-                <button id="logoutBtn" type="button" class="hidden items-center gap-1.5 px-2 sm:px-2.5 py-1.5 rounded-lg bg-obsidian-elevated border border-zinc-800 hover:border-rose-500/60 text-xs text-zinc-400 hover:text-rose-300 transition-colors shrink-0" title="Cerrar sesión">
+                <button id="logoutBtn" type="button" class="hidden items-center gap-1.5 px-1.5 sm:px-2.5 py-1.5 rounded-lg bg-obsidian-elevated border border-zinc-800 hover:border-rose-500/60 text-xs text-zinc-400 hover:text-rose-300 transition-colors shrink-0" title="Cerrar sesión">
                     <i aria-hidden="true" data-lucide="log-out" class="w-3.5 h-3.5"></i>
-                    <span class="hidden sm:inline">Salir</span>
+                    <span class="hidden md:inline">Salir</span>
                 </button>
             </div>
         </div>
@@ -14376,7 +14379,7 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
                     if (btn) {
                         btn.setAttribute('title', 'Cambiar a modo oscuro');
                         btn.setAttribute('aria-label', 'Cambiar a modo oscuro');
-                        btn.innerHTML = '<i aria-hidden="true" data-lucide="moon" class="w-3.5 h-3.5 text-indigo-500"></i><span class="font-mono text-[11px] font-semibold text-zinc-800 hidden sm:inline">Modo Oscuro</span>';
+                        btn.innerHTML = '<i aria-hidden="true" data-lucide="moon" class="w-3.5 h-3.5 text-indigo-500"></i><span id="themeToggleLabel" class="font-mono text-[11px] font-semibold text-zinc-800 hidden lg:inline">Modo Oscuro</span>';
                     }
                 } else {
                     document.documentElement.classList.remove('theme-light');
@@ -14386,7 +14389,7 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
                     if (btn) {
                         btn.setAttribute('title', 'Cambiar a modo claro');
                         btn.setAttribute('aria-label', 'Cambiar a modo claro');
-                        btn.innerHTML = '<i aria-hidden="true" data-lucide="sun" class="w-3.5 h-3.5 text-amber-300"></i><span class="font-mono text-[11px] font-semibold text-zinc-200 hidden sm:inline">Modo Claro</span>';
+                        btn.innerHTML = '<i aria-hidden="true" data-lucide="sun" class="w-3.5 h-3.5 text-amber-300"></i><span id="themeToggleLabel" class="font-mono text-[11px] font-semibold text-zinc-200 hidden lg:inline">Modo Claro</span>';
                     }
                 }
                 if (window.lucide && typeof lucide.createIcons === 'function') {
