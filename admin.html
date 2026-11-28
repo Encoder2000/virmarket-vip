@@ -1291,7 +1291,7 @@
 
                             <!-- Tarjeta 2: Banco y Saldo -->
                             <div class="p-3.5 rounded-xl bg-obsidian-elevated border border-zinc-800 space-y-1.5">
-                                <div class="flex items-center justify-between text-[11px] font-mono">
+                                <div class="flex items-center justify-between gap-2 text-[11px] font-mono">
                                     <span class="text-zinc-400 uppercase font-bold">Banco (Payouts) &amp; Saldo</span>
                                     <span id="payoutsCountBadge" class="text-emerald-300 font-bold">0 retiros</span>
                                 </div>
@@ -1300,6 +1300,16 @@
                                     <span id="payoutsTotalEur" class="font-display text-lg font-bold text-white tabular-nums">0,00 €</span>
                                 </div>
                                 <p id="walletBalanceSub" class="text-[10px] text-zinc-400 font-mono">Saldo Vinted (21/11): —</p>
+                                <div class="flex items-center justify-between gap-2 pt-1 border-t border-zinc-800/80">
+                                    <button type="button" id="openPayoutsHistoryBtn" class="px-2 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-[10px] font-mono text-zinc-300 hover:text-white flex items-center gap-1 transition-colors">
+                                        <i aria-hidden="true" data-lucide="landmark" class="w-3 h-3 text-emerald-400"></i>
+                                        Ver retiros
+                                    </button>
+                                    <button type="button" id="syncPayoutsGmailBtn" class="px-2 py-1 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 text-[10px] font-mono font-semibold text-emerald-300 flex items-center gap-1 transition-colors" title="Buscar nuevas transferencias CONFIRM-PAYOUT en Gmail">
+                                        <i id="payoutSyncSpinIcon" aria-hidden="true" data-lucide="refresh-cw" class="w-3 h-3"></i>
+                                        Sync Gmail
+                                    </button>
+                                </div>
                             </div>
 
                             <!-- Tarjeta 3: Auditoría Facturas y Promos -->
@@ -3733,6 +3743,52 @@
                         <tbody id="globalExpensesTableBody"></tbody>
                     </table>
                 </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Historial de Retiros al Banco (Payouts Vinted) -->
+    <div id="payoutsHistoryModal" role="dialog" aria-modal="true" aria-labelledby="payoutsHistoryModalTitle" class="hidden fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-5 bg-black/85 backdrop-blur-md overflow-y-auto">
+        <div class="relative w-full max-w-2xl my-auto rounded-3xl bg-obsidian-card border border-emerald-500/45 p-4 sm:p-6 shadow-2xl shadow-emerald-950/60 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3 border-b border-zinc-800 pb-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-2xl bg-emerald-500/15 border border-emerald-400/40 flex items-center justify-center text-emerald-400 shrink-0">
+                        <i aria-hidden="true" data-lucide="landmark" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <span id="payoutsHistorySummaryBadge" class="font-mono text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-bold">0 retiros • 0,00 €</span>
+                            <span class="font-mono text-[10px] text-zinc-400">Export 21/11 + Gmail Auto</span>
+                        </div>
+                        <h3 id="payoutsHistoryModalTitle" class="font-display text-lg sm:text-xl font-bold text-white uppercase mt-0.5">Historial de Retiros al Banco</h3>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 self-end sm:self-start">
+                    <button type="button" id="modalSyncPayoutsGmailBtn" class="px-3 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-obsidian font-display font-bold text-xs uppercase tracking-wider flex items-center gap-1.5 shadow-lg shadow-emerald-500/20 transition-all">
+                        <i id="modalPayoutSyncSpinIcon" aria-hidden="true" data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                        Buscar en Gmail
+                    </button>
+                    <button type="button" id="closePayoutsHistoryModalBtn" aria-label="Cerrar historial de retiros" class="p-2 rounded-xl text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors">
+                        <i aria-hidden="true" data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+
+            <p id="payoutsHistoryWalletNote" class="text-[11px] font-mono text-zinc-400 bg-obsidian-elevated/60 border border-zinc-800 rounded-xl px-3 py-2">
+                Cruza automáticamente correos «Transferencia realizada a tu cuenta bancaria» sin duplicar retiradas previas al 21/11/2026.
+            </p>
+
+            <div class="max-h-[52vh] overflow-y-auto rounded-xl border border-zinc-800 bg-obsidian-elevated/40">
+                <table class="w-full text-left border-collapse text-xs">
+                    <thead>
+                        <tr class="border-b border-zinc-800 font-mono text-[11px] text-zinc-400 uppercase bg-obsidian sticky top-0">
+                            <th class="py-2.5 px-3">Fecha inicio</th>
+                            <th class="py-2.5 px-3">Origen / Llegada est.</th>
+                            <th class="py-2.5 px-3 text-right">Importe</th>
+                        </tr>
+                    </thead>
+                    <tbody id="payoutsHistoryTableBody"></tbody>
+                </table>
             </div>
         </div>
     </div>
@@ -10435,9 +10491,10 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
             const payTotalEl = document.getElementById('payoutsTotalEur');
             const walletSubEl = document.getElementById('walletBalanceSub');
             if (pay) {
+                const latestSrc = pay.recent?.[0]?.source === 'GMAIL' ? ' (Gmail)' : '';
                 if (payBadgeEl) payBadgeEl.textContent = `${pay.count || 0} retiros`;
                 if (payTotalEl) payTotalEl.textContent = fmtEur(pay.totalEur || 0);
-                if (walletSubEl) walletSubEl.textContent = `Saldo export (21/11): ${fmtEur(pay.walletAvailableEur || 0)} disp. + ${fmtEur(pay.walletPendingEur || 0)} pdte. • Último: ${pay.lastPayoutAt || '-'}`;
+                if (walletSubEl) walletSubEl.textContent = `Saldo export (21/11): ${fmtEur(pay.walletAvailableEur || 0)} disp. + ${fmtEur(pay.walletPendingEur || 0)} pdte. • Últ.: ${pay.lastPayoutAt || '-'}${latestSrc}`;
             }
 
             // Facturas y Servicios Pagados
@@ -12733,13 +12790,129 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
             }
         }
 
+        function applyPayoutEventsToLocalInsights(payoutEvents) {
+            if (!Array.isArray(payoutEvents) || payoutEvents.length === 0) return { addedCount: 0, addedEur: 0 };
+            let crmMeta = {};
+            const rawCrm = adminState.config?.crmClientsMeta;
+            if (rawCrm && typeof rawCrm === 'object') {
+                crmMeta = { ...rawCrm };
+            } else if (typeof rawCrm === 'string' && rawCrm.trim()) {
+                try { crmMeta = JSON.parse(rawCrm); } catch (e) { crmMeta = {}; }
+            }
+            const baseIns = getVintedInsights() || {};
+            const insights = { ...baseIns };
+            const prevPay = (insights.payouts && typeof insights.payouts === 'object')
+                ? { ...insights.payouts }
+                : { count: 0, totalEur: 0, walletAvailableEur: 0, walletPendingEur: 0, lastPayoutAt: '', recent: [], syncedKeys: [] };
+            const syncedKeys = new Set(Array.isArray(prevPay.syncedKeys) ? prevPay.syncedKeys.map(k => String(k || '').trim()) : []);
+            const recent = Array.isArray(prevPay.recent) ? [...prevPay.recent] : [];
+            let count = Number(prevPay.count || 0);
+            let totalEur = Number(prevPay.totalEur || 0);
+            let lastPayoutAt = String(prevPay.lastPayoutAt || '');
+            let addedCount = 0;
+            let addedEur = 0;
+
+            for (const item of payoutEvents) {
+                const key = String(item.key || '').trim();
+                const amt = round2(item.amountEur || 0);
+                const createdAt = String(item.createdAt || '').trim();
+                if (!key || !(amt > 0) || syncedKeys.has(key)) continue;
+                const itMs = createdAt ? new Date(createdAt).getTime() : 0;
+                const dupRecent = recent.some(r => Math.abs(Number(r.amountEur || 0) - amt) < 0.02 && itMs > 0 && r.createdAt && Math.abs(new Date(r.createdAt).getTime() - itMs) <= 43200000);
+                if (dupRecent) {
+                    syncedKeys.add(key);
+                    continue;
+                }
+                syncedKeys.add(key);
+                count += 1;
+                totalEur = round2(totalEur + amt);
+                addedCount += 1;
+                addedEur = round2(addedEur + amt);
+                const ymd = createdAt.slice(0, 10);
+                if (ymd && ymd > lastPayoutAt) lastPayoutAt = ymd;
+                recent.unshift({
+                    status: 'processed',
+                    amountEur: amt,
+                    createdAt: createdAt || new Date().toISOString(),
+                    expectedArrival: String(item.expectedArrival || ''),
+                    source: String(item.source || 'GMAIL'),
+                    key
+                });
+            }
+
+            recent.sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime());
+            insights.payouts = {
+                ...prevPay,
+                count,
+                totalEur,
+                lastPayoutAt,
+                recent: recent.slice(0, 60),
+                syncedKeys: [...syncedKeys].slice(-200)
+            };
+            crmMeta.__vintedInsights = insights;
+            if (!adminState.config) adminState.config = {};
+            adminState.config.crmClientsMeta = crmMeta;
+            adminState.config.vintedInsights = insights;
+            return { addedCount, addedEur };
+        }
+
+        function renderPayoutsHistoryModal() {
+            const pay = getVintedInsights()?.payouts || {};
+            const badgeEl = document.getElementById('payoutsHistorySummaryBadge');
+            const noteEl = document.getElementById('payoutsHistoryWalletNote');
+            const tbody = document.getElementById('payoutsHistoryTableBody');
+            if (badgeEl) badgeEl.textContent = `${pay.count || 0} retiros • ${fmtEur(pay.totalEur || 0)}`;
+            if (noteEl) {
+                noteEl.textContent = `Saldo export (21/11): ${fmtEur(pay.walletAvailableEur || 0)} disponible + ${fmtEur(pay.walletPendingEur || 0)} pendiente • Última retirada registrada: ${pay.lastPayoutAt || '-'}.`;
+            }
+            if (!tbody) return;
+            const list = Array.isArray(pay.recent) ? pay.recent : [];
+            if (list.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="3" class="py-6 text-center text-zinc-400 font-mono text-xs">Sin retiradas registradas todavía.</td></tr>';
+                return;
+            }
+            tbody.innerHTML = list.map(p => {
+                const isGmail = String(p.source || '').toUpperCase() === 'GMAIL';
+                const dt = p.createdAt ? new Date(p.createdAt) : null;
+                const dateStr = (dt && !isNaN(dt.getTime()))
+                    ? dt.toLocaleString('es-ES', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })
+                    : escapeHtml(p.createdAt || '-');
+                const srcBadge = isGmail
+                    ? '<span class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-mono text-[10px] font-bold">Gmail Auto</span>'
+                    : '<span class="px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-300 border border-zinc-700 font-mono text-[10px]">Export GDPR</span>';
+                const arrival = p.expectedArrival ? `<span class="text-[10px] font-mono text-zinc-400 ml-1.5">Llegada est. ${escapeHtml(p.expectedArrival)}</span>` : '';
+                return `
+                    <tr class="border-b border-zinc-800/70 hover:bg-obsidian-elevated/60 transition-colors">
+                        <td class="py-2.5 px-3 font-mono text-[11px] text-zinc-200 whitespace-nowrap">${escapeHtml(dateStr)}</td>
+                        <td class="py-2.5 px-3">${srcBadge}${arrival}</td>
+                        <td class="py-2.5 px-3 text-right font-mono font-bold text-emerald-300 tabular-nums whitespace-nowrap">${fmtEur(p.amountEur || 0)}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function openPayoutsHistoryModal() {
+            const modal = document.getElementById('payoutsHistoryModal');
+            if (!modal) return;
+            renderPayoutsHistoryModal();
+            modal.classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closePayoutsHistoryModal() {
+            document.getElementById('payoutsHistoryModal')?.classList.add('hidden');
+        }
+
         async function runVintedEmailScan(autoApplyIfEnabled = true, options = {}) {
             const updateCutoffAfterScan = options.updateCutoffAfterScan !== false;
+            const fromPayoutsPanel = options.fromPayoutsPanel === true;
             const sync = adminState.vintedSync;
             if (sync.isLoading) return;
             sync.isLoading = true;
             document.getElementById('vintedSyncLoadingState')?.classList.remove('hidden');
             document.getElementById('vintedScanSpinIcon')?.classList.add('animate-spin');
+            document.getElementById('payoutSyncSpinIcon')?.classList.add('animate-spin');
+            document.getElementById('modalPayoutSyncSpinIcon')?.classList.add('animate-spin');
 
             try {
                 const res = await callAdminApi('scan_vinted_emails');
@@ -12749,6 +12922,26 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
                 sync.lastScannedAt = res.scannedAt || new Date().toISOString();
                 if (res.syncConfig) {
                     adminState.config.vintedSyncConfig = res.syncConfig;
+                }
+
+                // Auto-sincronización 100% automática de transferencias bancarias (CONFIRM-PAYOUT)
+                let payoutsAppliedCount = 0;
+                let payoutsAppliedEur = 0;
+                const newPayouts = Array.isArray(res.payoutEvents) ? res.payoutEvents : [];
+                if (newPayouts.length > 0) {
+                    await callAdminApi('save_config', {
+                        onlyPayouts: true,
+                        addPayouts: newPayouts
+                    });
+                    const appliedPayoutRes = applyPayoutEventsToLocalInsights(newPayouts);
+                    payoutsAppliedCount = appliedPayoutRes.addedCount || newPayouts.length;
+                    payoutsAppliedEur = appliedPayoutRes.addedEur || round2(newPayouts.reduce((s, p) => s + Number(p.amountEur || 0), 0));
+                    if (typeof renderFinanzasDac7Panel === 'function') {
+                        renderFinanzasDac7Panel();
+                    }
+                    if (!document.getElementById('payoutsHistoryModal')?.classList.contains('hidden')) {
+                        renderPayoutsHistoryModal();
+                    }
                 }
 
                 if (updateCutoffAfterScan) {
@@ -12785,8 +12978,15 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
                 }
 
                 if (anyApplied) {
-                    toast(`⚡ Auto-Sincronización: Ventas aplicadas al catálogo y caja.`);
+                    const payoutSuffix = payoutsAppliedCount > 0 ? ` + ${payoutsAppliedCount} transferencia(s) al banco (+${fmtEur(payoutsAppliedEur)})` : '';
+                    toast(`⚡ Auto-Sincronización: Ventas aplicadas al catálogo y caja${payoutSuffix}.`);
                     await loadDashboard();
+                } else if (payoutsAppliedCount > 0) {
+                    const pendingSuffix = sync.events.length > 0 ? ` • ${sync.events.length} evento(s) de venta pendiente(s)` : '';
+                    toast(`🏦 +${payoutsAppliedCount} transferencia(s) al banco sincronizada(s) (+${fmtEur(payoutsAppliedEur)})${pendingSuffix}.`);
+                } else if (fromPayoutsPanel) {
+                    const pendingSuffix = sync.events.length > 0 ? ` • ${sync.events.length} evento(s) pendiente(s) en Conciliación` : '';
+                    toast(`🏦 Banco al día: sin nuevas transferencias en Gmail${pendingSuffix}.`);
                 } else {
                     toast(`✓ Escaneo completado: ${sync.events.length} evento(s) pendiente(s) y ${sync.expiredUnpaidReservations.length} impago(s) 24h.`);
                 }
@@ -12796,6 +12996,8 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
                 sync.isLoading = false;
                 document.getElementById('vintedSyncLoadingState')?.classList.add('hidden');
                 document.getElementById('vintedScanSpinIcon')?.classList.remove('animate-spin');
+                document.getElementById('payoutSyncSpinIcon')?.classList.remove('animate-spin');
+                document.getElementById('modalPayoutSyncSpinIcon')?.classList.remove('animate-spin');
                 renderVintedSyncModal();
             }
         }
@@ -12820,6 +13022,18 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
         document.getElementById('runVintedScanBtn')?.addEventListener('click', () => runVintedEmailScan(true));
         document.getElementById('vintedSyncModal')?.addEventListener('click', (e) => {
             if (e.target === document.getElementById('vintedSyncModal')) closeVintedSyncModal();
+        });
+        document.getElementById('openPayoutsHistoryBtn')?.addEventListener('click', openPayoutsHistoryModal);
+        document.getElementById('closePayoutsHistoryModalBtn')?.addEventListener('click', closePayoutsHistoryModal);
+        document.getElementById('payoutsHistoryModal')?.addEventListener('click', (e) => {
+            if (e.target === document.getElementById('payoutsHistoryModal')) closePayoutsHistoryModal();
+        });
+        document.getElementById('syncPayoutsGmailBtn')?.addEventListener('click', () => runVintedEmailScan(true, { fromPayoutsPanel: true }));
+        document.getElementById('modalSyncPayoutsGmailBtn')?.addEventListener('click', () => runVintedEmailScan(true, { fromPayoutsPanel: true }));
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && !document.getElementById('payoutsHistoryModal')?.classList.contains('hidden')) {
+                closePayoutsHistoryModal();
+            }
         });
 
         document.querySelectorAll('.sync-filter-btn').forEach(btn => {
