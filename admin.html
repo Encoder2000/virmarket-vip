@@ -15132,17 +15132,25 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
                     window.openLogDetail(logId);
                 }
             } catch (err) {
-                alert(`Error al actualizar estado del log: ${err.message || 'Error desconocido'}`);
+                toast(`Error al actualizar estado del log: ${err.message || 'Error desconocido'}`, true);
             }
         };
 
         async function resolveAllLogs() {
             const unresolved = (adminState.logsState.logs || []).filter(l => (l.level === 'ERROR' || l.level === 'WARN') && !l.resolved);
             if (unresolved.length === 0) {
-                alert('No hay errores pendientes de revisar.');
+                toast('No hay errores pendientes de revisar.');
                 return;
             }
-            if (!confirm(`¿Deseas marcar los ${unresolved.length} errores pendientes como atendidos y revisados?`)) {
+            const confirmed = await vmConfirm({
+                badge: 'Auditoría 360º',
+                title: '¿Marcar errores como revisados?',
+                message: `Se marcarán los ${unresolved.length} error(es)/aviso(s) pendientes como atendidos y revisados en la auditoría.`,
+                confirmText: 'Sí, marcar revisados',
+                cancelText: 'Cancelar',
+                variant: 'acid'
+            });
+            if (!confirmed) {
                 return;
             }
             try {
@@ -15155,8 +15163,9 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
                 });
                 updateLogsNavBadge(0);
                 renderLogsView();
+                toast(`✓ ${unresolved.length} registro(s) marcado(s) como revisados.`);
             } catch (err) {
-                alert(`Error al resolver errores: ${err.message || 'Error desconocido'}`);
+                toast(`Error al resolver errores: ${err.message || 'Error desconocido'}`, true);
             }
         }
 
@@ -15317,7 +15326,7 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
                 document.getElementById('purgeLogsModal').classList.add('hidden');
                 await loadAndRenderLogs(true);
             } catch (err) {
-                alert(`Error al purgar logs: ${err.message || 'Error desconocido'}`);
+                toast(`Error al purgar logs: ${err.message || 'Error desconocido'}`, true);
             } finally {
                 updatePurgeImpactPreview();
             }
@@ -15327,7 +15336,7 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
             const rawLogs = adminState.logsState.logs || [];
             const filtered = filterLogsDataset(rawLogs);
             if (filtered.length === 0) {
-                alert('No hay registros coincidentes para exportar.');
+                toast('No hay registros coincidentes para exportar.', true);
                 return;
             }
 
@@ -15348,7 +15357,7 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
             const rawLogs = adminState.logsState.logs || [];
             const filtered = filterLogsDataset(rawLogs);
             if (filtered.length === 0) {
-                alert('No hay registros coincidentes para exportar.');
+                toast('No hay registros coincidentes para exportar.', true);
                 return;
             }
 
