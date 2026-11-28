@@ -3614,6 +3614,7 @@
                         <input type="date" id="syncFromDateInput" aria-label="Fecha de corte para escanear correos de Vinted" class="px-2.5 py-1 rounded-lg bg-obsidian border border-zinc-700 text-xs font-mono text-white focus:outline-none focus:border-emerald-400" title="Ignorar correos de Vinted anteriores a esta fecha">
                         <button type="button" id="saveSyncFromDateBtn" class="px-2.5 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-xs font-mono text-zinc-200 transition-colors">Guardar Fecha</button>
                         <button type="button" id="clearSyncFromDateBtn" class="text-[11px] font-mono text-zinc-500 hover:text-rose-400 transition-colors" title="Escanear todo el histórico de correos">Limpiar</button>
+                        <button type="button" id="runVintedDeepScanBtn" class="px-2.5 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-[11px] font-mono text-amber-300 font-semibold transition-colors" title="Leer correos antiguos por tandas de 100 con pausas de 4s para evitar límites de Gmail">🔍 Escaneo Profundo</button>
                     </div>
                     <span id="syncFromDateStatus" class="font-mono text-[10px] text-emerald-400"></span>
                 </div>
@@ -3702,6 +3703,7 @@
                             <option value="PACA">Paca / Stock</option>
                             <option value="PACKAGING">Packaging</option>
                             <option value="ENVIO">Envío</option>
+                            <option value="DEVOLUCION_VINTED">Devolución Vinted</option>
                             <option value="OTROS">Otros</option>
                         </select>
                     </div>
@@ -8723,7 +8725,11 @@
                                 stageBadgeHtml = '<span class="inline-flex items-center gap-1 whitespace-nowrap mt-0.5 px-2 py-0.5 rounded font-mono text-[9px] font-bold bg-zinc-800 text-amber-300 border border-amber-400/30" title="Marcada manualmente por el vendedor sin correo oficial de liquidación">✋ Venta Manual</span>';
                             }
                         } else if (g.status === 'EN_CAMINO') {
-                            stageBadgeHtml = `<span class="inline-flex items-center gap-1 whitespace-nowrap mt-0.5 px-2 py-0.5 rounded font-mono text-[9px] font-bold bg-sky-500/20 text-sky-300 border border-sky-400/40" title="En camino por transportista. Cobro pendiente de entrega">🚚 En camino${g.vintedDeliveryEstimate ? ' (' + escapeHtml(g.vintedDeliveryEstimate) + ')' : ''}</span>`;
+                            if (g.vintedSaleStage === 'DISPUTE_SNAD') {
+                                stageBadgeHtml = `<span class="inline-flex items-center gap-1 whitespace-nowrap mt-0.5 px-2 py-0.5 rounded font-mono text-[9px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40" title="Incidencia abierta por el comprador en Vinted">⚠️ Incidencia SNAD</span>`;
+                            } else {
+                                stageBadgeHtml = `<span class="inline-flex items-center gap-1 whitespace-nowrap mt-0.5 px-2 py-0.5 rounded font-mono text-[9px] font-bold bg-sky-500/20 text-sky-300 border border-sky-400/40" title="En camino por transportista. Cobro pendiente de entrega">🚚 En camino${g.vintedDeliveryEstimate ? ' (' + escapeHtml(g.vintedDeliveryEstimate) + ')' : ''}</span>`;
+                            }
                         }
 
                         return `
@@ -8872,9 +8878,13 @@
                                 statusBadge = `<div class="flex flex-col items-center gap-0.5"><span class="inline-flex items-center whitespace-nowrap px-2 py-0.5 rounded font-mono text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">Vendida</span><span class="inline-flex items-center whitespace-nowrap px-1.5 py-0.2 rounded font-mono text-[9px] font-semibold bg-zinc-800 text-amber-300 border border-amber-400/30" title="Marcada manualmente sin correo de cobro">✋ Manual</span></div>`;
                             }
                         } else if (g.status === 'EN_CAMINO') {
-                            const shipDeadlineChip = formatShipDeadlineBadge(g.vintedShipDeadlineAt, g.status, g.vintedDeliveryEstimate);
-                            const trkTitle = g.vintedTracking ? ` • Seg.: ${g.vintedTracking}${g.vintedCarrier ? ' (' + g.vintedCarrier + ')' : ''}` : '';
-                            statusBadge = `<div class="flex flex-col items-center gap-0.5"><span class="inline-flex items-center whitespace-nowrap px-2 py-0.5 rounded font-mono text-[10px] font-bold bg-sky-500/20 text-sky-300 border border-sky-400/40" title="En camino por transportista${escapeHtml(trkTitle)}">🚚 En camino</span>${shipDeadlineChip}</div>`;
+                            if (g.vintedSaleStage === 'DISPUTE_SNAD') {
+                                statusBadge = `<span class="inline-flex items-center whitespace-nowrap px-2 py-0.5 rounded font-mono text-[10px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40" title="Incidencia abierta por el comprador en Vinted">⚠️ Incidencia SNAD</span>`;
+                            } else {
+                                const shipDeadlineChip = formatShipDeadlineBadge(g.vintedShipDeadlineAt, g.status, g.vintedDeliveryEstimate);
+                                const trkTitle = g.vintedTracking ? ` • Seg.: ${g.vintedTracking}${g.vintedCarrier ? ' (' + g.vintedCarrier + ')' : ''}` : '';
+                                statusBadge = `<div class="flex flex-col items-center gap-0.5"><span class="inline-flex items-center whitespace-nowrap px-2 py-0.5 rounded font-mono text-[10px] font-bold bg-sky-500/20 text-sky-300 border border-sky-400/40" title="En camino por transportista${escapeHtml(trkTitle)}">🚚 En camino</span>${shipDeadlineChip}</div>`;
+                            }
                         } else if (g.status === 'RESERVADA') {
                             statusBadge = `<span class="inline-flex items-center whitespace-nowrap px-2 py-0.5 rounded font-mono text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-400/40">Reservada VIP</span>`;
                         } else if (g.status === 'DISPONIBLE') {
@@ -12354,6 +12364,9 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
         }
 
         function formatSyncStageBadge(ev) {
+            if (ev.stage === 'DISPUTE_SNAD' || ev.matchType === 'DISPUTE_SNAD') {
+                return `<span class="px-2 py-0.5 rounded-full bg-rose-500/20 border border-rose-500/50 text-rose-300 font-mono text-[10px] font-bold">⚠️ Incidencia SNAD</span>`;
+            }
             if (ev.stage === 'CANCELLED' || ev.matchType === 'CANCELLED_SALE') {
                 return `<span class="px-2 py-0.5 rounded-full bg-rose-500/15 border border-rose-500/40 text-rose-300 font-mono text-[10px] font-bold">❌ Cancelado / Reembolso</span>`;
             }
@@ -12396,7 +12409,13 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
             if (chkDirect) chkDirect.checked = syncCfg.autoImportDirectSales === true;
             if (chkPromote) chkPromote.checked = syncCfg.autoPromoteExpiredWaitlist === true;
             if (inpFrom) inpFrom.value = syncCfg.syncFromDate || '';
-            if (stFrom) stFrom.textContent = syncCfg.syncFromDate ? `✓ Filtrando desde ${syncCfg.syncFromDate}` : '✓ Historial completo';
+            if (stFrom) {
+                const sealedDt = syncCfg.lastFullSyncAt ? new Date(syncCfg.lastFullSyncAt) : null;
+                const sealedStr = (sealedDt && !isNaN(sealedDt.getTime()))
+                    ? ` • Sellado: ${sealedDt.toLocaleString('es-ES', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })} (after: Gmail)`
+                    : '';
+                stFrom.textContent = (syncCfg.syncFromDate ? `✓ Filtrando desde ${syncCfg.syncFromDate}` : '✓ Historial completo') + sealedStr;
+            }
 
             const lastLbl = document.getElementById('vintedSyncLastScannedLabel');
             if (lastLbl && sync.lastScannedAt) {
@@ -12499,9 +12518,13 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
 
                 let typeBadge = '';
                 let borderClass = 'border-zinc-800';
+                const isDispute = ev.matchType === 'DISPUTE_SNAD' || ev.stage === 'DISPUTE_SNAD';
                 const isCancellation = ev.matchType === 'CANCELLED_SALE' || ev.stage === 'CANCELLED';
 
-                if (isCancellation) {
+                if (isDispute) {
+                    borderClass = 'border-rose-500/75 bg-rose-950/25';
+                    typeBadge = `<span class="px-2 py-0.5 rounded bg-rose-600 text-white font-mono text-[10px] font-bold uppercase tracking-wide">⚠️ Incidencia Abierta (SNAD)</span>`;
+                } else if (isCancellation) {
                     borderClass = 'border-rose-500/60 bg-rose-950/20';
                     typeBadge = `<span class="px-2 py-0.5 rounded bg-rose-600 text-white font-mono text-[10px] font-bold uppercase tracking-wide">🚨 Pedido Cancelado / Reembolso</span>`;
                 } else if (ev.isExactAppMatch) {
@@ -12563,7 +12586,16 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
                         </div>
 
                         <div class="flex flex-wrap items-center gap-2 shrink-0 justify-end">
-                            ${isCancellation ? `
+                            ${isDispute ? `
+                                ${ev.matchedRefs?.length ? `
+                                    <button type="button" data-sync-dispute-mark="${escapeHtml(ev.eventKey)}" class="px-3 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-obsidian font-display font-bold text-xs uppercase tracking-wide transition-colors" title="Marcar prenda en Incidencia SNAD en tu catálogo">
+                                        🏷️ Marcar Incidencia
+                                    </button>
+                                    <button type="button" data-sync-cancel-available="${escapeHtml(ev.eventKey)}" class="px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 border border-zinc-600 text-xs font-bold text-zinc-200 transition-colors" title="Si ya se reembolsó/devolvió, volver a Disponible">
+                                        🔓 Pasar a Disponible
+                                    </button>
+                                ` : ''}
+                            ` : isCancellation ? `
                                 ${ev.matchedPreview?.some(mp => {
                                     const g = adminState.garments.find(x => x.ref === mp.ref);
                                     return (g?.dropId || '').toUpperCase() === 'VINTED-DIRECT';
@@ -12641,6 +12673,14 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
                     if (chk.checked) sync.selectedKeys.add(key);
                     else sync.selectedKeys.delete(key);
                     updateVintedSyncBulkControls(filteredEvents);
+                });
+            });
+
+            listEl.querySelectorAll('[data-sync-dispute-mark]').forEach(btn => {
+                btn.addEventListener('click', async () => {
+                    const key = btn.getAttribute('data-sync-dispute-mark');
+                    const ev = (sync.events || []).find(e => e.eventKey === key);
+                    if (ev) await markDisputeSnadEvent(ev);
                 });
             });
 
@@ -12736,6 +12776,29 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
                     }
                 });
             });
+        }
+
+        async function markDisputeSnadEvent(ev) {
+            const refs = Array.isArray(ev.matchedRefs) ? ev.matchedRefs : [];
+            if (!refs.length) return;
+            const updates = refs.map(ref => ({
+                ref,
+                status: 'EN_CAMINO',
+                vintedSaleStage: 'DISPUTE_SNAD',
+                vintedDeliveryEstimate: 'Incidencia abierta (SNAD)',
+                ...(ev.inboxUrl ? { vintedInboxUrl: ev.inboxUrl } : {}),
+                syncSource: 'VINTED_DISPUTE_SNAD'
+            }));
+            try {
+                toast(`Marcando incidencia SNAD en ${refs.join(', ')}...`);
+                await callAdminApi('bulk_update_garments', { updates });
+                adminState.vintedSync.events = (adminState.vintedSync.events || []).filter(e => e.eventKey !== ev.eventKey);
+                toast(`⚠️ ${refs.join(', ')} marcada(s) con Incidencia SNAD.`);
+                await loadDashboard();
+                renderVintedSyncModal();
+            } catch (err) {
+                toast(err.message, true);
+            }
         }
 
         async function resolveCancelledVintedSale(ev, targetStatus) {
@@ -13028,7 +13091,13 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
             document.getElementById('modalPayoutSyncSpinIcon')?.classList.add('animate-spin');
 
             try {
-                const res = await callAdminApi('scan_vinted_emails');
+                const apiExtra = {};
+                if (options.beforeEpoch) apiExtra.beforeEpoch = options.beforeEpoch;
+                if (options.afterEpoch) apiExtra.afterEpoch = options.afterEpoch;
+                if (options.ignoreCutoff) apiExtra.ignoreCutoff = true;
+                if (typeof options.overrideSyncFromDate === 'string') apiExtra.overrideSyncFromDate = options.overrideSyncFromDate;
+
+                const res = await callAdminApi('scan_vinted_emails', apiExtra);
                 sync.events = Array.isArray(res.events) ? res.events : [];
                 sync.expiredUnpaidReservations = Array.isArray(res.expiredUnpaidReservations) ? res.expiredUnpaidReservations : [];
                 sync.stats = res.stats || {};
@@ -13057,6 +13126,41 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
                     }
                 }
 
+                // Auto-registro de gastos de etiqueta de devolución (RETURN-LABEL-ORDER-PAYMENT-CONFIRMATION)
+                let returnExpCount = 0;
+                let returnExpEur = 0;
+                const newReturnExpenses = Array.isArray(res.returnExpensesEvents) ? res.returnExpensesEvents : [];
+                if (newReturnExpenses.length > 0) {
+                    await callAdminApi('save_config', {
+                        onlyReturnExpenses: true,
+                        addReturnExpenses: newReturnExpenses
+                    });
+                    const curExp = Array.isArray(adminState.config.globalExpenses) ? [...adminState.config.globalExpenses] : [];
+                    const knownKeys = new Set(curExp.map(x => String(x.externalKey || '').trim()).filter(Boolean));
+                    for (const rx of newReturnExpenses) {
+                        if (!rx.key || knownKeys.has(rx.key)) continue;
+                        knownKeys.add(rx.key);
+                        curExp.unshift({
+                            id: 'EXP-RET-' + Date.now().toString(36).toUpperCase(),
+                            date: rx.date || getLocalYmdDate(),
+                            concept: (`Devolución Vinted: ${rx.title || 'Pedido Vinted'}`).slice(0, 150),
+                            amountEur: round2(rx.amountEur || 0),
+                            category: 'DEVOLUCION_VINTED',
+                            notes: `Auto-Gmail (${rx.paymentMethod || 'Tarjeta'}) • key:${rx.key}`,
+                            externalKey: rx.key,
+                            createdAt: rx.createdAt || new Date().toISOString()
+                        });
+                        returnExpCount += 1;
+                        returnExpEur = round2(returnExpEur + Number(rx.amountEur || 0));
+                    }
+                    adminState.config.globalExpenses = curExp;
+                    const expBadge = document.getElementById('globalExpensesCountBadge');
+                    if (expBadge) expBadge.textContent = String(curExp.length);
+                    if (typeof renderGlobalExpensesTable === 'function' && !document.getElementById('globalExpensesModal')?.classList.contains('hidden')) {
+                        renderGlobalExpensesTable();
+                    }
+                }
+
                 // Enriquecimiento silencioso con etiquetas de envío (SHIPPING-LABEL-QR) para prendas ya existentes
                 let labelEnrichedCount = 0;
                 const labelUpdates = Array.isArray(res.labelEnrichments) ? res.labelEnrichments : [];
@@ -13065,16 +13169,25 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
                     labelEnrichedCount = labelUpdates.length;
                 }
 
-                if (updateCutoffAfterScan) {
+                // Puntero estricto anti-relectura: solo avanza si reachedCutoff === true (no topó con 100 correos)
+                const reachedCutoff = res.reachedCutoff !== false;
+                if (updateCutoffAfterScan && !(Number(options.beforeEpoch) > 0)) {
                     const todayYmd = getLocalYmdDate();
+                    const patchSync = {};
                     if ((adminState.config?.vintedSyncConfig?.syncFromDate || '') !== todayYmd) {
-                        await saveVintedSyncToggle({ syncFromDate: todayYmd }, { silent: true });
+                        patchSync.syncFromDate = todayYmd;
+                    }
+                    if (reachedCutoff && res.suggestedLastFullSyncAt && res.suggestedLastFullSyncAt !== (adminState.config?.vintedSyncConfig?.lastFullSyncAt || '')) {
+                        patchSync.lastFullSyncAt = res.suggestedLastFullSyncAt;
+                    }
+                    if (Object.keys(patchSync).length > 0) {
+                        await saveVintedSyncToggle(patchSync, { silent: true });
                     }
                 }
 
                 const autoApplyOn = adminState.config?.vintedSyncConfig?.autoApplyExactMatches === true;
                 const autoDirectOn = adminState.config?.vintedSyncConfig?.autoImportDirectSales === true;
-                const exactList = sync.events.filter(e => e.isExactAppMatch && e.matchType !== 'CANCELLED_SALE');
+                const exactList = sync.events.filter(e => e.isExactAppMatch && e.matchType !== 'CANCELLED_SALE' && e.matchType !== 'DISPUTE_SNAD');
                 const directList = sync.events.filter(e => e.matchType === 'UNMATCHED_VINTED_SALE');
 
                 let anyApplied = false;
@@ -13098,26 +13211,33 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
                     }
                 }
 
-                const labelSuffix = labelEnrichedCount > 0 ? ` • 🏷️ ${labelEnrichedCount} etiqueta(s) de envío vinculada(s)` : '';
-                if (anyApplied) {
-                    const payoutSuffix = payoutsAppliedCount > 0 ? ` + ${payoutsAppliedCount} transferencia(s) al banco (+${fmtEur(payoutsAppliedEur)})` : '';
-                    toast(`⚡ Auto-Sincronización: Ventas aplicadas al catálogo y caja${payoutSuffix}${labelSuffix}.`);
-                    await loadDashboard();
-                } else if (labelEnrichedCount > 0) {
-                    const payoutSuffix = payoutsAppliedCount > 0 ? `🏦 +${payoutsAppliedCount} transferencia(s) (+${fmtEur(payoutsAppliedEur)}) • ` : '';
-                    toast(`${payoutSuffix}🏷️ ${labelEnrichedCount} pedido(s) enriquecido(s) con seguimiento/etiqueta de envío.`);
-                    await loadDashboard();
-                } else if (payoutsAppliedCount > 0) {
-                    const pendingSuffix = sync.events.length > 0 ? ` • ${sync.events.length} evento(s) de venta pendiente(s)` : '';
-                    toast(`🏦 +${payoutsAppliedCount} transferencia(s) al banco sincronizada(s) (+${fmtEur(payoutsAppliedEur)})${pendingSuffix}.`);
-                } else if (fromPayoutsPanel) {
-                    const pendingSuffix = sync.events.length > 0 ? ` • ${sync.events.length} evento(s) pendiente(s) en Conciliación` : '';
-                    toast(`🏦 Banco al día: sin nuevas transferencias en Gmail${pendingSuffix}.`);
-                } else {
-                    toast(`✓ Escaneo completado: ${sync.events.length} evento(s) pendiente(s) y ${sync.expiredUnpaidReservations.length} impago(s) 24h.`);
+                const extraParts = [];
+                if (payoutsAppliedCount > 0) extraParts.push(`🏦 +${payoutsAppliedCount} retiro(s) (+${fmtEur(payoutsAppliedEur)})`);
+                if (returnExpCount > 0) extraParts.push(`💸 +${returnExpCount} gasto(s) dev. (−${fmtEur(returnExpEur)})`);
+                if (labelEnrichedCount > 0) extraParts.push(`🏷️ ${labelEnrichedCount} etiqueta(s)`);
+                const extraSuffix = extraParts.length ? ` • ${extraParts.join(' · ')}` : '';
+                const gapWarn = !reachedCutoff ? ' ⚠️ Tope 100 correos: usa «Escaneo Profundo» para no dejar huecos.' : '';
+
+                if (!options.silentToast) {
+                    if (anyApplied) {
+                        toast(`⚡ Auto-Sincronización aplicada al catálogo${extraSuffix}.${gapWarn}`);
+                    } else if (extraParts.length > 0) {
+                        const pendTxt = sync.events.length > 0 ? ` • ${sync.events.length} pendiente(s)` : '';
+                        toast(`${extraParts.join(' · ')}${pendTxt}.${gapWarn}`);
+                    } else if (fromPayoutsPanel) {
+                        const pendTxt = sync.events.length > 0 ? ` • ${sync.events.length} evento(s) pendiente(s) en Conciliación` : '';
+                        toast(`🏦 Banco al día: sin nuevas transferencias en Gmail${pendTxt}.${gapWarn}`);
+                    } else {
+                        toast(`✓ Escaneo completado (${res.stats?.emailsScanned ?? 0} correos): ${sync.events.length} pendiente(s) y ${sync.expiredUnpaidReservations.length} impago(s) 24h.${gapWarn}`);
+                    }
                 }
+                if (anyApplied || labelEnrichedCount > 0 || returnExpCount > 0) {
+                    await loadDashboard();
+                }
+                return res;
             } catch (err) {
-                toast(err.message, true);
+                if (!options.silentToast) toast(err.message, true);
+                return null;
             } finally {
                 sync.isLoading = false;
                 document.getElementById('vintedSyncLoadingState')?.classList.add('hidden');
@@ -13126,6 +13246,68 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
                 document.getElementById('modalPayoutSyncSpinIcon')?.classList.remove('animate-spin');
                 renderVintedSyncModal();
             }
+        }
+
+        async function runVintedDeepHistoricalScan(fromYmd = '') {
+            const sync = adminState.vintedSync;
+            if (sync.isLoading) return;
+            const confirmed = await vmConfirm({
+                badge: 'Advertencia de Relectura Histórica',
+                title: '¿Lanzar Escaneo Profundo por tramos?',
+                message: `Se leerán correos antiguos de Vinted${fromYmd ? ' desde el ' + fromYmd : ' desde el inicio del historial'} en tandas de hasta 100 con pausas de 4 segundos para no saturar Gmail. Los retiros bancarios, gastos de devolución y cobros ya registrados no se duplicarán, pero el proceso tardará más y podrían volver a mostrarse eventos sin ignorar.`,
+                confirmText: 'Sí, iniciar escaneo profundo',
+                cancelText: 'Cancelar',
+                variant: 'amber'
+            });
+            if (!confirmed) return;
+
+            const aggregatedEvents = new Map();
+            let beforeEpoch = null;
+            let totalEmails = 0;
+            let totalPayouts = 0;
+            let totalReturnExp = 0;
+            let totalLabels = 0;
+            let newestOverall = '';
+            const maxBatches = 10;
+
+            for (let step = 1; step <= maxBatches; step++) {
+                toast(`🔍 Escaneo Profundo — Tanda ${step}: leyendo correos de Vinted...`);
+                const res = await runVintedEmailScan(true, {
+                    ignoreCutoff: true,
+                    overrideSyncFromDate: fromYmd,
+                    ...(beforeEpoch ? { beforeEpoch } : {}),
+                    updateCutoffAfterScan: false,
+                    silentToast: true
+                });
+                if (!res || !res.ok) break;
+                totalEmails += Number(res.stats?.emailsScanned || 0);
+                totalPayouts += Number((res.payoutEvents || []).length);
+                totalReturnExp += Number((res.returnExpensesEvents || []).length);
+                totalLabels += Number((res.labelEnrichments || []).length);
+                if (!newestOverall && res.newestEmailAt) newestOverall = res.newestEmailAt;
+                for (const ev of (res.events || [])) {
+                    if (ev?.eventKey && !aggregatedEvents.has(ev.eventKey)) {
+                        aggregatedEvents.set(ev.eventKey, ev);
+                    }
+                }
+                if (res.reachedCutoff || !res.nextBeforeEpoch) break;
+                beforeEpoch = res.nextBeforeEpoch;
+                toast(`⏳ Tanda ${step} completada (${totalEmails} correos). Pausa de seguridad 4s antes de la siguiente tanda...`);
+                await new Promise(r => setTimeout(r, 4000));
+            }
+
+            if (aggregatedEvents.size > 0) {
+                adminState.vintedSync.events = [...aggregatedEvents.values()];
+                renderVintedSyncModal();
+            }
+            if (newestOverall) {
+                await saveVintedSyncToggle({
+                    syncFromDate: getLocalYmdDate(),
+                    lastFullSyncAt: newestOverall
+                }, { silent: true });
+                renderVintedSyncModal();
+            }
+            toast(`✓ Escaneo Profundo finalizado: ${totalEmails} correos analizados • ${totalPayouts} retiro(s) • ${totalReturnExp} gasto(s) dev. • ${totalLabels} etiqueta(s) • ${adminState.vintedSync.events.length} evento(s) en bandeja.`);
         }
 
         function openVintedSyncModal() {
@@ -13274,6 +13456,7 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
                 let catBadge = '<span class="px-1.5 py-0.5 rounded font-mono text-[9px] font-bold bg-amber-500/20 text-amber-300">PACA</span>';
                 if (x.category === 'PACKAGING') catBadge = '<span class="px-1.5 py-0.5 rounded font-mono text-[9px] font-bold bg-sky-500/20 text-sky-300">PACKAGING</span>';
                 else if (x.category === 'ENVIO') catBadge = '<span class="px-1.5 py-0.5 rounded font-mono text-[9px] font-bold bg-emerald-500/20 text-emerald-300">ENVÍO</span>';
+                else if (x.category === 'DEVOLUCION_VINTED') catBadge = '<span class="px-1.5 py-0.5 rounded font-mono text-[9px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/30">DEVOLUCIÓN</span>';
                 else if (x.category === 'OTROS') catBadge = '<span class="px-1.5 py-0.5 rounded font-mono text-[9px] font-bold bg-zinc-800 text-zinc-400">OTROS</span>';
 
                 return `
@@ -13369,22 +13552,52 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
             saveVintedSyncToggle({ autoImportDirectSales: e.target.checked });
         });
 
-        // Fecha de corte Vinted
+        // Fecha de corte Vinted con advertencia obligatoria al forzar relectura histórica
         document.getElementById('saveSyncFromDateBtn')?.addEventListener('click', async () => {
             const val = document.getElementById('syncFromDateInput')?.value || '';
-            await saveVintedSyncToggle({ syncFromDate: val });
+            const prevDate = adminState.config?.vintedSyncConfig?.syncFromDate || '';
+            const isGoingBack = !val || (prevDate && val < prevDate) || val < getLocalYmdDate();
+            if (isGoingBack) {
+                const ok = await vmConfirm({
+                    badge: 'Advertencia de Relectura',
+                    title: '¿Releer correos anteriores al puntero actual?',
+                    message: `Vas a fijar el escaneo ${val ? 'desde el ' + val : 'sin fecha de corte'}. Esto volverá a leer correos ya escaneados previamente. Transferencias, gastos de devolución y cobros cerrados están protegidos contra duplicados, pero podrían reaparecer ventas antiguas pendientes.`,
+                    confirmText: 'Sí, releer correos',
+                    cancelText: 'Cancelar',
+                    variant: 'amber'
+                });
+                if (!ok) return;
+            }
+            await saveVintedSyncToggle({
+                syncFromDate: val,
+                ...(isGoingBack ? { lastFullSyncAt: val ? `${val}T00:00:00.000Z` : '' } : {})
+            });
             const stEl = document.getElementById('syncFromDateStatus');
             if (stEl) stEl.textContent = val ? `✓ Filtrando desde ${val}` : '✓ Historial completo';
-            runVintedEmailScan(true, { updateCutoffAfterScan: false });
+            runVintedEmailScan(true, { updateCutoffAfterScan: false, ignoreCutoff: true, overrideSyncFromDate: val });
         });
 
         document.getElementById('clearSyncFromDateBtn')?.addEventListener('click', async () => {
+            const ok = await vmConfirm({
+                badge: 'Advertencia de Relectura Histórica',
+                title: '¿Borrar la fecha de corte y releer historial?',
+                message: 'Al limpiar la fecha de corte se releerán correos antiguos ya procesados (hasta el tope de 100 por barrido). Los retiros bancarios, devoluciones pagadas y cobros cerrados no se duplicarán.',
+                confirmText: 'Sí, limpiar y releer',
+                cancelText: 'Cancelar',
+                variant: 'amber'
+            });
+            if (!ok) return;
             const inp = document.getElementById('syncFromDateInput');
             if (inp) inp.value = '';
-            await saveVintedSyncToggle({ syncFromDate: '' });
+            await saveVintedSyncToggle({ syncFromDate: '', lastFullSyncAt: '' });
             const stEl = document.getElementById('syncFromDateStatus');
             if (stEl) stEl.textContent = '✓ Historial completo';
-            runVintedEmailScan(true, { updateCutoffAfterScan: false });
+            runVintedEmailScan(true, { updateCutoffAfterScan: false, ignoreCutoff: true, overrideSyncFromDate: '' });
+        });
+
+        document.getElementById('runVintedDeepScanBtn')?.addEventListener('click', () => {
+            const fromYmd = document.getElementById('syncFromDateInput')?.value || '';
+            runVintedDeepHistoricalScan(fromYmd);
         });
 
         // Boton Recordatorio en Drop Activo
