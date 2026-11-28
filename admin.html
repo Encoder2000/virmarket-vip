@@ -2517,27 +2517,43 @@
                         </div>
                     </div>
 
-                    <!-- Tabla Densa de Logs (Con scroll horizontal táctil suave para móvil y desktop) -->
+                    <!-- Tabla Densa de Logs (Con scroll interno, cabecera fija y ordenación por columna) -->
                     <div class="rounded-2xl bg-obsidian-card border border-obsidian-border overflow-hidden">
-                        <div class="p-3.5 sm:p-4 border-b border-obsidian-border flex items-center justify-between gap-2">
-                            <h3 class="font-display text-sm font-bold text-white uppercase flex items-center gap-2">
-                                <span>Historial Cronológico de Acciones &amp; Eventos</span>
-                            </h3>
-                            <span id="logsRowCountLabel" class="font-mono text-xs text-zinc-400">0 registros</span>
+                        <div class="p-3.5 sm:p-4 border-b border-obsidian-border flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex items-center gap-2">
+                                <h3 class="font-display text-sm font-bold text-white uppercase flex items-center gap-2">
+                                    <span>Historial Cronológico de Acciones &amp; Eventos</span>
+                                </h3>
+                                <span id="logsRowCountLabel" class="font-mono text-xs text-zinc-400">0 registros</span>
+                            </div>
+                            <div class="flex items-center gap-1">
+                                <select id="logsSortKeySelect" data-sort-select="logs" aria-label="Ordenar historial de logs por columna" class="px-2 py-1 rounded-lg bg-obsidian-elevated border border-zinc-700 text-xs font-mono text-white focus:outline-none focus:border-acid">
+                                    <option value="createdAt">Orden: Fecha y Hora</option>
+                                    <option value="level">Orden: Nivel</option>
+                                    <option value="category">Orden: Módulo</option>
+                                    <option value="action">Orden: Acción</option>
+                                    <option value="actor">Orden: Actor / Origen</option>
+                                    <option value="entityRef">Orden: REF / Drop</option>
+                                    <option value="message">Orden: Mensaje / Resumen</option>
+                                    <option value="durationMs">Orden: Latencia</option>
+                                    <option value="resolved">Orden: Estado</option>
+                                </select>
+                                <button type="button" id="logsSortDirBtn" data-sort-dir-btn="logs" class="px-2 py-1 rounded-lg bg-obsidian-elevated hover:bg-zinc-800 border border-zinc-700 text-xs font-mono font-bold text-acid transition-colors whitespace-nowrap" title="Cambiar dirección de ordenación">↓ Desc</button>
+                            </div>
                         </div>
-                        <div class="overflow-x-auto -webkit-overflow-scrolling-touch scrollbar-thin">
+                        <div id="logsTableWrap" class="erp-scroll-table-wrap -webkit-overflow-scrolling-touch scrollbar-thin">
                             <table class="w-full text-left text-xs border-collapse min-w-[700px] sm:min-w-[850px]">
-                                <thead>
-                                    <tr class="border-b border-obsidian-border bg-obsidian-elevated/60 font-mono text-[10px] uppercase text-zinc-400 whitespace-nowrap">
-                                        <th class="py-3 px-3">Fecha y Hora</th>
-                                        <th class="py-3 px-2 text-center">Nivel</th>
-                                        <th class="py-3 px-2.5">Módulo</th>
-                                        <th class="py-3 px-2.5">Acción</th>
-                                        <th class="py-3 px-2.5">Actor / Origen</th>
-                                        <th class="py-3 px-2.5">REF / Drop</th>
-                                        <th class="py-3 px-3">Mensaje / Resumen</th>
-                                        <th class="py-3 px-2 text-right">Latencia</th>
-                                        <th class="py-3 px-2 text-center">Estado</th>
+                                <thead class="erp-sticky-thead">
+                                    <tr class="border-b border-obsidian-border font-mono text-[10px] uppercase text-zinc-400 whitespace-nowrap">
+                                        <th class="py-3 px-3 erp-sort-th" data-sort-table="logs" data-sort-col="createdAt">Fecha y Hora<span class="erp-sort-indicator">↕</span></th>
+                                        <th class="py-3 px-2 text-center erp-sort-th" data-sort-table="logs" data-sort-col="level">Nivel<span class="erp-sort-indicator">↕</span></th>
+                                        <th class="py-3 px-2.5 erp-sort-th" data-sort-table="logs" data-sort-col="category">Módulo<span class="erp-sort-indicator">↕</span></th>
+                                        <th class="py-3 px-2.5 erp-sort-th" data-sort-table="logs" data-sort-col="action">Acción<span class="erp-sort-indicator">↕</span></th>
+                                        <th class="py-3 px-2.5 erp-sort-th" data-sort-table="logs" data-sort-col="actor">Actor / Origen<span class="erp-sort-indicator">↕</span></th>
+                                        <th class="py-3 px-2.5 erp-sort-th" data-sort-table="logs" data-sort-col="entityRef">REF / Drop<span class="erp-sort-indicator">↕</span></th>
+                                        <th class="py-3 px-3 erp-sort-th" data-sort-table="logs" data-sort-col="message">Mensaje / Resumen<span class="erp-sort-indicator">↕</span></th>
+                                        <th class="py-3 px-2 text-right erp-sort-th" data-sort-table="logs" data-sort-col="durationMs">Latencia<span class="erp-sort-indicator">↕</span></th>
+                                        <th class="py-3 px-2 text-center erp-sort-th" data-sort-table="logs" data-sort-col="resolved">Estado<span class="erp-sort-indicator">↕</span></th>
                                         <th class="py-3 px-3 text-center">Acciones</th>
                                     </tr>
                                 </thead>
@@ -4095,7 +4111,8 @@
                 drops: { key: 'id', dir: 'desc' },
                 lotes: { key: 'default', dir: 'desc' },
                 brands: { key: 'default', dir: 'desc' },
-                sizes: { key: 'default', dir: 'desc' }
+                sizes: { key: 'default', dir: 'desc' },
+                logs: { key: 'createdAt', dir: 'desc' }
             },
             erpCarouselIdx: {
                 ventas: {},
@@ -8686,13 +8703,15 @@
                 drops: { key: 'id', dir: 'desc' },
                 lotes: { key: 'default', dir: 'desc' },
                 brands: { key: 'default', dir: 'desc' },
-                sizes: { key: 'default', dir: 'desc' }
+                sizes: { key: 'default', dir: 'desc' },
+                logs: { key: 'createdAt', dir: 'desc' }
             };
         }
 
         const ERP_TEXT_SORT_KEYS = new Set([
             'ref', 'title', 'buyer', 'channel', 'size', 'dropId', 'status',
-            'client', 'email', 'profile', 'coupon', 'id', 'groupId', 'brand'
+            'client', 'email', 'profile', 'coupon', 'id', 'groupId', 'brand',
+            'level', 'category', 'action', 'actor', 'entityRef', 'message'
         ]);
 
         function sortListBySpec(items, accessorsMap, sortSpec) {
@@ -11884,6 +11903,8 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
             adminState.erpSorts[tableKey] = { key: nextKey, dir: nextDir };
             if (tableKey === 'brands' || tableKey === 'sizes') {
                 renderSubViewInteligencia();
+            } else if (tableKey === 'logs') {
+                renderLogsView();
             } else {
                 renderActiveSubView();
             }
@@ -14897,13 +14918,31 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
             const tbody = document.getElementById('logsTableBody');
             if (!tbody) return;
 
+            syncSortUiControls('logs');
+
             if (filtered.length === 0) {
                 tbody.innerHTML = `<tr><td colspan="10" class="py-10 text-center text-zinc-500 font-mono text-xs">No se han encontrado registros con los filtros actuales.<br><button type="button" onclick="resetLogsFilters()" class="mt-2 text-acid underline hover:text-white">Restablecer filtros</button></td></tr>`;
                 lucide.createIcons();
                 return;
             }
 
-            tbody.innerHTML = filtered.map(log => {
+            const sortedLogs = sortListBySpec(filtered, {
+                createdAt: l => l.createdAt ? (Date.parse(l.createdAt) || 0) : 0,
+                level: l => String(l.level || ''),
+                category: l => String(l.category || ''),
+                action: l => String(l.action || ''),
+                actor: l => String(l.actor || ''),
+                entityRef: l => String(l.entityRef || l.dropId || ''),
+                message: l => String(l.message || ''),
+                durationMs: l => Number(l.durationMs || 0),
+                resolved: l => {
+                    const lv = String(l.level || '').toUpperCase();
+                    if (lv === 'ERROR' || lv === 'WARN') return l.resolved ? 1 : 2;
+                    return 0;
+                }
+            }, adminState.erpSorts.logs);
+
+            tbody.innerHTML = sortedLogs.map(log => {
                 const lvl = String(log.level || 'INFO').toUpperCase();
                 const isError = lvl === 'ERROR';
                 const isWarn = lvl === 'WARN';
@@ -15348,6 +15387,7 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
                 resolved: 'ALL'
             };
             adminState.logsState.activePill = 'all';
+            if (adminState.erpSorts) adminState.erpSorts.logs = { key: 'createdAt', dir: 'desc' };
 
             const sInput = document.getElementById('logsFilterSearch');
             const pSel = document.getElementById('logsFilterPeriod');
