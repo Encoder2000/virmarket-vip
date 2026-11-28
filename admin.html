@@ -3758,7 +3758,7 @@
                     <div>
                         <div class="flex items-center gap-2 flex-wrap">
                             <span id="payoutsHistorySummaryBadge" class="font-mono text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-bold">0 retiros • 0,00 €</span>
-                            <span class="font-mono text-[10px] text-zinc-400">Export 21/11 + Gmail Auto</span>
+                            <span id="payoutsHistoryOriginBadge" class="font-mono text-[10px] text-zinc-400">Histórico + Gmail en vivo</span>
                         </div>
                         <h3 id="payoutsHistoryModalTitle" class="font-display text-lg sm:text-xl font-bold text-white uppercase mt-0.5">Historial de Retiros al Banco</h3>
                     </div>
@@ -10433,6 +10433,44 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
             return null;
         }
 
+        function computeLiveVintedWalletState(pay) {
+            const EXPORT_SNAPSHOT_MS = new Date('2026-11-21T12:00:00.000Z').getTime();
+            const EXPORT_PAYOUTS_BASELINE_EUR = 1537.38;
+            const baseAvail = Number(pay?.walletAvailableEur || 0);
+            const totalPayouts = Number(pay?.totalEur || 0);
+            const garments = Array.isArray(adminState.garments) ? adminState.garments : [];
+
+            const isVintedChannel = (g) => {
+                const ch = String(g?.saleChannel || '').trim().toUpperCase();
+                return !ch || ch.startsWith('VINTED');
+            };
+
+            let postSnapshotSoldEur = 0;
+            let inTransitEur = 0;
+            for (const g of garments) {
+                if (!isVintedChannel(g)) continue;
+                if (g.status === 'EN_CAMINO') {
+                    inTransitEur += getGarmentSoldPrice(g);
+                    continue;
+                }
+                if (g.status === 'VENDIDA') {
+                    const dtRaw = g.completedAt || getGarmentSoldAt(g) || '';
+                    const dtMs = dtRaw ? new Date(dtRaw).getTime() : NaN;
+                    if (!isNaN(dtMs) && dtMs > EXPORT_SNAPSHOT_MS) {
+                        postSnapshotSoldEur += getGarmentSoldPrice(g);
+                    }
+                }
+            }
+
+            const postSnapshotPayoutsEur = Math.max(0, round2(totalPayouts - EXPORT_PAYOUTS_BASELINE_EUR));
+            return {
+                availableEur: round2(baseAvail + postSnapshotSoldEur - postSnapshotPayoutsEur),
+                pendingEur: round2(inTransitEur),
+                postSnapshotSoldEur: round2(postSnapshotSoldEur),
+                postSnapshotPayoutsEur
+            };
+        }
+
         function renderFinanzasDac7Panel() {
             const ins = getVintedInsights();
             const soldGarments = (adminState.garments || []).filter(g => g.status === 'VENDIDA');
@@ -10491,10 +10529,11 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
             const payTotalEl = document.getElementById('payoutsTotalEur');
             const walletSubEl = document.getElementById('walletBalanceSub');
             if (pay) {
+                const wallet = computeLiveVintedWalletState(pay);
                 const latestSrc = pay.recent?.[0]?.source === 'GMAIL' ? ' (Gmail)' : '';
                 if (payBadgeEl) payBadgeEl.textContent = `${pay.count || 0} retiros`;
                 if (payTotalEl) payTotalEl.textContent = fmtEur(pay.totalEur || 0);
-                if (walletSubEl) walletSubEl.textContent = `Saldo export (21/11): ${fmtEur(pay.walletAvailableEur || 0)} disp. + ${fmtEur(pay.walletPendingEur || 0)} pdte. • Últ.: ${pay.lastPayoutAt || '-'}${latestSrc}`;
+                if (walletSubEl) walletSubEl.textContent = `Saldo est. hoy: ${fmtEur(wallet.availableEur)} disp. + ${fmtEur(wallet.pendingEur)} pdte. • Últ.: ${pay.lastPayoutAt || '-'}${latestSrc}`;
             }
 
             // Facturas y Servicios Pagados
@@ -12858,12 +12897,18 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
 
         function renderPayoutsHistoryModal() {
             const pay = getVintedInsights()?.payouts || {};
+            const wallet = computeLiveVintedWalletState(pay);
             const badgeEl = document.getElementById('payoutsHistorySummaryBadge');
+            const originBadgeEl = document.getElementById('payoutsHistoryOriginBadge');
             const noteEl = document.getElementById('payoutsHistoryWalletNote');
             const tbody = document.getElementById('payoutsHistoryTableBody');
             if (badgeEl) badgeEl.textContent = `${pay.count || 0} retiros • ${fmtEur(pay.totalEur || 0)}`;
+            if (originBadgeEl) {
+                const lastYmd = pay.lastPayoutAt || '2026-11-21';
+                originBadgeEl.textContent = `Actualizado al ${lastYmd} • Export + Gmail`;
+            }
             if (noteEl) {
-                noteEl.textContent = `Saldo export (21/11): ${fmtEur(pay.walletAvailableEur || 0)} disponible + ${fmtEur(pay.walletPendingEur || 0)} pendiente • Última retirada registrada: ${pay.lastPayoutAt || '-'}.`;
+                noteEl.textContent = `Saldo estimado hoy: ${fmtEur(wallet.availableEur)} disponible (+${fmtEur(wallet.postSnapshotSoldEur)} cobrado −${fmtEur(wallet.postSnapshotPayoutsEur)} retirado desde 21/11) + ${fmtEur(wallet.pendingEur)} pendiente en camino • Última retirada: ${pay.lastPayoutAt || '-'}.`;
             }
             if (!tbody) return;
             const list = Array.isArray(pay.recent) ? pay.recent : [];

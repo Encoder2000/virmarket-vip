@@ -4,7 +4,7 @@
    y soporte nativo WebAPK / PWA sin degradación a Chrome Custom Tabs en Android.
    ========================================================================== */
 
-const CACHE_NAME = 'virmarket-cache-v37';
+const CACHE_NAME = 'virmarket-cache-v38';
 const PRECACHE_ASSETS = [
   './',
   './index.html',
