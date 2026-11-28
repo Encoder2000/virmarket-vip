@@ -524,6 +524,41 @@
             color: #15803D !important;
             border-color: #86EFAC !important;
         }
+        /* Modales de Historial Banco y Facturas en Modo Claro */
+        html.theme-light #payoutsHistoryModal .bg-obsidian-card,
+        html.theme-light #invoicesHistoryModal .bg-obsidian-card {
+            background-color: #FFFFFF !important;
+            border-color: #CBD5E1 !important;
+            box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.22) !important;
+        }
+        html.theme-light #payoutsHistoryModal .bg-obsidian,
+        html.theme-light #invoicesHistoryModal .bg-obsidian {
+            background-color: #F1F5F9 !important;
+        }
+        html.theme-light #payoutsHistoryModal .text-emerald-300,
+        html.theme-light #payoutsHistoryModal .text-emerald-400,
+        html.theme-light #payoutsCountBadge {
+            color: #15803D !important;
+        }
+        html.theme-light #invoicesHistoryModal .text-sky-300,
+        html.theme-light #invoicesHistoryModal .text-sky-400,
+        html.theme-light #invoicesCountBadge {
+            color: #0369A1 !important;
+        }
+        html.theme-light #invoicesHistoryModal .bg-sky-500\/15 {
+            background-color: #E0F2FE !important;
+            border-color: #BAE6FD !important;
+        }
+        html.theme-light #syncInvoicesGmailBtn {
+            background-color: #E0F2FE !important;
+            border-color: #7DD3FC !important;
+            color: #0369A1 !important;
+        }
+        html.theme-light #syncPayoutsGmailBtn {
+            background-color: #DCFCE7 !important;
+            border-color: #86EFAC !important;
+            color: #15803D !important;
+        }
 
         /* ===================================================================== */
         /* LISTADOS REGISTRO: SCROLL INTERNO, CABECERAS FIJAS Y ORDENACIÓN       */
@@ -1314,7 +1349,7 @@
 
                             <!-- Tarjeta 3: Auditoría Facturas y Promos -->
                             <div class="p-3.5 rounded-xl bg-obsidian-elevated border border-zinc-800 space-y-1.5">
-                                <div class="flex items-center justify-between text-[11px] font-mono">
+                                <div class="flex items-center justify-between gap-2 text-[11px] font-mono">
                                     <span class="text-zinc-400 uppercase font-bold">Facturas &amp; Promociones</span>
                                     <span id="invoicesCountBadge" class="text-sky-300 font-bold">0 facturas</span>
                                 </div>
@@ -1323,6 +1358,16 @@
                                     <span id="extraServicesEur" class="font-display text-lg font-bold text-emerald-400 tabular-nums">0,00 €</span>
                                 </div>
                                 <p id="invoicesAuditSub" class="text-[10px] text-zinc-400 font-mono">Sin datos de facturas cargados todavía.</p>
+                                <div class="flex items-center justify-between gap-2 pt-1 border-t border-zinc-800/80">
+                                    <button type="button" id="openInvoicesHistoryBtn" class="px-2 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-[10px] font-mono text-zinc-300 hover:text-white flex items-center gap-1 transition-colors">
+                                        <i aria-hidden="true" data-lucide="receipt-text" class="w-3 h-3 text-sky-400"></i>
+                                        Ver facturas
+                                    </button>
+                                    <button type="button" id="syncInvoicesGmailBtn" class="px-2 py-1 rounded-lg bg-sky-500/10 hover:bg-sky-500/20 border border-sky-500/30 text-[10px] font-mono font-semibold text-sky-300 flex items-center gap-1 transition-colors" title="Buscar nuevas devoluciones o cargos Vinted en Gmail">
+                                        <i id="invoiceSyncSpinIcon" aria-hidden="true" data-lucide="refresh-cw" class="w-3 h-3"></i>
+                                        Sync Gmail
+                                    </button>
+                                </div>
                             </div>
                         </div>
 
@@ -3824,6 +3869,69 @@
         </div>
     </div>
 
+    <!-- Modal Historial de Facturas & Promociones Vinted -->
+    <div id="invoicesHistoryModal" role="dialog" aria-modal="true" aria-labelledby="invoicesHistoryModalTitle" class="hidden fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-5 bg-black/85 backdrop-blur-md overflow-y-auto">
+        <div class="relative w-full max-w-4xl my-auto rounded-3xl bg-obsidian-card border border-sky-500/45 p-4 sm:p-6 shadow-2xl shadow-sky-950/60 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3 border-b border-zinc-800 pb-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-2xl bg-sky-500/15 border border-sky-400/40 flex items-center justify-center text-sky-400 shrink-0">
+                        <i aria-hidden="true" data-lucide="receipt-text" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <span id="invoicesHistorySummaryBadge" class="font-mono text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30 font-bold">0 facturas • 0,00 €</span>
+                            <span id="invoicesHistoryOriginBadge" class="font-mono text-[10px] text-zinc-400">Export GDPR + Gmail en vivo</span>
+                        </div>
+                        <h3 id="invoicesHistoryModalTitle" class="font-display text-lg sm:text-xl font-bold text-white uppercase mt-0.5">Historial de Facturas &amp; Promociones</h3>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 self-end sm:self-start">
+                    <button type="button" id="modalSyncInvoicesGmailBtn" class="px-3 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-obsidian font-display font-bold text-xs uppercase tracking-wider flex items-center gap-1.5 shadow-lg shadow-sky-500/20 transition-all">
+                        <i id="modalInvoiceSyncSpinIcon" aria-hidden="true" data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                        Buscar en Gmail
+                    </button>
+                    <button type="button" id="closeInvoicesHistoryModalBtn" aria-label="Cerrar historial de facturas" class="p-2 rounded-xl text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors">
+                        <i aria-hidden="true" data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+
+            <p id="invoicesHistoryNote" class="text-[11px] font-mono text-zinc-400 bg-obsidian-elevated/60 border border-zinc-800 rounded-xl px-3 py-2">
+                Auditoría de facturas oficiales de Vinted (VGLT / FRLT), etiquetas de devolución y gastos promocionales.
+            </p>
+
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                <div class="flex flex-wrap items-center gap-1.5">
+                    <button type="button" data-inv-filter="ALL" class="inv-filter-btn px-2.5 py-1 rounded-lg font-mono text-[10px] font-bold border transition-colors bg-sky-500/20 text-sky-300 border-sky-400/50">Todas</button>
+                    <button type="button" data-inv-filter="VGLT" class="inv-filter-btn px-2.5 py-1 rounded-lg font-mono text-[10px] font-bold border transition-colors bg-zinc-900 text-zinc-300 border-zinc-700 hover:text-white">Portes (VGLT)</button>
+                    <button type="button" data-inv-filter="FRLT" class="inv-filter-btn px-2.5 py-1 rounded-lg font-mono text-[10px] font-bold border transition-colors bg-zinc-900 text-zinc-300 border-zinc-700 hover:text-white">Protección / Tasa (FRLT)</button>
+                    <button type="button" data-inv-filter="DEVOLUCION" class="inv-filter-btn px-2.5 py-1 rounded-lg font-mono text-[10px] font-bold border transition-colors bg-zinc-900 text-zinc-300 border-zinc-700 hover:text-white">Devoluciones</button>
+                    <button type="button" data-inv-filter="PROMO" class="inv-filter-btn px-2.5 py-1 rounded-lg font-mono text-[10px] font-bold border transition-colors bg-zinc-900 text-zinc-300 border-zinc-700 hover:text-white">Promos / Ads</button>
+                    <button type="button" data-inv-filter="ZERO" class="inv-filter-btn px-2.5 py-1 rounded-lg font-mono text-[10px] font-bold border transition-colors bg-zinc-900 text-zinc-300 border-zinc-700 hover:text-white">0,00 €</button>
+                </div>
+                <div class="relative sm:w-64">
+                    <i aria-hidden="true" data-lucide="search" class="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-zinc-400"></i>
+                    <input type="search" id="invoicesHistorySearchInput" aria-label="Buscar en facturas y promociones" placeholder="Buscar nº factura o artículo..." class="w-full pl-8 pr-3 py-1.5 rounded-xl bg-obsidian-elevated border border-zinc-700 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-sky-400">
+                </div>
+            </div>
+
+            <div class="max-h-[50vh] overflow-y-auto rounded-xl border border-zinc-800 bg-obsidian-elevated/40">
+                <table class="w-full text-left border-collapse text-xs">
+                    <thead>
+                        <tr class="border-b border-zinc-800 font-mono text-[11px] text-zinc-400 uppercase bg-obsidian sticky top-0 z-10">
+                            <th class="py-2.5 px-3">Fecha</th>
+                            <th class="py-2.5 px-3">Factura / Origen</th>
+                            <th class="py-2.5 px-3">Concepto / Artículo</th>
+                            <th class="py-2.5 px-3 text-right hidden sm:table-cell">Base + IVA</th>
+                            <th class="py-2.5 px-3 text-right">Total</th>
+                        </tr>
+                    </thead>
+                    <tbody id="invoicesHistoryTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
     <!-- Notificación Toast Flotante -->
     <div id="adminToast" role="status" aria-live="polite" class="hidden fixed bottom-5 right-5 z-50 max-w-sm px-4 py-3 rounded-xl bg-obsidian-elevated border border-acid text-xs font-semibold text-white shadow-2xl"></div>
 
@@ -4038,6 +4146,10 @@
                 nativeLotSelections: {},
                 isLoading: false,
                 lastScannedAt: ''
+            },
+            invoicesHistoryModal: {
+                filter: 'ALL',
+                search: ''
             },
             config: {
                 discountPercent: 10,
@@ -10638,6 +10750,60 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
             };
         }
 
+        function getCombinedInvoicesData(inv) {
+            const baseRecords = Array.isArray(inv?.records) ? inv.records : [];
+            const allExp = Array.isArray(adminState.config?.globalExpenses) ? adminState.config.globalExpenses : [];
+            const liveRows = [];
+            for (const exp of allExp) {
+                const catRaw = String(exp?.category || '').toUpperCase();
+                if (catRaw !== 'DEVOLUCION_VINTED' && catRaw !== 'PROMO_VINTED') continue;
+                const dStr = String(exp?.date || '').slice(0, 10);
+                const amt = round2(Number(exp?.amountEur || 0));
+                const isPostExport = !dStr || dStr > '2026-11-21';
+                const dupBase = baseRecords.some(r =>
+                    String(r.date || '') === dStr &&
+                    Math.abs(Number(r.totalEur || 0) - amt) < 0.02
+                );
+                if (!isPostExport && dupBase) continue;
+                const isGmail = Boolean(exp?.externalKey) || /auto-gmail/i.test(String(exp?.notes || ''));
+                liveRows.push({
+                    id: String(exp?.id || (catRaw === 'DEVOLUCION_VINTED' ? 'DEV-LIVE' : 'PROMO-LIVE')),
+                    code: catRaw === 'DEVOLUCION_VINTED' ? 'DEV' : 'PROMO',
+                    date: dStr,
+                    category: catRaw === 'DEVOLUCION_VINTED' ? 'DEVOLUCION' : 'PROMO',
+                    title: String(exp?.concept || 'Movimiento Vinted').replace(/^Devolución Vinted:\s*/i, ''),
+                    netEur: 0,
+                    vatEur: 0,
+                    totalEur: amt,
+                    source: isGmail ? 'GMAIL' : 'MANUAL'
+                });
+            }
+            const records = [...liveRows, ...baseRecords].sort((a, b) => {
+                const dCmp = String(b.date || '').localeCompare(String(a.date || ''));
+                return dCmp !== 0 ? dCmp : String(b.id || '').localeCompare(String(a.id || ''));
+            });
+            const liveReturns = liveRows.filter(r => r.category === 'DEVOLUCION');
+            const livePromos = liveRows.filter(r => r.category === 'PROMO');
+            const liveReturnsEur = round2(liveReturns.reduce((s, r) => s + Number(r.totalEur || 0), 0));
+            const livePromosEur = round2(livePromos.reduce((s, r) => s + Number(r.totalEur || 0), 0));
+            const totalCount = Math.max(Number(inv?.totalCount || 0) + liveRows.length, records.length);
+            const totalEur = round2(Number(inv?.vgltEur || 0) + Number(inv?.frltEur || 0) + liveReturnsEur + livePromosEur);
+            const extraServicesEur = round2(Number(inv?.extraServicesEur || 0) + livePromosEur);
+            const returnCount = Number(inv?.returnCount || 0) + liveReturns.length;
+            const returnEur = round2(Number(inv?.returnEur || 0) + liveReturnsEur);
+            return {
+                inv: inv || {},
+                records,
+                liveReturnsCount: liveReturns.length,
+                liveReturnsEur,
+                totalCount,
+                totalEur,
+                extraServicesEur,
+                returnCount,
+                returnEur
+            };
+        }
+
         function renderFinanzasDac7Panel() {
             const ins = getVintedInsights();
             const soldGarments = (adminState.garments || []).filter(g => g.status === 'VENDIDA');
@@ -10707,13 +10873,15 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
 
             // Facturas y Servicios Pagados
             const inv = ins?.invoicesAudit;
+            const invData = getCombinedInvoicesData(inv);
             const invBadgeEl = document.getElementById('invoicesCountBadge');
             const extraSrvEl = document.getElementById('extraServicesEur');
             const invSubEl = document.getElementById('invoicesAuditSub');
-            if (inv) {
-                if (invBadgeEl) invBadgeEl.textContent = `${inv.totalCount || 0} facturas`;
-                if (extraSrvEl) extraSrvEl.textContent = fmtEur(inv.extraServicesEur || 0);
-                if (invSubEl) invSubEl.textContent = `Portes comprador: ${inv.vgltCount || 0} VGLT (${fmtEur(inv.vgltEur || 0)}) + ${inv.frltCount || 0} FRLT (${fmtEur(inv.frltEur || 0)}) • 100% orgánico.`;
+            if (inv || invData.records.length > 0) {
+                if (invBadgeEl) invBadgeEl.textContent = `${invData.totalCount} facturas`;
+                if (extraSrvEl) extraSrvEl.textContent = fmtEur(invData.extraServicesEur || 0);
+                const liveDevTxt = invData.liveReturnsCount > 0 ? ` • +${invData.liveReturnsCount} dev. Gmail (${fmtEur(invData.liveReturnsEur)})` : '';
+                if (invSubEl) invSubEl.textContent = `Portes comprador: ${inv?.vgltCount || 0} VGLT (${fmtEur(inv?.vgltEur || 0)}) + ${inv?.frltCount || 0} FRLT (${fmtEur(inv?.frltEur || 0)}) • ${invData.extraServicesEur > 0 ? 'con promos' : '100% orgánico'}${liveDevTxt}.`;
             }
 
             // Evolución Mensual Dinámica sobre soldGarments
@@ -13431,9 +13599,124 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
             document.getElementById('payoutsHistoryModal')?.classList.add('hidden');
         }
 
+        function renderInvoicesHistoryModal() {
+            const ins = getVintedInsights();
+            const invData = getCombinedInvoicesData(ins?.invoicesAudit);
+            const inv = invData.inv;
+            const badgeEl = document.getElementById('invoicesHistorySummaryBadge');
+            const originBadgeEl = document.getElementById('invoicesHistoryOriginBadge');
+            const noteEl = document.getElementById('invoicesHistoryNote');
+            const tbody = document.getElementById('invoicesHistoryTableBody');
+
+            const filterState = adminState.invoicesHistoryModal?.filter || 'ALL';
+            const searchQuery = String(adminState.invoicesHistoryModal?.search || '').trim().toLowerCase();
+
+            document.querySelectorAll('.inv-filter-btn').forEach(btn => {
+                const f = btn.getAttribute('data-inv-filter') || 'ALL';
+                const active = f === filterState;
+                btn.className = active
+                    ? 'inv-filter-btn px-2.5 py-1 rounded-lg font-mono text-[10px] font-bold border transition-colors bg-sky-500/20 text-sky-300 border-sky-400/50'
+                    : 'inv-filter-btn px-2.5 py-1 rounded-lg font-mono text-[10px] font-bold border transition-colors bg-zinc-900 text-zinc-300 border-zinc-700 hover:text-white';
+            });
+
+            if (badgeEl) badgeEl.textContent = `${invData.totalCount} facturas • ${fmtEur(invData.totalEur)}`;
+            if (originBadgeEl) {
+                const lastYmd = invData.records[0]?.date || inv?.lastInvoiceAt || '2026-11-21';
+                originBadgeEl.textContent = `Actualizado al ${lastYmd} • Export + Gmail`;
+            }
+            if (noteEl) {
+                const zeroCount = Number(inv?.zeroInvoicesCount || 0);
+                noteEl.textContent = `Desglose: ${inv?.vgltCount || 0} VGLT (${fmtEur(inv?.vgltEur || 0)}) • ${inv?.frltCount || 0} FRLT (${fmtEur(inv?.frltEur || 0)}) • Destacados/Ads: ${fmtEur(invData.extraServicesEur)} • ${invData.returnCount} devolución(es) (${fmtEur(invData.returnEur)}) • ${zeroCount} envíos con dto. (0,00 €).`;
+            }
+            if (!tbody) return;
+
+            if (invData.records.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" class="py-6 text-center text-zinc-400 font-mono text-xs">No hay registros de facturas cargados todavía en el historial.</td></tr>';
+                return;
+            }
+
+            const filtered = invData.records.filter(r => {
+                if (filterState === 'VGLT' && r.code !== 'VGLT') return false;
+                if (filterState === 'FRLT' && r.code !== 'FRLT') return false;
+                if (filterState === 'DEVOLUCION' && r.category !== 'DEVOLUCION') return false;
+                if (filterState === 'PROMO' && r.category !== 'PROMO') return false;
+                if (filterState === 'ZERO' && Math.abs(Number(r.totalEur || 0)) >= 0.01) return false;
+                if (searchQuery) {
+                    const hay = `${r.id || ''} ${r.title || ''} ${r.date || ''} ${r.category || ''}`.toLowerCase();
+                    if (!hay.includes(searchQuery)) return false;
+                }
+                return true;
+            });
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" class="py-6 text-center text-zinc-400 font-mono text-xs">Ninguna factura coincide con el filtro o búsqueda actual.</td></tr>';
+                return;
+            }
+
+            const catLabels = {
+                ENVIO: '<span class="px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/30 font-mono text-[10px]">Envío</span>',
+                PROTECCION: '<span class="px-1.5 py-0.5 rounded bg-indigo-500/15 text-indigo-300 border border-indigo-500/30 font-mono text-[10px]">Protección</span>',
+                TASA: '<span class="px-1.5 py-0.5 rounded bg-violet-500/15 text-violet-300 border border-violet-500/30 font-mono text-[10px]">Tasa Vinted</span>',
+                DEVOLUCION: '<span class="px-1.5 py-0.5 rounded bg-rose-500/15 text-rose-300 border border-rose-500/30 font-mono text-[10px] font-bold">Devolución</span>',
+                PROMO: '<span class="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30 font-mono text-[10px] font-bold">Promo / Ads</span>',
+                OTRO: '<span class="px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-300 border border-zinc-700 font-mono text-[10px]">Otro</span>'
+            };
+
+            tbody.innerHTML = filtered.map(r => {
+                const rawDate = String(r.date || '');
+                let dateStr = rawDate || '-';
+                if (/^\d{4}-\d{2}-\d{2}$/.test(rawDate)) {
+                    const [yy, mm, dd] = rawDate.split('-');
+                    dateStr = `${dd}/${mm}/${yy}`;
+                }
+                const srcStr = String(r.source || 'EXPORT').toUpperCase();
+                const srcBadge = srcStr === 'GMAIL'
+                    ? '<span class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-mono text-[10px] font-bold">Gmail Auto</span>'
+                    : (srcStr === 'MANUAL'
+                        ? '<span class="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30 font-mono text-[10px]">Manual</span>'
+                        : '<span class="px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-300 border border-zinc-700 font-mono text-[10px]">Export GDPR</span>');
+                const catBadge = catLabels[r.category] || catLabels.OTRO;
+                const amt = Number(r.totalEur || 0);
+                const amtClass = amt === 0
+                    ? 'text-zinc-400'
+                    : (r.category === 'DEVOLUCION' ? 'text-rose-300' : 'text-sky-300');
+                const vatInfo = (Number(r.netEur || 0) > 0 || Number(r.vatEur || 0) > 0)
+                    ? `${fmtEur(r.netEur || 0)} + ${fmtEur(r.vatEur || 0)}`
+                    : '—';
+                return `
+                    <tr class="border-b border-zinc-800/70 hover:bg-obsidian-elevated/60 transition-colors">
+                        <td class="py-2.5 px-3 font-mono text-[11px] text-zinc-200 whitespace-nowrap">${escapeHtml(dateStr)}</td>
+                        <td class="py-2.5 px-3">
+                            <div class="flex flex-wrap items-center gap-1">
+                                <span class="font-mono text-[11px] font-semibold text-white">${escapeHtml(r.id || '-')}</span>
+                                ${catBadge}
+                                ${srcBadge}
+                            </div>
+                        </td>
+                        <td class="py-2.5 px-3 text-xs text-zinc-200 max-w-[260px] truncate" title="${escapeHtml(r.title || '')}">${escapeHtml(r.title || '-')}</td>
+                        <td class="py-2.5 px-3 text-right font-mono text-[10px] text-zinc-400 tabular-nums whitespace-nowrap hidden sm:table-cell">${escapeHtml(vatInfo)}</td>
+                        <td class="py-2.5 px-3 text-right font-mono font-bold ${amtClass} tabular-nums whitespace-nowrap">${fmtEur(amt)}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function openInvoicesHistoryModal() {
+            const modal = document.getElementById('invoicesHistoryModal');
+            if (!modal) return;
+            renderInvoicesHistoryModal();
+            modal.classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeInvoicesHistoryModal() {
+            document.getElementById('invoicesHistoryModal')?.classList.add('hidden');
+        }
+
         async function runVintedEmailScan(autoApplyIfEnabled = true, options = {}) {
             const updateCutoffAfterScan = options.updateCutoffAfterScan !== false;
             const fromPayoutsPanel = options.fromPayoutsPanel === true;
+            const fromInvoicesPanel = options.fromInvoicesPanel === true;
             const sync = adminState.vintedSync;
             if (sync.isLoading) return;
             sync.isLoading = true;
@@ -13441,6 +13724,8 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
             document.getElementById('vintedScanSpinIcon')?.classList.add('animate-spin');
             document.getElementById('payoutSyncSpinIcon')?.classList.add('animate-spin');
             document.getElementById('modalPayoutSyncSpinIcon')?.classList.add('animate-spin');
+            document.getElementById('invoiceSyncSpinIcon')?.classList.add('animate-spin');
+            document.getElementById('modalInvoiceSyncSpinIcon')?.classList.add('animate-spin');
 
             try {
                 const apiExtra = {};
@@ -13511,6 +13796,12 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
                     if (expBadge) expBadge.textContent = String(curExp.length);
                     if (typeof renderGlobalExpensesTable === 'function' && !document.getElementById('globalExpensesModal')?.classList.contains('hidden')) {
                         renderGlobalExpensesTable();
+                    }
+                    if (typeof renderFinanzasDac7Panel === 'function') {
+                        renderFinanzasDac7Panel();
+                    }
+                    if (!document.getElementById('invoicesHistoryModal')?.classList.contains('hidden')) {
+                        renderInvoicesHistoryModal();
                     }
                 }
 
@@ -13597,6 +13888,9 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
                     } else if (fromPayoutsPanel) {
                         const pendTxt = sync.events.length > 0 ? ` • ${sync.events.length} evento(s) pendiente(s) en Conciliación` : '';
                         toast(`🏦 Banco al día: sin nuevas transferencias en Gmail${pendTxt}.${gapWarn}`);
+                    } else if (fromInvoicesPanel) {
+                        const pendTxt = sync.events.length > 0 ? ` • ${sync.events.length} evento(s) pendiente(s) en Conciliación` : '';
+                        toast(`🧾 Facturas y devoluciones al día: sin nuevos cargos en Gmail${pendTxt}.${gapWarn}`);
                     } else {
                         toast(`✓ Escaneo completado (${res.stats?.emailsScanned ?? 0} correos): ${sync.events.length} pendiente(s) y ${sync.expiredUnpaidReservations.length} impago(s) 24h.${gapWarn}`);
                     }
@@ -13619,6 +13913,8 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
                 document.getElementById('vintedScanSpinIcon')?.classList.remove('animate-spin');
                 document.getElementById('payoutSyncSpinIcon')?.classList.remove('animate-spin');
                 document.getElementById('modalPayoutSyncSpinIcon')?.classList.remove('animate-spin');
+                document.getElementById('invoiceSyncSpinIcon')?.classList.remove('animate-spin');
+                document.getElementById('modalInvoiceSyncSpinIcon')?.classList.remove('animate-spin');
                 renderVintedSyncModal();
             }
         }
@@ -13741,9 +14037,29 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
         });
         document.getElementById('syncPayoutsGmailBtn')?.addEventListener('click', () => runVintedEmailScan(true, { fromPayoutsPanel: true }));
         document.getElementById('modalSyncPayoutsGmailBtn')?.addEventListener('click', () => runVintedEmailScan(true, { fromPayoutsPanel: true }));
+        document.getElementById('openInvoicesHistoryBtn')?.addEventListener('click', openInvoicesHistoryModal);
+        document.getElementById('closeInvoicesHistoryModalBtn')?.addEventListener('click', closeInvoicesHistoryModal);
+        document.getElementById('invoicesHistoryModal')?.addEventListener('click', (e) => {
+            if (e.target === document.getElementById('invoicesHistoryModal')) closeInvoicesHistoryModal();
+        });
+        document.getElementById('syncInvoicesGmailBtn')?.addEventListener('click', () => runVintedEmailScan(true, { fromInvoicesPanel: true }));
+        document.getElementById('modalSyncInvoicesGmailBtn')?.addEventListener('click', () => runVintedEmailScan(true, { fromInvoicesPanel: true }));
+        document.querySelectorAll('.inv-filter-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                adminState.invoicesHistoryModal.filter = btn.getAttribute('data-inv-filter') || 'ALL';
+                renderInvoicesHistoryModal();
+            });
+        });
+        document.getElementById('invoicesHistorySearchInput')?.addEventListener('input', (e) => {
+            adminState.invoicesHistoryModal.search = e.target.value;
+            renderInvoicesHistoryModal();
+        });
         document.addEventListener('keydown', (e) => {
             if (e.key === 'Escape' && !document.getElementById('payoutsHistoryModal')?.classList.contains('hidden')) {
                 closePayoutsHistoryModal();
+            }
+            if (e.key === 'Escape' && !document.getElementById('invoicesHistoryModal')?.classList.contains('hidden')) {
+                closeInvoicesHistoryModal();
             }
         });
 
