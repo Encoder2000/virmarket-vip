@@ -13629,7 +13629,7 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
             const confirmed = await vmConfirm({
                 badge: 'Advertencia de Relectura Histórica',
                 title: '¿Lanzar Escaneo Profundo por tramos?',
-                message: `Se leerán correos antiguos de Vinted${fromYmd ? ' desde el ' + fromYmd : ' desde el inicio del historial'} en tandas de hasta 100 con pausas de 4 segundos para no saturar Gmail. Los retiros bancarios, gastos de devolución y cobros ya registrados no se duplicarán, pero el proceso tardará más y podrían volver a mostrarse eventos sin ignorar.`,
+                message: `Se leerán correos antiguos de Vinted${fromYmd ? ' desde el ' + fromYmd : ' desde el inicio del historial'} en tandas de hasta 100 con pausas de seguridad (25s) y reintento automático para respetar la cuota de Gmail. Los retiros bancarios, gastos de devolución y cobros ya registrados no se duplicarán, pero el proceso tardará más y podrían volver a mostrarse eventos sin ignorar.`,
                 confirmText: 'Sí, iniciar escaneo profundo',
                 cancelText: 'Cancelar',
                 variant: 'amber'
@@ -13643,17 +13643,29 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
             let totalReturnExp = 0;
             let totalLabels = 0;
             let newestOverall = '';
+            let completedAll = false;
             const maxBatches = 10;
 
             for (let step = 1; step <= maxBatches; step++) {
                 toast(`🔍 Escaneo Profundo — Tanda ${step}: leyendo correos de Vinted...`);
-                const res = await runVintedEmailScan(true, {
+                let res = await runVintedEmailScan(true, {
                     ignoreCutoff: true,
                     overrideSyncFromDate: fromYmd,
                     ...(beforeEpoch ? { beforeEpoch } : {}),
                     updateCutoffAfterScan: false,
                     silentToast: true
                 });
+                if (!res || !res.ok) {
+                    toast(`⏳ Límite temporal de Gmail en Tanda ${step}. Enfriando 45s antes de reintentar...`);
+                    await new Promise(r => setTimeout(r, 45000));
+                    res = await runVintedEmailScan(true, {
+                        ignoreCutoff: true,
+                        overrideSyncFromDate: fromYmd,
+                        ...(beforeEpoch ? { beforeEpoch } : {}),
+                        updateCutoffAfterScan: false,
+                        silentToast: true
+                    });
+                }
                 if (!res || !res.ok) break;
                 totalEmails += Number(res.stats?.emailsScanned || 0);
                 totalPayouts += Number((res.payoutEvents || []).length);
@@ -13665,17 +13677,20 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
                         aggregatedEvents.set(ev.eventKey, ev);
                     }
                 }
-                if (res.reachedCutoff || !res.nextBeforeEpoch) break;
+                if (res.reachedCutoff || !res.nextBeforeEpoch) {
+                    completedAll = true;
+                    break;
+                }
                 beforeEpoch = res.nextBeforeEpoch;
-                toast(`⏳ Tanda ${step} completada (${totalEmails} correos). Pausa de seguridad 4s antes de la siguiente tanda...`);
-                await new Promise(r => setTimeout(r, 4000));
+                toast(`⏳ Tanda ${step} completada (${totalEmails} correos). Enfriamiento Gmail 25s antes de la siguiente tanda...`);
+                await new Promise(r => setTimeout(r, 25000));
             }
 
             if (aggregatedEvents.size > 0) {
                 adminState.vintedSync.events = [...aggregatedEvents.values()];
                 renderVintedSyncModal();
             }
-            if (newestOverall) {
+            if (completedAll && newestOverall) {
                 await saveVintedSyncToggle({
                     syncFromDate: getLocalYmdDate(),
                     lastFullSyncAt: newestOverall
