@@ -4785,6 +4785,12 @@
                                 vintedTxId: u.vintedTxId || '',
                                 vintedInboxUrl: u.vintedInboxUrl || '',
                                 vintedThumbUrl: u.vintedThumbUrl || '',
+                                vintedDeliveryEstimate: u.vintedDeliveryEstimate || '',
+                                vintedTracking: u.vintedTracking || '',
+                                vintedShipDeadlineAt: u.vintedShipDeadlineAt || '',
+                                vintedPackageSize: u.vintedPackageSize || '',
+                                vintedCarrier: u.vintedCarrier || '',
+                                ...(Array.isArray(u.lotItems) && u.lotItems.length > 0 ? { lotItems: u.lotItems } : {}),
                                 status: u.status || 'VENDIDA',
                                 photos: [],
                                 waitlist: []
@@ -8190,6 +8196,32 @@
             return isNaN(d.getTime()) ? null : d;
         }
 
+        function copyVintedTracking(trk) {
+            const clean = String(trk || '').trim();
+            if (!clean) return;
+            if (navigator.clipboard?.writeText) {
+                navigator.clipboard.writeText(clean)
+                    .then(() => toast(`📋 Seguimiento ${clean} copiado.`))
+                    .catch(() => toast(`Seguimiento: ${clean}`));
+            } else {
+                toast(`Seguimiento: ${clean}`);
+            }
+        }
+
+        function formatShipDeadlineBadge(iso, status, deliveryEstimate) {
+            if (!iso) return '';
+            const st = String(status || '').toUpperCase();
+            if (st === 'VENDIDA' || (deliveryEstimate && String(deliveryEstimate).trim().length > 0)) return '';
+            const d = new Date(iso);
+            if (isNaN(d.getTime())) return '';
+            const hoursLeft = (d.getTime() - Date.now()) / 3600000;
+            const lbl = d.toLocaleString('es-ES', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+            const cls = hoursLeft <= 24
+                ? 'bg-rose-500/20 text-rose-300 border-rose-500/40'
+                : (hoursLeft <= 48 ? 'bg-amber-500/20 text-amber-300 border-amber-400/40' : 'bg-zinc-800 text-zinc-300 border-zinc-700');
+            return `<span class="inline-flex items-center gap-1 whitespace-nowrap mt-0.5 px-1.5 py-0.5 rounded border font-mono text-[9px] font-semibold ${cls}" title="Fecha límite de envío en Vinted">⏳ Envío ≤ ${escapeHtml(lbl)}</span>`;
+        }
+
         function getGarmentSoldPrice(g) {
             if (g.soldPriceEur && Number(g.soldPriceEur) > 0) return Number(g.soldPriceEur);
             if (g.reservedFinalPriceEur && Number(g.reservedFinalPriceEur) > 0) return Number(g.reservedFinalPriceEur);
@@ -8713,6 +8745,8 @@
                                 ${Array.isArray(g.lotItems) && g.lotItems.length > 0 ? `<span class="block text-[10px] text-amber-300/80 truncate" title="${escapeHtml(g.lotItems.map(li => li.title + ' (' + fmtEur(li.price) + ')').join(' | '))}">📦 ${g.lotItems.length} uds: ${escapeHtml(g.lotItems.map(li => li.title).slice(0, 2).join(', '))}${g.lotItems.length > 2 ? '...' : ''}</span>` : ''}
                                 <div class="flex flex-wrap items-center gap-1">
                                     ${stageBadgeHtml}
+                                    ${formatShipDeadlineBadge(g.vintedShipDeadlineAt, g.status, g.vintedDeliveryEstimate)}
+                                    ${g.vintedTracking ? `<button type="button" onclick="copyVintedTracking('${escapeHtml(g.vintedTracking)}')" class="mt-0.5 inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-obsidian border border-zinc-700 hover:border-acid font-mono text-[9px] text-zinc-300 transition-colors" title="Copiar n.º de seguimiento${g.vintedCarrier ? ' (' + escapeHtml(g.vintedCarrier) : ''}${g.vintedPackageSize ? ' · ' + escapeHtml(g.vintedPackageSize) : ''}${g.vintedCarrier ? ')' : ''}">📦 ${escapeHtml(g.vintedCarrier ? g.vintedCarrier + ' · ' : '')}${escapeHtml(g.vintedTracking)}</button>` : ''}
                                     ${Number(g.publishedPriceEur || 0) > finalPrice && finalPrice > 0 ? `<span class="mt-0.5 px-1.5 py-0.5 rounded bg-amber-500/10 border border-amber-400/30 text-amber-300 font-mono text-[9px]" title="Publicado inicialmente a ${fmtEur(g.publishedPriceEur)}">-${Math.round((1 - finalPrice / Number(g.publishedPriceEur)) * 100)}% regateo</span>` : ''}
                                 </div>
                             </td>
@@ -8838,7 +8872,9 @@
                                 statusBadge = `<div class="flex flex-col items-center gap-0.5"><span class="inline-flex items-center whitespace-nowrap px-2 py-0.5 rounded font-mono text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">Vendida</span><span class="inline-flex items-center whitespace-nowrap px-1.5 py-0.2 rounded font-mono text-[9px] font-semibold bg-zinc-800 text-amber-300 border border-amber-400/30" title="Marcada manualmente sin correo de cobro">✋ Manual</span></div>`;
                             }
                         } else if (g.status === 'EN_CAMINO') {
-                            statusBadge = `<span class="inline-flex items-center whitespace-nowrap px-2 py-0.5 rounded font-mono text-[10px] font-bold bg-sky-500/20 text-sky-300 border border-sky-400/40" title="En camino por transportista. Pendiente de entrega y cobro">🚚 En camino</span>`;
+                            const shipDeadlineChip = formatShipDeadlineBadge(g.vintedShipDeadlineAt, g.status, g.vintedDeliveryEstimate);
+                            const trkTitle = g.vintedTracking ? ` • Seg.: ${g.vintedTracking}${g.vintedCarrier ? ' (' + g.vintedCarrier + ')' : ''}` : '';
+                            statusBadge = `<div class="flex flex-col items-center gap-0.5"><span class="inline-flex items-center whitespace-nowrap px-2 py-0.5 rounded font-mono text-[10px] font-bold bg-sky-500/20 text-sky-300 border border-sky-400/40" title="En camino por transportista${escapeHtml(trkTitle)}">🚚 En camino</span>${shipDeadlineChip}</div>`;
                         } else if (g.status === 'RESERVADA') {
                             statusBadge = `<span class="inline-flex items-center whitespace-nowrap px-2 py-0.5 rounded font-mono text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-400/40">Reservada VIP</span>`;
                         } else if (g.status === 'DISPONIBLE') {
@@ -9496,6 +9532,8 @@ Solo se permite porque la prenda no tiene ventas, reservas ni trazabilidad previ
                         <div><strong>Grupo de Reserva:</strong> ${escapeHtml(g.reservationGroupId || 'Ninguno')}</div>
                         <div><strong>Precio VIP Reservado:</strong> ${g.reservedFinalPriceEur ? fmtEur(g.reservedFinalPriceEur) : '-'}</div>
                         <div><strong>En lista de espera:</strong> ${waitlist.length} persona${waitlist.length === 1 ? '' : 's'} ${waitlist.map(w => '@' + escapeHtml(w.vintedUser || w.email || '')).join(', ')}</div>
+                        ${(g.vintedTracking || g.vintedCarrier || g.vintedPackageSize) ? `<div><strong>Envío / Etiqueta:</strong> ${escapeHtml(g.vintedCarrier || 'Vinted')}${g.vintedPackageSize ? ' · ' + escapeHtml(g.vintedPackageSize) : ''}${g.vintedTracking ? ` • <button type="button" onclick="copyVintedTracking('${escapeHtml(g.vintedTracking)}')" class="underline text-acid font-mono">Seg.: ${escapeHtml(g.vintedTracking)}</button>` : ''}</div>` : ''}
+                        ${g.vintedShipDeadlineAt ? `<div><strong>Fecha límite envío:</strong> ${escapeHtml(new Date(g.vintedShipDeadlineAt).toLocaleString('es-ES'))}</div>` : ''}
                         ${g.soldAt ? `<div><strong>Fecha Cierre Venta:</strong> ${escapeHtml(new Date(g.soldAt).toLocaleString('es-ES'))}</div>` : ''}
                         ${history.length > 0 ? `
                             <div class="mt-2 pt-2 border-t border-zinc-800">
@@ -12126,6 +12164,10 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
                 if (g.reservedByEmail && !g.soldToEmail) upd.soldToEmail = g.reservedByEmail;
                 if (ev.soldAt && !g.soldAt) upd.soldAt = ev.soldAt;
                 if (ev.txId) upd.vintedTxId = ev.txId;
+                if (ev.trackingNumber) upd.vintedTracking = ev.trackingNumber;
+                if (ev.shipDeadlineAt) upd.vintedShipDeadlineAt = ev.shipDeadlineAt;
+                if (ev.packageSize) upd.vintedPackageSize = ev.packageSize;
+                if (ev.carrier) upd.vintedCarrier = ev.carrier;
                 if (ev.inboxUrl) upd.vintedInboxUrl = ev.inboxUrl;
                 if (ev.thumbUrl && !(g.photos && g.photos.length)) upd.vintedThumbUrl = ev.thumbUrl;
                 if (ev.deliveryEstimate) upd.vintedDeliveryEstimate = ev.deliveryEstimate;
@@ -12202,11 +12244,16 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
                     soldAt: ev.soldAt || ev.completedAt || new Date().toISOString(),
                     vintedSaleStage: ev.stage || 'COMPLETED',
                     vintedTxId: ev.txId || '',
+                    vintedTracking: ev.trackingNumber || '',
+                    vintedShipDeadlineAt: ev.shipDeadlineAt || '',
+                    vintedPackageSize: ev.packageSize || '',
+                    vintedCarrier: ev.carrier || '',
                     vintedInboxUrl: ev.inboxUrl || '',
                     vintedThumbUrl: ev.thumbUrl || '',
                     photos: ev.thumbUrl ? [ev.thumbUrl] : [],
                     vintedDeliveryEstimate: ev.deliveryEstimate || '',
                     completedAt: ev.completedAt || '',
+                    ...(Array.isArray(ev.lotItemTitles) && ev.lotItemTitles.length > 1 ? { lotItems: ev.lotItemTitles.map(t => ({ title: t, price: 0 })) } : {}),
                     reservationGroupId: ev.isNativeLot ? `LOTE-VTD-${ref.replace(/^VTD-/, '')}` : '',
                     reservationLotPriceEur: ev.isNativeLot ? Number(ev.priceEur || 0) : 0,
                     syncSource: 'VINTED_EMAIL_IMPORT'
@@ -12471,7 +12518,14 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
                     typeBadge = `<span class="px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 font-mono text-[10px] font-bold uppercase">📥 Venta Directa Vinted</span>`;
                 }
 
+                if (ev.matchType === 'NATIVE_VINTED_LOT' && !ev._lotInitDone) {
+                    ev._lotInitDone = true;
+                    if (!sync.nativeLotSelections[ev.eventKey] && Array.isArray(ev.suggestedRefs) && ev.suggestedRefs.length > 0) {
+                        sync.nativeLotSelections[ev.eventKey] = [...ev.suggestedRefs];
+                    }
+                }
                 const chosenRefs = Array.isArray(sync.nativeLotSelections[ev.eventKey]) ? sync.nativeLotSelections[ev.eventKey] : [];
+                const labelDeadlineBadge = formatShipDeadlineBadge(ev.shipDeadlineAt, ev.stage === 'COMPLETED' ? 'VENDIDA' : 'EN_CAMINO', ev.deliveryEstimate);
 
                 return `
                 <div class="p-3.5 rounded-2xl bg-obsidian-elevated border ${borderClass} space-y-2.5">
@@ -12494,6 +12548,9 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
                                 <div class="flex flex-wrap items-center gap-2 text-xs text-zinc-300">
                                     <span class="font-mono font-bold text-acid">${fmtEur(ev.priceEur)}</span>
                                     ${ev.buyerVinted ? `<span>• Comprador: <strong class="font-mono text-white">@${escapeHtml(ev.buyerVinted)}</strong></span>` : ''}
+                                    ${ev.txId ? `<span class="px-1.5 py-0.5 rounded bg-obsidian border border-zinc-700 font-mono text-[10px] text-zinc-300">#${escapeHtml(ev.txId)}</span>` : ''}
+                                    ${ev.trackingNumber ? `<button type="button" onclick="copyVintedTracking('${escapeHtml(ev.trackingNumber)}')" class="px-1.5 py-0.5 rounded bg-obsidian border border-zinc-700 hover:border-acid font-mono text-[10px] text-zinc-300 transition-colors" title="Copiar n.º de seguimiento${ev.packageSize ? ' (' + escapeHtml(ev.packageSize) + ')' : ''}">📦 ${escapeHtml(ev.carrier ? ev.carrier + ' · ' : '')}${escapeHtml(ev.trackingNumber)}</button>` : ''}
+                                    ${labelDeadlineBadge}
                                     ${ev.inboxUrl ? `<a href="${escapeHtml(ev.inboxUrl)}" target="_blank" rel="noopener" class="font-mono text-[11px] text-emerald-300 hover:underline">💬 Chat Vinted ↗</a>` : ''}
                                 </div>
                                 ${ev.isExactAppMatch && ev.matchedPreview?.length ? `
@@ -12545,10 +12602,16 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
                                 </span>
                                 ${chosenRefs.length > 0 ? `
                                     <button type="button" data-sync-assign-lot="${escapeHtml(ev.eventKey)}" class="px-2.5 py-1 rounded-lg bg-amber-400 hover:bg-amber-300 text-obsidian font-display font-bold text-[11px] uppercase transition-colors">
-                                        ✓ Cerrar ${chosenRefs.length} prenda(s) como Lote Vendido
+                                        ✓ Cerrar ${chosenRefs.length} prenda(s) como Lote ${ev.stage === 'COMPLETED' ? 'Vendido' : 'En Camino'}
                                     </button>
                                 ` : ''}
                             </div>
+                            ${Array.isArray(ev.lotItemTitles) && ev.lotItemTitles.length > 1 ? `
+                                <div class="p-2 rounded-lg bg-amber-500/10 border border-amber-400/25 text-[11px] text-amber-200/90">
+                                    <strong class="font-mono text-[10px] uppercase text-amber-300">📋 Desglose de etiqueta (${ev.lotItemTitles.length} artículos):</strong>
+                                    <span>${ev.lotItemTitles.map(t => escapeHtml(t)).join(' • ')}</span>
+                                </div>
+                            ` : ''}
                             ${assignableGarments.length > 0 ? `
                                 <div class="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto">
                                     ${assignableGarments.map(g => {
@@ -12780,13 +12843,18 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
                 }
                 return {
                     ref: g.ref,
-                    status: 'VENDIDA',
+                    status: (ev.stage === 'COMPLETED') ? 'VENDIDA' : 'EN_CAMINO',
                     soldPriceEur: soldPrice,
                     saleChannel: 'VINTED_DIRECT',
                     soldToVinted: ev.buyerVinted || '',
                     soldAt: ev.soldAt || ev.completedAt || new Date().toISOString(),
-                    vintedSaleStage: ev.stage || 'COMPLETED',
+                    vintedSaleStage: ev.stage || 'IN_TRANSIT',
                     vintedTxId: ev.txId || '',
+                    vintedTracking: ev.trackingNumber || '',
+                    vintedShipDeadlineAt: ev.shipDeadlineAt || '',
+                    vintedPackageSize: ev.packageSize || '',
+                    vintedCarrier: ev.carrier || '',
+                    vintedDeliveryEstimate: ev.deliveryEstimate || '',
                     vintedInboxUrl: ev.inboxUrl || '',
                     completedAt: ev.completedAt || '',
                     reservationGroupId: lotGroupId,
@@ -12989,6 +13057,14 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
                     }
                 }
 
+                // Enriquecimiento silencioso con etiquetas de envío (SHIPPING-LABEL-QR) para prendas ya existentes
+                let labelEnrichedCount = 0;
+                const labelUpdates = Array.isArray(res.labelEnrichments) ? res.labelEnrichments : [];
+                if (labelUpdates.length > 0) {
+                    await callAdminApi('bulk_update_garments', { updates: labelUpdates });
+                    labelEnrichedCount = labelUpdates.length;
+                }
+
                 if (updateCutoffAfterScan) {
                     const todayYmd = getLocalYmdDate();
                     if ((adminState.config?.vintedSyncConfig?.syncFromDate || '') !== todayYmd) {
@@ -13022,9 +13098,14 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
                     }
                 }
 
+                const labelSuffix = labelEnrichedCount > 0 ? ` • 🏷️ ${labelEnrichedCount} etiqueta(s) de envío vinculada(s)` : '';
                 if (anyApplied) {
                     const payoutSuffix = payoutsAppliedCount > 0 ? ` + ${payoutsAppliedCount} transferencia(s) al banco (+${fmtEur(payoutsAppliedEur)})` : '';
-                    toast(`⚡ Auto-Sincronización: Ventas aplicadas al catálogo y caja${payoutSuffix}.`);
+                    toast(`⚡ Auto-Sincronización: Ventas aplicadas al catálogo y caja${payoutSuffix}${labelSuffix}.`);
+                    await loadDashboard();
+                } else if (labelEnrichedCount > 0) {
+                    const payoutSuffix = payoutsAppliedCount > 0 ? `🏦 +${payoutsAppliedCount} transferencia(s) (+${fmtEur(payoutsAppliedEur)}) • ` : '';
+                    toast(`${payoutSuffix}🏷️ ${labelEnrichedCount} pedido(s) enriquecido(s) con seguimiento/etiqueta de envío.`);
                     await loadDashboard();
                 } else if (payoutsAppliedCount > 0) {
                     const pendingSuffix = sync.events.length > 0 ? ` • ${sync.events.length} evento(s) de venta pendiente(s)` : '';
