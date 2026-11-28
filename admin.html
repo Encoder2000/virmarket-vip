@@ -1987,6 +1987,31 @@
                                 </div>
                             </div>
 
+                            <!-- Pulso Comercial en Vivo (Gmail: Prendas Calientes y Ofertas Recibidas) -->
+                            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                                <div class="rounded-2xl bg-obsidian-card border border-emerald-500/35 overflow-hidden">
+                                    <div class="p-3.5 border-b border-obsidian-border flex flex-wrap items-center justify-between gap-2">
+                                        <div>
+                                            <span class="font-display text-xs font-bold text-white uppercase">🔥 Pulso en Vivo: Prendas Más Deseadas</span>
+                                            <p class="text-[10px] text-zinc-400">Favoritos, ofertas y preguntas recientes de Gmail sobre prendas aún activas.</p>
+                                        </div>
+                                        <span id="liveHotItemsBadge" class="font-mono text-[10px] text-emerald-300 font-bold">0 prendas</span>
+                                    </div>
+                                    <div id="liveHotItemsList" class="p-3 space-y-2 max-h-[290px] overflow-y-auto"></div>
+                                </div>
+
+                                <div class="rounded-2xl bg-obsidian-card border border-amber-400/35 overflow-hidden">
+                                    <div class="p-3.5 border-b border-obsidian-border flex flex-wrap items-center justify-between gap-2">
+                                        <div>
+                                            <span class="font-display text-xs font-bold text-white uppercase">💸 Últimas Ofertas Recibidas (Pricing Real)</span>
+                                            <p class="text-[10px] text-zinc-400">Qué precios reales piden tus compradoras frente a tu PVP actual.</p>
+                                        </div>
+                                        <span id="liveOffersBadge" class="font-mono text-[10px] text-amber-300 font-bold">0 ofertas</span>
+                                    </div>
+                                    <div id="liveOffersList" class="p-3 space-y-2 max-h-[290px] overflow-y-auto"></div>
+                                </div>
+                            </div>
+
                             <!-- Radar de Moderación -->
                             <div class="rounded-2xl bg-obsidian-card border border-obsidian-border p-4 space-y-2.5">
                                 <div class="flex flex-wrap items-center justify-between gap-2">
@@ -10174,24 +10199,83 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
                 btn.addEventListener('click', () => openClientDetailsModal(btn.getAttribute('data-open-client')));
             });
 
-            // Prioridad B: Renderizar Radar de Casi-Compradoras (Chat sin cierre)
+            // Prioridad B: Renderizar Radar de Casi-Compradoras (Chat histórico + Señales Vivas Gmail)
             const nearMissListEl = document.getElementById('crmNearMissList');
             const nearMissBadgeEl = document.getElementById('nearMissCountBadge');
             const insightsCrm = (typeof getVintedInsights === 'function') ? getVintedInsights() : null;
-            const nearMiss = Array.isArray(insightsCrm?.nearMissLeads) ? insightsCrm.nearMissLeads : [];
-            if (nearMissBadgeEl) nearMissBadgeEl.textContent = `${nearMiss.length} hilos`;
+            const liveSig = insightsCrm?.liveSignals || {};
+            const purchasedBuyersSet = new Set((adminState.garments || []).filter(g => g.status === 'VENDIDA' || g.status === 'EN_CAMINO').map(g => String(g.soldToVinted || g.reservedByVinted || '').toLowerCase().trim()).filter(Boolean));
+
+            const liveLeads = [];
+            const seenLiveLead = new Set();
+            for (const o of (Array.isArray(liveSig.offers) ? liveSig.offers : [])) {
+                const u = String(o.buyer || '').toLowerCase().trim();
+                const lk = `${u}|${o.title}`;
+                if (!u || seenLiveLead.has(lk)) continue;
+                seenLiveLead.add(lk);
+                liveLeads.push({
+                    user: o.buyer,
+                    date: String(o.at || '').slice(0, 10),
+                    subject: o.title,
+                    snippet: `💸 Oferta: ${fmtEur(o.offerEur)} vs ${fmtEur(o.askEur)} (-${o.discountPct || 0}%)${purchasedBuyersSet.has(u) ? ' • Clienta existente' : ''}`,
+                    inboxUrl: o.inboxUrl || '',
+                    isLive: true
+                });
+            }
+            for (const m of (Array.isArray(liveSig.messages) ? liveSig.messages : [])) {
+                const u = String(m.buyer || '').toLowerCase().trim();
+                const lk = `${u}|${m.title}`;
+                if (!u || seenLiveLead.has(lk)) continue;
+                seenLiveLead.add(lk);
+                liveLeads.push({
+                    user: m.buyer,
+                    date: String(m.at || '').slice(0, 10),
+                    subject: m.title,
+                    snippet: '💬 Pregunta o mensaje reciente en chat Vinted',
+                    inboxUrl: m.inboxUrl || '',
+                    isLive: true
+                });
+            }
+            // Compradoras con >=2 favoritos recientes (candidatas a proponer lote)
+            const favsByUser = new Map();
+            for (const f of (Array.isArray(liveSig.favourites) ? liveSig.favourites : [])) {
+                const u = String(f.buyer || '').toLowerCase().trim();
+                if (!u) continue;
+                if (!favsByUser.has(u)) favsByUser.set(u, { user: f.buyer, items: [], at: String(f.at || '').slice(0, 10) });
+                favsByUser.get(u).items.push(f.title);
+            }
+            for (const entry of favsByUser.values()) {
+                const uniqTitles = [...new Set(entry.items.filter(Boolean))];
+                if (uniqTitles.length >= 2) {
+                    liveLeads.push({
+                        user: entry.user,
+                        date: entry.at,
+                        subject: `${uniqTitles.length} favoritos recientes (candidata a Lote)`,
+                        snippet: `💖 ${uniqTitles.slice(0, 3).join(' • ')}`,
+                        inboxUrl: `https://www.vinted.es/member/general/search?search_text=${encodeURIComponent(entry.user)}`,
+                        isLive: true
+                    });
+                }
+            }
+
+            const histNearMiss = Array.isArray(insightsCrm?.nearMissLeads) ? insightsCrm.nearMissLeads : [];
+            const nearMiss = [...liveLeads, ...histNearMiss].slice(0, 45);
+            if (nearMissBadgeEl) nearMissBadgeEl.textContent = `${nearMiss.length} hilos${liveLeads.length ? ` (${liveLeads.length} Gmail)` : ''}`;
             if (nearMissListEl) {
                 if (nearMiss.length === 0) {
                     nearMissListEl.innerHTML = '<p class="col-span-full text-xs font-mono text-zinc-500 text-center py-4">Sin hilos de casi-compradoras detectados.</p>';
                 } else {
                     nearMissListEl.innerHTML = nearMiss.map(nm => `
-                        <div class="p-3 rounded-xl bg-obsidian-elevated border border-zinc-800 space-y-1">
+                        <div class="p-3 rounded-xl bg-obsidian-elevated border ${nm.isLive ? 'border-emerald-500/35' : 'border-zinc-800'} space-y-1">
                             <div class="flex items-center justify-between gap-2 text-[11px]">
-                                <span class="font-mono font-bold text-acid">@${escapeHtml(nm.user)}</span>
+                                <span class="font-mono font-bold text-acid">@${escapeHtml(nm.user)}${nm.isLive ? ' <span class="ml-1 px-1 py-0.2 rounded bg-emerald-500/15 text-emerald-300 text-[9px]">GMAIL</span>' : ''}</span>
                                 <span class="font-mono text-[10px] text-zinc-500">${escapeHtml(nm.date)}</span>
                             </div>
                             <div class="text-xs font-bold text-white truncate" title="${escapeHtml(nm.subject)}">${escapeHtml(nm.subject)}</div>
-                            <p class="text-[11px] text-zinc-400 line-clamp-2">${escapeHtml(nm.snippet)}</p>
+                            <div class="flex items-center justify-between gap-2">
+                                <p class="text-[11px] text-zinc-400 line-clamp-2">${escapeHtml(nm.snippet)}</p>
+                                ${nm.inboxUrl ? `<a href="${escapeHtml(nm.inboxUrl)}" target="_blank" rel="noopener" class="shrink-0 font-mono text-[10px] text-emerald-300 hover:underline">Chat ↗</a>` : ''}
+                            </div>
                         </div>
                     `).join('');
                 }
@@ -10728,7 +10812,9 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
             if (daysEl) daysEl.textContent = `${round2(neg.avgDaysToSell || 0)} días`;
             if (cancEl) cancEl.textContent = `${canc.count || 0}`;
             if (cancSubEl) cancSubEl.textContent = `${fmtEur(canc.totalEur || 0)} anulados`;
-            if (modEl) modEl.textContent = `${mod.total || 0}`;
+            const modLiveList = Array.isArray(ins?.liveSignals?.moderationAlerts) ? ins.liveSignals.moderationAlerts : [];
+            const totalModCount = Number(mod.total || 0) + modLiveList.length;
+            if (modEl) modEl.textContent = `${totalModCount}`;
 
             syncSortUiControls('brands');
             syncSortUiControls('sizes');
@@ -10785,12 +10871,104 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
             const modList = document.getElementById('intelModerationList');
             if (modList) {
                 const reasons = Object.entries(mod?.byReason || {});
-                modList.innerHTML = reasons.length === 0
-                    ? '<span class="text-xs font-mono text-zinc-500">Sin reportes de moderación históricos.</span>'
-                    : reasons.map(([r, cnt]) => `
+                const liveModHtml = modLiveList.map(ma => {
+                    const dt = String(ma.at || '').slice(0, 10);
+                    return `
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-rose-950/40 border border-rose-500/40 text-xs font-mono text-rose-200">
+                            🙈 Artículo oculto (${escapeHtml(dt)})${ma.inboxUrl ? ` <a href="${escapeHtml(ma.inboxUrl)}" target="_blank" rel="noopener" class="underline text-acid">Ver ↗</a>` : ''}
+                        </span>`;
+                }).join('');
+                const reasonsHtml = reasons.map(([r, cnt]) => `
                         <span class="px-2.5 py-1 rounded-xl bg-obsidian-elevated border border-zinc-700 text-xs font-mono text-zinc-200">
                             ${escapeHtml(r)}: <strong class="text-rose-300">${cnt}</strong>
                         </span>
+                    `).join('');
+                modList.innerHTML = (!liveModHtml && !reasonsHtml)
+                    ? '<span class="text-xs font-mono text-zinc-500">Sin reportes de moderación históricos.</span>'
+                    : (liveModHtml + reasonsHtml);
+            }
+
+            // Pulso Comercial en Vivo (Gmail: Prendas calientes + Últimas ofertas)
+            const liveSig = ins?.liveSignals || {};
+            const liveOffers = Array.isArray(liveSig.offers) ? liveSig.offers : [];
+            const liveFavs = Array.isArray(liveSig.favourites) ? liveSig.favourites : [];
+            const liveMsgs = Array.isArray(liveSig.messages) ? liveSig.messages : [];
+            const normSigTitle = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+            const soldTitleSet = new Set((adminState.garments || []).filter(g => g.status === 'VENDIDA' || g.status === 'EN_CAMINO').map(g => normSigTitle(g.title)).filter(Boolean));
+
+            const hotMap = new Map();
+            const bumpHot = (title, kind, extra = {}) => {
+                const tn = normSigTitle(title);
+                if (!tn) return;
+                if (!hotMap.has(tn)) {
+                    hotMap.set(tn, { title, favs: 0, offers: 0, msgs: 0, offerVals: [], askEur: extra.askEur || extra.priceEur || 0, isSoldOrTransit: soldTitleSet.has(tn), lastAt: extra.at || '' });
+                }
+                const entry = hotMap.get(tn);
+                if (kind === 'fav') entry.favs += 1;
+                if (kind === 'msg') entry.msgs += 1;
+                if (kind === 'offer') {
+                    entry.offers += 1;
+                    if (extra.offerEur > 0) entry.offerVals.push(Number(extra.offerEur));
+                    if (extra.askEur > 0) entry.askEur = Number(extra.askEur);
+                }
+                if (extra.priceEur > 0 && !entry.askEur) entry.askEur = Number(extra.priceEur);
+                if (extra.at && extra.at > entry.lastAt) entry.lastAt = extra.at;
+            };
+            liveFavs.forEach(f => bumpHot(f.title, 'fav', f));
+            liveOffers.forEach(o => bumpHot(o.title, 'offer', o));
+            liveMsgs.forEach(m => bumpHot(m.title, 'msg', m));
+
+            const hotItems = [...hotMap.values()]
+                .sort((a, b) => (b.offers * 3 + b.msgs * 2 + b.favs) - (a.offers * 3 + a.msgs * 2 + a.favs))
+                .slice(0, 12);
+
+            const hotBadgeEl = document.getElementById('liveHotItemsBadge');
+            const hotListEl = document.getElementById('liveHotItemsList');
+            if (hotBadgeEl) hotBadgeEl.textContent = `${hotItems.length} prendas`;
+            if (hotListEl) {
+                hotListEl.innerHTML = hotItems.length === 0
+                    ? '<p class="text-xs font-mono text-zinc-500 text-center py-5">Sin pulso comercial de Gmail registrado todavía.</p>'
+                    : hotItems.map(h => {
+                        const avgOff = h.offerVals.length ? round2(h.offerVals.reduce((s, v) => s + v, 0) / h.offerVals.length) : 0;
+                        const statusPill = h.isSoldOrTransit
+                            ? '<span class="px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-400 font-mono text-[9px]">Ya vendida/envío</span>'
+                            : '<span class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 font-mono text-[9px] font-bold">Activa</span>';
+                        return `
+                        <div class="p-2.5 rounded-xl bg-obsidian-elevated border border-zinc-800 flex items-center justify-between gap-2">
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-1.5 flex-wrap">
+                                    ${statusPill}
+                                    <span class="text-xs font-bold text-white truncate" title="${escapeHtml(h.title)}">${escapeHtml(h.title)}</span>
+                                </div>
+                                <div class="text-[10px] font-mono text-zinc-400 mt-0.5">
+                                    ${h.favs > 0 ? `💖 ${h.favs} fav` : ''}
+                                    ${h.offers > 0 ? ` • 💸 ${h.offers} oferta${h.offers > 1 ? 's' : ''} (~${fmtEur(avgOff)}${h.askEur ? ' vs ' + fmtEur(h.askEur) : ''})` : ''}
+                                    ${h.msgs > 0 ? ` • 💬 ${h.msgs} msg` : ''}
+                                </div>
+                            </div>
+                        </div>`;
+                    }).join('');
+            }
+
+            const offersBadgeEl = document.getElementById('liveOffersBadge');
+            const offersListEl = document.getElementById('liveOffersList');
+            if (offersBadgeEl) offersBadgeEl.textContent = `${liveOffers.length} ofertas`;
+            if (offersListEl) {
+                offersListEl.innerHTML = liveOffers.length === 0
+                    ? '<p class="text-xs font-mono text-zinc-500 text-center py-5">Sin ofertas de precio recientes de Gmail.</p>'
+                    : liveOffers.slice(0, 15).map(o => `
+                        <div class="p-2.5 rounded-xl bg-obsidian-elevated border border-zinc-800 flex items-center justify-between gap-2">
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-1.5 flex-wrap text-xs">
+                                    <strong class="font-mono text-acid">@${escapeHtml(o.buyer)}</strong>
+                                    <span class="text-white font-semibold truncate">${escapeHtml(o.title)}</span>
+                                </div>
+                                <div class="text-[10px] font-mono text-zinc-400 mt-0.5">
+                                    Ofrece <strong class="text-amber-300">${fmtEur(o.offerEur)}</strong> vs ${fmtEur(o.askEur)} (-${o.discountPct || 0}%) • ${escapeHtml(String(o.at || '').slice(0, 10))}
+                                </div>
+                            </div>
+                            ${o.inboxUrl ? `<a href="${escapeHtml(o.inboxUrl)}" target="_blank" rel="noopener" class="shrink-0 px-2 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 font-mono text-[10px] text-emerald-300 transition-colors">Responder ↗</a>` : ''}
+                        </div>
                     `).join('');
             }
 
@@ -13158,6 +13336,46 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
             return { addedCount, addedEur };
         }
 
+        function applyLiveSignalsToLocalInsights(signals) {
+            if (!signals || typeof signals !== 'object') return { newCount: 0, modCount: 0 };
+            let crmMeta = {};
+            const rawCrm = adminState.config?.crmClientsMeta;
+            if (rawCrm && typeof rawCrm === 'object') crmMeta = { ...rawCrm };
+            else if (typeof rawCrm === 'string' && rawCrm.trim()) {
+                try { crmMeta = JSON.parse(rawCrm); } catch (e) { crmMeta = {}; }
+            }
+            const insights = { ...(getVintedInsights() || {}) };
+            const prevSig = (insights.liveSignals && typeof insights.liveSignals === 'object')
+                ? { ...insights.liveSignals }
+                : { offers: [], favourites: [], messages: [], moderationAlerts: [], syncedKeys: [] };
+            const sKeys = new Set(Array.isArray(prevSig.syncedKeys) ? prevSig.syncedKeys.map(k => String(k || '').trim()) : []);
+            let newCount = 0;
+            const mergeRing = (prevArr, newArr, maxLen) => {
+                const out = Array.isArray(prevArr) ? [...prevArr] : [];
+                for (const item of (Array.isArray(newArr) ? newArr : [])) {
+                    const k = String(item?.key || '').trim();
+                    if (!k || sKeys.has(k)) continue;
+                    sKeys.add(k);
+                    newCount += 1;
+                    out.unshift(item);
+                }
+                out.sort((a, b) => new Date(b.at || 0).getTime() - new Date(a.at || 0).getTime());
+                return out.slice(0, maxLen);
+            };
+            insights.liveSignals = {
+                offers: mergeRing(prevSig.offers, signals.offers, 80),
+                favourites: mergeRing(prevSig.favourites, signals.favourites, 100),
+                messages: mergeRing(prevSig.messages, signals.messages, 60),
+                moderationAlerts: mergeRing(prevSig.moderationAlerts, signals.moderationAlerts, 30),
+                syncedKeys: [...sKeys].slice(-400)
+            };
+            crmMeta.__vintedInsights = insights;
+            if (!adminState.config) adminState.config = {};
+            adminState.config.crmClientsMeta = crmMeta;
+            adminState.config.vintedInsights = insights;
+            return { newCount, modCount: Array.isArray(signals.moderationAlerts) ? signals.moderationAlerts.length : 0 };
+        }
+
         function renderPayoutsHistoryModal() {
             const pay = getVintedInsights()?.payouts || {};
             const wallet = computeLiveVintedWalletState(pay);
@@ -13304,6 +13522,21 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
                     labelEnrichedCount = labelUpdates.length;
                 }
 
+                // Auto-registro de señales comerciales y alertas de artículo oculto (Bloque 4)
+                let liveSigNewCount = 0;
+                let liveModNewCount = 0;
+                const sig = res.commercialSignals || {};
+                const hasAnySig = (sig.offers?.length || 0) + (sig.favourites?.length || 0) + (sig.messages?.length || 0) + (sig.moderationAlerts?.length || 0) > 0;
+                if (hasAnySig) {
+                    await callAdminApi('save_config', {
+                        onlyLiveSignals: true,
+                        addLiveSignals: sig
+                    });
+                    const appliedSig = applyLiveSignalsToLocalInsights(sig);
+                    liveSigNewCount = appliedSig.newCount;
+                    liveModNewCount = appliedSig.modCount;
+                }
+
                 // Puntero estricto anti-relectura: solo avanza si reachedCutoff === true (no topó con 100 correos)
                 const reachedCutoff = res.reachedCutoff !== false;
                 if (updateCutoffAfterScan && !(Number(options.beforeEpoch) > 0)) {
@@ -13322,7 +13555,7 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
 
                 const autoApplyOn = adminState.config?.vintedSyncConfig?.autoApplyExactMatches === true;
                 const autoDirectOn = adminState.config?.vintedSyncConfig?.autoImportDirectSales === true;
-                const exactList = sync.events.filter(e => e.isExactAppMatch && e.matchType !== 'CANCELLED_SALE' && e.matchType !== 'DISPUTE_SNAD');
+                const exactList = sync.events.filter(e => e.isExactAppMatch && !['CANCELLED_SALE', 'DISPUTE_SNAD', 'RETURN_TO_SENDER'].includes(e.matchType));
                 const directList = sync.events.filter(e => e.matchType === 'UNMATCHED_VINTED_SALE');
 
                 let anyApplied = false;
@@ -13350,6 +13583,8 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
                 if (payoutsAppliedCount > 0) extraParts.push(`🏦 +${payoutsAppliedCount} retiro(s) (+${fmtEur(payoutsAppliedEur)})`);
                 if (returnExpCount > 0) extraParts.push(`💸 +${returnExpCount} gasto(s) dev. (−${fmtEur(returnExpEur)})`);
                 if (labelEnrichedCount > 0) extraParts.push(`🏷️ ${labelEnrichedCount} etiqueta(s)`);
+                if (liveSigNewCount > 0) extraParts.push(`📈 +${liveSigNewCount} señal(es)`);
+                if (liveModNewCount > 0) extraParts.push(`🙈 ${liveModNewCount} oculto(s)`);
                 const extraSuffix = extraParts.length ? ` • ${extraParts.join(' · ')}` : '';
                 const gapWarn = !reachedCutoff ? ' ⚠️ Tope 100 correos: usa «Escaneo Profundo» para no dejar huecos.' : '';
 
@@ -13368,6 +13603,8 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
                 }
                 if (anyApplied || labelEnrichedCount > 0 || returnExpCount > 0) {
                     await loadDashboard();
+                } else if (liveSigNewCount > 0) {
+                    renderRegistroWorkspace();
                 }
                 if (!(Number(options.beforeEpoch) > 0)) {
                     await persistVintedSyncQueueToConfig('MANUAL');
