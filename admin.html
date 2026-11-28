@@ -2767,10 +2767,16 @@
                                     <option value="bienestar">Bienestar Diario</option>
                                 </select>
                             </div>
-                            <button type="button" id="webNewFarmasiBtn" class="px-4 py-2 rounded-xl bg-acid hover:bg-acid-hover text-obsidian font-display font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 cursor-pointer">
-                                <i aria-hidden="true" data-lucide="plus" class="w-4 h-4"></i>
-                                <span>Nuevo Producto Farmasi</span>
-                            </button>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <button type="button" id="webCopyFarmasiGeminiBtn" class="px-3.5 py-2 rounded-xl bg-obsidian-elevated hover:bg-zinc-800 border border-sky-500/40 text-sky-300 font-mono font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer" title="Copiar listado actual de productos Farmasi para pegarlo en tu habilidad de Gemini">
+                                    <i aria-hidden="true" data-lucide="copy" class="w-3.5 h-3.5"></i>
+                                    <span>Copiar para Gemini</span>
+                                </button>
+                                <button type="button" id="webNewFarmasiBtn" class="px-4 py-2 rounded-xl bg-acid hover:bg-acid-hover text-obsidian font-display font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 cursor-pointer">
+                                    <i aria-hidden="true" data-lucide="plus" class="w-4 h-4"></i>
+                                    <span>Nuevo Producto Farmasi</span>
+                                </button>
+                            </div>
                         </div>
 
                         <div id="webFarmasiGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
@@ -2802,6 +2808,10 @@
                                 </div>
                                 <button type="button" id="webRefreshDeployBtn" class="p-2 rounded-xl bg-obsidian-elevated hover:bg-zinc-800 border border-zinc-700 text-zinc-300 hover:text-white cursor-pointer" title="Comprobar estado en vivo y último commit">
                                     <i aria-hidden="true" data-lucide="activity" class="w-4 h-4"></i>
+                                </button>
+                                <button type="button" id="webGuidesCopyFarmasiGeminiBtn" class="px-3 py-2 rounded-xl bg-obsidian-elevated hover:bg-zinc-800 border border-sky-500/40 text-sky-300 font-mono font-bold text-xs flex items-center gap-1.5 cursor-pointer" title="Copiar catálogo Farmasi actual para pegarlo en Gemini">
+                                    <i aria-hidden="true" data-lucide="copy" class="w-3.5 h-3.5"></i>
+                                    <span>Catálogo Gemini</span>
                                 </button>
                                 <button type="button" id="webNewGuideBtn" class="px-3.5 py-2 rounded-xl bg-obsidian-elevated hover:bg-zinc-800 border border-acid/50 text-acid font-display font-bold text-xs uppercase tracking-wider flex items-center gap-1.5 cursor-pointer">
                                     <i aria-hidden="true" data-lucide="plus" class="w-4 h-4"></i>
@@ -16470,6 +16480,45 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
             }
         }
 
+        async function copyFarmasiCatalogForGemini() {
+            if (!pulsoWebState.loaded && !pulsoWebState.loading) {
+                await loadWebPulsoState(true);
+            }
+            const activeProds = (pulsoWebState.products || []).filter(p => p.active !== false);
+            if (activeProds.length === 0) {
+                toast('No hay productos Farmasi activos cargados para copiar.', true);
+                return;
+            }
+            const lines = activeProds.map(p => {
+                const pillar = p.pillarLabel || (p.pillar === 'bienestar' ? 'Bienestar Diario' : 'Tocador Esencial');
+                const meta = [p.tag, p.format, p.badge].filter(Boolean).join(' · ');
+                return `- [${pillar}] ${p.title}${meta ? ` | ${meta}` : ''} | ${p.url}`;
+            });
+            const payload = [
+                'CATÁLOGO FARMASI ACTUAL (NO DAR DE ALTA DE NUEVO):',
+                `Total activos: ${activeProds.length} productos`,
+                ...lines
+            ].join('\n');
+
+            try {
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    await navigator.clipboard.writeText(payload);
+                } else {
+                    const ta = document.createElement('textarea');
+                    ta.value = payload;
+                    ta.style.position = 'fixed';
+                    ta.style.opacity = '0';
+                    document.body.appendChild(ta);
+                    ta.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(ta);
+                }
+                toast(`Catálogo Farmasi (${activeProds.length} productos) copiado para pegar en Gemini.`);
+            } catch (err) {
+                toast(`No se pudo copiar al portapapeles: ${err.message}`, true);
+            }
+        }
+
         async function deleteFarmasiProduct(productId) {
             const prod = pulsoWebState.products.find(p => p.id === productId);
             const ok = await vmConfirm({
@@ -16500,6 +16549,8 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
             document.getElementById('webSlotAvailableSearch')?.addEventListener('input', renderWebSlotEditor);
             document.getElementById('webFarmasiSearch')?.addEventListener('input', renderWebFarmasiCatalog);
             document.getElementById('webFarmasiPillarFilter')?.addEventListener('change', renderWebFarmasiCatalog);
+            document.getElementById('webCopyFarmasiGeminiBtn')?.addEventListener('click', copyFarmasiCatalogForGemini);
+            document.getElementById('webGuidesCopyFarmasiGeminiBtn')?.addEventListener('click', copyFarmasiCatalogForGemini);
             document.getElementById('webNewFarmasiBtn')?.addEventListener('click', () => openFarmasiModal(null));
 
             document.getElementById('webSlotCurrentList')?.addEventListener('click', (ev) => {
