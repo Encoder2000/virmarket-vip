@@ -17150,24 +17150,49 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
                 };
                 await callPulsoWebAdmin('save_guide', { guide: guidePayload });
 
-                // Reequilibrar posiciones #1-#3 sin duplicados cuando se publica destacada en Portada
+                // Sustituir a la guía que ocupaba la posición elegida (#1-#3) y garantizar máximo 3 posiciones únicas
                 if (featuredHome && status === 'published') {
-                    const others = pulsoGuidesState.guides
+                    const otherFeatured = pulsoGuidesState.guides
                         .filter(x => x.slug !== slug && x.status === 'published' && x.featuredHome)
                         .sort((a, b) => (a.homeOrder || 99) - (b.homeOrder || 99) || a.slug.localeCompare(b.slug));
-                    const ordered = [...others];
-                    ordered.splice(Math.min(homeOrder - 1, ordered.length), 0, guidePayload);
 
-                    for (let i = 0; i < ordered.length; i++) {
-                        const item = ordered[i];
-                        if (item.slug === slug) continue;
-                        const newFeatured = i < 3;
-                        const newOrder = newFeatured ? i + 1 : 99;
-                        if (Boolean(item.featuredHome) !== newFeatured || Number(item.homeOrder) !== newOrder) {
-                            await callPulsoWebAdmin('save_guide', {
-                                guide: { ...item, featuredHome: newFeatured, homeOrder: newOrder }
-                            });
+                    const remaining = [];
+                    const toDisable = [];
+                    for (const item of otherFeatured) {
+                        if (Number(item.homeOrder) === homeOrder) {
+                            toDisable.push(item);
+                        } else {
+                            remaining.push(item);
                         }
+                    }
+
+                    const freeSlots = [1, 2, 3].filter(s => s !== homeOrder);
+                    const usedSlots = new Set([homeOrder]);
+                    const updates = [];
+                    const unassigned = [];
+
+                    for (const item of remaining) {
+                        const ord = Number(item.homeOrder);
+                        if (freeSlots.includes(ord) && !usedSlots.has(ord)) {
+                            usedSlots.add(ord);
+                        } else {
+                            unassigned.push(item);
+                        }
+                    }
+                    for (const item of unassigned) {
+                        const nextSlot = freeSlots.find(s => !usedSlots.has(s));
+                        if (nextSlot) {
+                            usedSlots.add(nextSlot);
+                            updates.push({ ...item, featuredHome: true, homeOrder: nextSlot });
+                        } else {
+                            toDisable.push(item);
+                        }
+                    }
+                    for (const item of toDisable) {
+                        updates.push({ ...item, featuredHome: false, homeOrder: 99 });
+                    }
+                    for (const upd of updates) {
+                        await callPulsoWebAdmin('save_guide', { guide: upd });
                     }
                 }
 
