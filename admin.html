@@ -16204,6 +16204,7 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
                                     statusAlert = `<span class="px-1.5 py-0.5 rounded bg-amber-500/20 border border-amber-500/40 text-amber-300 font-mono text-[10px]">⏳ Ventana VIP 24h</span>`;
                                 }
                             } else {
+                                img = `${PULSO_REVISTA_ORIGIN}/assets/img/pilar-armario.jpg`;
                                 statusAlert = `<span class="px-1.5 py-0.5 rounded bg-rose-500/20 border border-rose-500/40 text-rose-300 font-mono text-[10px]">⚠️ No disponible</span>`;
                             }
                         } else {
@@ -16216,10 +16217,14 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
                                     statusAlert = `<span class="px-1.5 py-0.5 rounded bg-rose-500/20 border border-rose-500/40 text-rose-300 font-mono text-[10px]">Inactivo</span>`;
                                 }
                             } else {
+                                img = `${PULSO_REVISTA_ORIGIN}/assets/img/pilar-tocador.jpg`;
                                 statusAlert = `<span class="px-1.5 py-0.5 rounded bg-rose-500/20 border border-rose-500/40 text-rose-300 font-mono text-[10px]">Ficha no encontrada</span>`;
                             }
                         }
 
+                        const fallbackImg = slotKey === 'armario'
+                            ? `${PULSO_REVISTA_ORIGIN}/assets/img/pilar-armario.jpg`
+                            : `${PULSO_REVISTA_ORIGIN}/assets/img/pilar-tocador.jpg`;
                         const isVisiblePos = idx < (slotObj.maxVisible || 3);
                         const posBadge = isVisiblePos
                             ? `<span class="px-2 py-0.5 rounded-lg bg-acid text-obsidian font-mono text-[11px] font-bold">#${idx + 1} Visible</span>`
@@ -16227,7 +16232,7 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
 
                         htmlParts.push(`
                             <div class="flex items-center gap-3 p-2.5 rounded-xl bg-obsidian-elevated border ${isVisiblePos ? 'border-acid/40' : 'border-zinc-800'}">
-                                <img src="${webEscHtml(img)}" alt="${webEscHtml(title)}" class="w-16 h-12 rounded-lg object-cover bg-zinc-900 shrink-0">
+                                <img src="${webEscHtml(img || fallbackImg)}" alt="${webEscHtml(title)}" onerror="this.onerror=null;this.src='${fallbackImg}'" class="w-16 h-12 rounded-lg object-cover bg-zinc-900 shrink-0">
                                 <div class="min-w-0 flex-1 space-y-1">
                                     <div class="flex items-center gap-1.5 flex-wrap">
                                         ${posBadge}
@@ -16287,9 +16292,12 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
                 if (availItems.length === 0) {
                     availWrap.innerHTML = `<div class="p-4 rounded-xl bg-obsidian-elevated text-center text-xs text-zinc-500">No hay más elementos disponibles con este filtro.</div>`;
                 } else {
+                    const availFallback = slotKey === 'armario'
+                        ? `${PULSO_REVISTA_ORIGIN}/assets/img/pilar-armario.jpg`
+                        : `${PULSO_REVISTA_ORIGIN}/assets/img/pilar-tocador.jpg`;
                     availWrap.innerHTML = availItems.map(it => `
                         <div class="flex items-center gap-2.5 p-2 rounded-xl bg-obsidian-elevated border border-zinc-800 hover:border-zinc-600 transition-colors">
-                            <img src="${webEscHtml(it.image)}" alt="${webEscHtml(it.title)}" class="w-12 h-9 rounded-lg object-cover bg-zinc-900 shrink-0">
+                            <img src="${webEscHtml(it.image || availFallback)}" alt="${webEscHtml(it.title)}" onerror="this.onerror=null;this.src='${availFallback}'" class="w-12 h-9 rounded-lg object-cover bg-zinc-900 shrink-0">
                             <div class="min-w-0 flex-1">
                                 <div class="text-xs font-semibold text-white truncate">${webEscHtml(it.title)}</div>
                                 <div class="flex items-center gap-1.5 flex-wrap mt-0.5">
@@ -16766,14 +16774,21 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
             return issues;
         }
 
-        function renderWebHomeGuidesBar() {
-            const wrap = document.getElementById('webHomeGuidesBar');
-            if (!wrap) return;
-
+        function getEffectiveHomeSlotMap() {
             const featured = pulsoGuidesState.guides
                 .filter(g => g.status === 'published' && g.featuredHome)
                 .sort((a, b) => (a.homeOrder || 99) - (b.homeOrder || 99) || a.slug.localeCompare(b.slug))
                 .slice(0, 3);
+            const map = {};
+            featured.forEach((g, idx) => { map[g.slug] = idx + 1; });
+            return { featured, map };
+        }
+
+        function renderWebHomeGuidesBar() {
+            const wrap = document.getElementById('webHomeGuidesBar');
+            if (!wrap) return;
+
+            const { featured } = getEffectiveHomeSlotMap();
 
             if (featured.length === 0) {
                 wrap.innerHTML = `<div class="col-span-full p-4 rounded-xl bg-obsidian-elevated border border-dashed border-zinc-700 text-xs text-zinc-400 text-center">No hay guías marcadas como «Destacar en Portada». Edita 3 guías publicadas y activa esa casilla.</div>`;
@@ -16841,6 +16856,8 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
                 return;
             }
 
+            const { map: homeSlotMap } = getEffectiveHomeSlotMap();
+
             listWrap.innerHTML = filtered.map(g => {
                 const views = Number(pulsoGuidesState.viewsBySlug[g.slug.toLowerCase()] || 0);
                 const issues = evaluateGuideHealth(g);
@@ -16851,6 +16868,10 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
                     : (warns > 0
                         ? `<span class="px-2 py-0.5 rounded bg-amber-500/20 border border-amber-500/40 text-amber-300 font-mono text-[10px]">⚡ ${warns} mejora${warns > 1 ? 's' : ''}</span>`
                         : `<span class="px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 font-mono text-[10px]">✓ Salud OK</span>`);
+                const effectiveHomePos = homeSlotMap[g.slug];
+                const homeBadgeHtml = effectiveHomePos
+                    ? `<span class="px-2 py-0.5 rounded-full bg-acid text-obsidian font-mono text-[10px] font-bold">★ Portada #${effectiveHomePos}</span>`
+                    : '';
 
                 return `
                     <article class="rounded-2xl bg-obsidian-card border border-obsidian-border overflow-hidden flex flex-col">
@@ -16858,7 +16879,7 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
                             <img src="${webEscHtml(resolveWebImg(g.image))}" alt="${webEscHtml(g.imageAlt || g.title)}" class="w-full h-full object-cover">
                             <div class="absolute top-2.5 left-2.5 flex items-center gap-1.5 flex-wrap">
                                 <span class="px-2 py-0.5 rounded-full bg-black/75 text-white font-mono text-[10px] uppercase">${webEscHtml(g.pillarLabel || g.pillar)}</span>
-                                ${g.featuredHome ? `<span class="px-2 py-0.5 rounded-full bg-acid text-obsidian font-mono text-[10px] font-bold">★ Portada #${g.homeOrder}</span>` : ''}
+                                ${homeBadgeHtml}
                             </div>
                             <span class="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-full font-mono text-[10px] font-bold ${g.status === 'published' ? 'bg-emerald-600/90 text-white' : 'bg-zinc-700 text-zinc-200'}">
                                 ${g.status === 'published' ? 'Publicada' : 'Borrador'}
@@ -17105,28 +17126,51 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
             const orig = btn ? btn.textContent : '';
             if (btn) { btn.disabled = true; btn.textContent = 'Guardando...'; }
 
+            const slug = document.getElementById('wgSlugInput').value.trim() || slugifyGuideTitle(title);
+            const status = document.getElementById('wgStatusSelect').value;
             const featuredHome = Boolean(document.getElementById('wgFeaturedHomeCheck')?.checked);
-            const homeOrder = featuredHome ? Number(document.getElementById('wgHomeOrderSelect')?.value || 1) : 99;
+            const homeOrder = featuredHome ? Math.max(1, Math.min(3, Number(document.getElementById('wgHomeOrderSelect')?.value || 1))) : 99;
 
             try {
-                await callPulsoWebAdmin('save_guide', {
-                    guide: {
-                        slug: document.getElementById('wgSlugInput').value.trim() || slugifyGuideTitle(title),
-                        title,
-                        pillar: document.getElementById('wgPillarSelect').value,
-                        tag: document.getElementById('wgTagInput').value.trim(),
-                        readTime: document.getElementById('wgReadTimeInput').value.trim(),
-                        status: document.getElementById('wgStatusSelect').value,
-                        featuredHome,
-                        homeOrder,
-                        excerpt: document.getElementById('wgExcerptInput').value.trim(),
-                        image: document.getElementById('wgImageInput').value.trim(),
-                        imageAlt: document.getElementById('wgImageAltInput').value.trim(),
-                        bodyMarkdown: document.getElementById('wgBodyTextarea').value,
-                        relatedFarmasi: pulsoGuidesState.editingRelFarmasi,
-                        relatedVinted: pulsoGuidesState.editingRelVinted
+                const guidePayload = {
+                    slug,
+                    title,
+                    pillar: document.getElementById('wgPillarSelect').value,
+                    tag: document.getElementById('wgTagInput').value.trim(),
+                    readTime: document.getElementById('wgReadTimeInput').value.trim(),
+                    status,
+                    featuredHome,
+                    homeOrder,
+                    excerpt: document.getElementById('wgExcerptInput').value.trim(),
+                    image: document.getElementById('wgImageInput').value.trim(),
+                    imageAlt: document.getElementById('wgImageAltInput').value.trim(),
+                    bodyMarkdown: document.getElementById('wgBodyTextarea').value,
+                    relatedFarmasi: pulsoGuidesState.editingRelFarmasi,
+                    relatedVinted: pulsoGuidesState.editingRelVinted
+                };
+                await callPulsoWebAdmin('save_guide', { guide: guidePayload });
+
+                // Reequilibrar posiciones #1-#3 sin duplicados cuando se publica destacada en Portada
+                if (featuredHome && status === 'published') {
+                    const others = pulsoGuidesState.guides
+                        .filter(x => x.slug !== slug && x.status === 'published' && x.featuredHome)
+                        .sort((a, b) => (a.homeOrder || 99) - (b.homeOrder || 99) || a.slug.localeCompare(b.slug));
+                    const ordered = [...others];
+                    ordered.splice(Math.min(homeOrder - 1, ordered.length), 0, guidePayload);
+
+                    for (let i = 0; i < ordered.length; i++) {
+                        const item = ordered[i];
+                        if (item.slug === slug) continue;
+                        const newFeatured = i < 3;
+                        const newOrder = newFeatured ? i + 1 : 99;
+                        if (Boolean(item.featuredHome) !== newFeatured || Number(item.homeOrder) !== newOrder) {
+                            await callPulsoWebAdmin('save_guide', {
+                                guide: { ...item, featuredHome: newFeatured, homeOrder: newOrder }
+                            });
+                        }
                     }
-                });
+                }
+
                 document.getElementById('webGuideModal')?.classList.add('hidden');
                 toast('Guía guardada en Supabase. Pulsa «Publicar en la Web» cuando quieras subirla a producción.');
                 await loadWebGuides(true);
