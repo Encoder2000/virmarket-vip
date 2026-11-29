@@ -4203,7 +4203,7 @@
         function toast(msg, isError = false) {
             const el = document.getElementById('adminToast');
             el.textContent = msg;
-            el.className = `fixed bottom-5 right-5 z-50 max-w-sm px-4 py-3 rounded-xl text-xs font-semibold shadow-2xl ${
+            el.className = `fixed bottom-5 right-5 z-[80] max-w-sm px-4 py-3 rounded-xl text-xs font-semibold shadow-2xl ${
                 isError
                     ? 'bg-rose-950 border border-rose-500 text-rose-100'
                     : 'bg-obsidian-elevated border border-acid text-white'
@@ -16448,9 +16448,27 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
             return canvas.toDataURL('image/jpeg', 0.85);
         }
 
+        function normalizePlainHttpUrl(raw) {
+            let s = String(raw || '').trim();
+            const mdMatch = s.match(/^\[[^\]]*\]\((https?:\/\/[^)\s]+)\)/i);
+            if (mdMatch) {
+                s = mdMatch[1];
+            } else {
+                const anyUrlMatch = s.match(/https?:\/\/[^\s)\]>"]+/i);
+                if (anyUrlMatch && /^[\[<]/.test(s)) {
+                    s = anyUrlMatch[0];
+                }
+            }
+            return s.replace(/^<+|>+$/g, '').trim();
+        }
+
         async function saveFarmasiModal() {
             const title = (document.getElementById('wfTitleInput')?.value || '').trim();
-            const url = (document.getElementById('wfUrlInput')?.value || '').trim();
+            const urlInputEl = document.getElementById('wfUrlInput');
+            const url = normalizePlainHttpUrl(urlInputEl?.value || '');
+            if (urlInputEl && url !== urlInputEl.value.trim()) {
+                urlInputEl.value = url;
+            }
             if (!title || !/^https?:\/\//i.test(url)) {
                 toast('El título y una URL oficial de Farmasi válida son obligatorios.', true);
                 return;
