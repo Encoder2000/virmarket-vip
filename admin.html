@@ -324,31 +324,169 @@
             }
         }
 
-        /* Badges de filtros y listas en Studio */
-        html.theme-light .bg-acid\/15 {
+        /* Badges, botones y tintados globales en Modo Claro (WCAG AA) */
+        html.theme-light .hover\:text-white:hover {
+            color: #0F172A !important;
+        }
+        html.theme-light button:disabled[class*="disabled:bg-zinc-800"] {
+            background-color: #E2E8F0 !important;
+            color: #64748B !important;
+        }
+        html.theme-light .bg-acid\/15,
+        html.theme-light .bg-acid\/10 {
             background-color: #ECFCCB !important;
             border-color: #BEF264 !important;
             color: #365314 !important;
         }
-        html.theme-light .bg-amber-500\/20 {
+        html.theme-light .bg-amber-400\/10,
+        html.theme-light .bg-amber-400\/15,
+        html.theme-light .bg-amber-400\/20,
+        html.theme-light .bg-amber-500\/5,
+        html.theme-light .bg-amber-500\/10,
+        html.theme-light .bg-amber-500\/15,
+        html.theme-light .bg-amber-500\/20,
+        html.theme-light .bg-amber-500\/25,
+        html.theme-light .bg-amber-950,
+        html.theme-light .bg-amber-950\/15,
+        html.theme-light .bg-amber-950\/25,
+        html.theme-light .bg-amber-950\/40,
+        html.theme-light .bg-amber-950\/90,
+        html.theme-light .bg-yellow-500\/10 {
             background-color: #FEF3C7 !important;
-            border-color: #FCD34D !important;
+            border-color: #F59E0B !important;
             color: #92400E !important;
         }
+        html.theme-light .hover\:bg-amber-500\/20:hover,
+        html.theme-light .hover\:bg-amber-500\/25:hover {
+            background-color: #FDE68A !important;
+        }
+        html.theme-light .bg-emerald-500\/10,
+        html.theme-light .bg-emerald-500\/15,
+        html.theme-light .bg-emerald-500\/20,
+        html.theme-light .bg-emerald-500\/25,
+        html.theme-light .bg-emerald-500\/30,
+        html.theme-light .bg-emerald-900,
+        html.theme-light .bg-emerald-900\/70,
+        html.theme-light .bg-emerald-900\/80,
+        html.theme-light .bg-emerald-950,
+        html.theme-light .bg-emerald-950\/20,
+        html.theme-light .bg-emerald-950\/40,
+        html.theme-light .bg-emerald-950\/60,
+        html.theme-light .bg-emerald-950\/70,
+        html.theme-light .bg-emerald-950\/80,
+        html.theme-light .bg-emerald-950\/90 {
+            background-color: #DCFCE7 !important;
+            border-color: #34D399 !important;
+            color: #065F46 !important;
+        }
+        html.theme-light .hover\:bg-emerald-500\/25:hover,
+        html.theme-light .hover\:bg-emerald-900:hover,
+        html.theme-light .hover\:bg-emerald-900\/80:hover {
+            background-color: #BBF7D0 !important;
+        }
+        html.theme-light .bg-sky-500\/10,
+        html.theme-light .bg-sky-500\/15,
+        html.theme-light .bg-sky-500\/20,
+        html.theme-light .bg-sky-500\/30,
+        html.theme-light .bg-sky-900\/60,
+        html.theme-light .bg-sky-950\/25,
+        html.theme-light .bg-sky-950\/40,
+        html.theme-light .bg-sky-950\/90,
+        html.theme-light .bg-cyan-500\/10 {
+            background-color: #E0F2FE !important;
+            border-color: #38BDF8 !important;
+            color: #075985 !important;
+        }
+        html.theme-light .hover\:bg-sky-500\/20:hover,
+        html.theme-light .hover\:bg-sky-900\/60:hover {
+            background-color: #BAE6FD !important;
+        }
+        html.theme-light .bg-rose-500\/10,
+        html.theme-light .bg-rose-500\/15,
+        html.theme-light .bg-rose-500\/20,
+        html.theme-light .bg-rose-500\/25,
+        html.theme-light .bg-rose-500\/30,
+        html.theme-light .bg-rose-900,
+        html.theme-light .bg-rose-900\/60,
+        html.theme-light .bg-rose-900\/70,
+        html.theme-light .bg-rose-900\/80,
+        html.theme-light .bg-rose-950,
+        html.theme-light .bg-rose-950\/20,
+        html.theme-light .bg-rose-950\/25,
+        html.theme-light .bg-rose-950\/30,
         html.theme-light .bg-rose-950\/40,
+        html.theme-light .bg-rose-950\/50,
         html.theme-light .bg-rose-950\/60,
-        html.theme-light .bg-rose-950\/80 {
+        html.theme-light .bg-rose-950\/70,
+        html.theme-light .bg-rose-950\/80,
+        html.theme-light .bg-rose-950\/90 {
             background-color: #FFE4E6 !important;
             border-color: #FDA4AF !important;
             color: #9F1239 !important;
         }
-        html.theme-light .bg-rose-950\/40 *,
-        html.theme-light .bg-rose-950\/60 *,
-        html.theme-light .bg-rose-950\/80 * {
+        html.theme-light .hover\:bg-rose-900:hover,
+        html.theme-light .hover\:bg-rose-900\/60:hover,
+        html.theme-light .hover\:bg-rose-900\/80:hover {
+            background-color: #FECDD3 !important;
+        }
+        html.theme-light .bg-indigo-500\/10,
+        html.theme-light .bg-indigo-500\/15,
+        html.theme-light .bg-indigo-500\/20 {
+            background-color: #EEF2FF !important;
+            border-color: #A5B4FC !important;
+            color: #3730A3 !important;
+        }
+        html.theme-light .bg-violet-500\/15 {
+            background-color: #F3E8FF !important;
+            border-color: #C4B5FD !important;
+            color: #5B21B6 !important;
+        }
+        html.theme-light .text-amber-100,
+        html.theme-light .text-amber-200,
+        html.theme-light .text-amber-300,
+        html.theme-light .text-amber-400,
+        html.theme-light .text-yellow-300 {
+            color: #B45309 !important;
+        }
+        html.theme-light .text-emerald-200,
+        html.theme-light .text-emerald-300,
+        html.theme-light .text-emerald-400 {
+            color: #047857 !important;
+        }
+        html.theme-light .text-sky-200,
+        html.theme-light .text-sky-300,
+        html.theme-light .text-sky-400,
+        html.theme-light .text-cyan-300 {
+            color: #0369A1 !important;
+        }
+        html.theme-light .text-rose-100,
+        html.theme-light .text-rose-200,
+        html.theme-light .text-rose-300,
+        html.theme-light .text-rose-400 {
             color: #9F1239 !important;
         }
-        html.theme-light .text-rose-300 {
-            color: #9F1239 !important;
+        html.theme-light .text-indigo-300 {
+            color: #4338CA !important;
+        }
+        html.theme-light .text-violet-300 {
+            color: #6D28D9 !important;
+        }
+        /* Preservar texto blanco en botones/insignias sólidas y overlays oscuros */
+        html.theme-light .bg-rose-500.text-white,
+        html.theme-light .bg-rose-500.text-white *,
+        html.theme-light .bg-rose-600.text-white,
+        html.theme-light .bg-rose-600.text-white *,
+        html.theme-light .bg-rose-600\/80.text-white,
+        html.theme-light .bg-emerald-600.text-white,
+        html.theme-light .bg-emerald-600.text-white *,
+        html.theme-light .bg-emerald-600\/90.text-white,
+        html.theme-light .bg-sky-600.text-white,
+        html.theme-light .bg-sky-600.text-white *,
+        html.theme-light [class*="bg-black/"].text-white {
+            color: #FFFFFF !important;
+        }
+        html.theme-light [class*="bg-black/"].text-amber-300 {
+            color: #FCD34D !important;
         }
         /* Modal de Difusión Social en Modo Claro */
         html.theme-light #socialPublishModal .bg-obsidian-card {
@@ -559,6 +697,12 @@
             border-color: #86EFAC !important;
             color: #15803D !important;
         }
+        /* Bandeja de Conciliación Vinted en Modo Claro */
+        html.theme-light #vintedSyncModal .bg-obsidian-card {
+            background-color: #FFFFFF !important;
+            border-color: #CBD5E1 !important;
+            box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.22) !important;
+        }
 
         /* ===================================================================== */
         /* LISTADOS REGISTRO: SCROLL INTERNO, CABECERAS FIJAS Y ORDENACIÓN       */
@@ -617,6 +761,38 @@
         html, body {
             overflow-x: clip;
         }
+        /* Etiqueta emergente global de ayuda en botones (VirMarket Tooltip) */
+        .vm-global-tooltip {
+            position: fixed;
+            z-index: 9999;
+            pointer-events: none;
+            max-width: 310px;
+            padding: 8px 11px;
+            border-radius: 10px;
+            font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+            font-size: 12px;
+            line-height: 1.45;
+            background-color: #18181B;
+            color: #F4F4F5;
+            border: 1px solid rgba(163, 230, 53, 0.45);
+            box-shadow: 0 12px 28px -4px rgba(0, 0, 0, 0.55);
+            opacity: 0;
+            transform: translateY(3px);
+            transition: opacity 0.14s ease, transform 0.14s ease;
+            visibility: hidden;
+            word-wrap: break-word;
+        }
+        .vm-global-tooltip.is-visible {
+            opacity: 1;
+            transform: translateY(0);
+            visibility: visible;
+        }
+        html.theme-light .vm-global-tooltip {
+            background-color: #FFFFFF;
+            color: #0F172A;
+            border: 1px solid #CBD5E1;
+            box-shadow: 0 12px 28px -4px rgba(15, 23, 42, 0.16);
+        }
     </style>
 </head>
 <body class="text-zinc-100 font-sans antialiased min-h-screen flex flex-col selection:bg-acid selection:text-obsidian">
@@ -654,6 +830,10 @@
                         <span id="headerVersionBadgeLabel">v...</span>
                     </button>
                 </div>
+                <button id="tooltipToggleBtn" type="button" aria-label="Activar o pausar etiquetas emergentes de ayuda" class="inline-flex items-center gap-1.5 px-1.5 sm:px-2.5 py-1.5 rounded-lg bg-obsidian-elevated border border-zinc-800 hover:border-acid/60 font-mono text-[11px] font-semibold text-zinc-200 hover:text-white transition-all cursor-pointer shrink-0">
+                    <i aria-hidden="true" data-lucide="help-circle" class="w-3.5 h-3.5 text-acid"></i>
+                    <span id="tooltipToggleLabel" class="hidden lg:inline">Ayuda ON</span>
+                </button>
                 <button id="themeToggleBtn" type="button" aria-label="Cambiar tema claro u oscuro" title="Cambiar tema (Claro / Oscuro)" class="inline-flex items-center gap-1.5 px-1.5 sm:px-2.5 py-1.5 rounded-lg bg-obsidian-elevated border border-zinc-800 hover:border-acid/60 font-mono text-[11px] font-semibold text-zinc-200 hover:text-white transition-all cursor-pointer shrink-0">
                     <i aria-hidden="true" id="themeToggleIcon" data-lucide="sun" class="w-3.5 h-3.5 text-amber-300"></i>
                     <span id="themeToggleLabel" class="hidden lg:inline">Modo Claro</span>
@@ -1191,7 +1371,7 @@
                                 <span class="text-2xl shrink-0">⚠️</span>
                                 <div>
                                     <div class="flex items-center gap-2 flex-wrap">
-                                        <span class="px-2 py-0.5 rounded bg-rose-500 text-white font-mono text-[10px] font-bold uppercase">Acción Crítica en Vinted</span>
+                                        <span class="keep-text-white px-2 py-0.5 rounded bg-rose-500 text-white font-mono text-[10px] font-bold uppercase">Acción Crítica en Vinted</span>
                                         <span id="pendingCleanupCountBadge" class="font-mono text-[11px] text-rose-300 font-bold"></span>
                                     </div>
                                     <h3 class="font-display text-base font-bold text-white mt-1">Prendas vendidas en Lotes pendientes de eliminar en Vinted</h3>
@@ -3712,7 +3892,7 @@
                 </div>
                 <!-- Fila de Fecha de Corte -->
                 <div class="pt-2 border-t border-zinc-800/80 flex flex-wrap items-center justify-between gap-2 text-xs">
-                    <div class="flex items-center gap-2">
+                    <div class="flex flex-wrap items-center gap-2">
                         <span class="font-mono text-[11px] text-zinc-400">📅 Fecha de corte para escanear correos:</span>
                         <input type="date" id="syncFromDateInput" aria-label="Fecha de corte para escanear correos de Vinted" class="px-2.5 py-1 rounded-lg bg-obsidian border border-zinc-700 text-xs font-mono text-white focus:outline-none focus:border-emerald-400" title="Ignorar correos de Vinted anteriores a esta fecha">
                         <button type="button" id="saveSyncFromDateBtn" class="px-2.5 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-xs font-mono text-zinc-200 transition-colors">Guardar Fecha</button>
@@ -12609,7 +12789,7 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
                 if (total > 0) {
                     badge.textContent = urgentCount > 0 ? `⚠️ ${total}` : String(total);
                     badge.className = urgentCount > 0
-                        ? 'vinted-sync-badge px-1.5 py-0.2 rounded-full text-[10px] bg-rose-500 text-white font-mono font-bold animate-pulse'
+                        ? 'vinted-sync-badge keep-text-white px-1.5 py-0.2 rounded-full text-[10px] bg-rose-500 text-white font-mono font-bold animate-pulse'
                         : 'vinted-sync-badge px-1.5 py-0.2 rounded-full text-[10px] bg-emerald-400 text-obsidian font-mono font-bold';
                 } else {
                     badge.classList.add('hidden');
@@ -12964,27 +13144,27 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
                         : 'bg-rose-950/30 border border-rose-500/60')
                     : 'bg-rose-950/20 border border-rose-500/40';
                 return `
-                <div class="p-3.5 rounded-2xl ${cardStyle} flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div class="flex items-center gap-3 min-w-0">
+                <div class="p-3.5 rounded-2xl ${cardStyle} flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                    <div class="flex items-start sm:items-center gap-3 min-w-0 flex-1">
                         ${ex.photo
                             ? `<img src="${escapeHtml(ex.photo)}" alt="" class="w-12 h-14 object-cover rounded-xl border border-rose-500/40 shrink-0">`
                             : `<div class="w-12 h-14 rounded-xl bg-zinc-900 border border-zinc-700 shrink-0 flex items-center justify-center text-rose-400 font-mono text-xs">${escapeHtml(ex.ref)}</div>`
                         }
-                        <div class="min-w-0 space-y-1">
+                        <div class="min-w-0 flex-1 space-y-1">
                             <div class="flex items-center gap-1.5 flex-wrap">
-                                <span class="px-2 py-0.5 rounded bg-rose-500 text-white font-mono text-[10px] font-bold uppercase">🚨 Impago 24h Verificado</span>
-                                ${isPriorityWaitlist ? '<span class="px-2 py-0.5 rounded bg-amber-400 text-obsidian font-mono text-[10px] font-bold uppercase">⚡ Suplente Listo</span>' : ''}
+                                <span class="keep-text-white px-2 py-0.5 rounded bg-rose-500 text-white font-mono text-[10px] font-bold uppercase leading-tight">🚨 Impago 24h Verificado</span>
+                                ${isPriorityWaitlist ? '<span class="px-2 py-0.5 rounded bg-amber-400 text-obsidian font-mono text-[10px] font-bold uppercase leading-tight">⚡ Suplente Listo</span>' : ''}
                                 <span class="font-mono text-xs font-bold text-acid">${escapeHtml(ex.ref)}</span>
                                 <span class="font-mono text-[10px] text-rose-300">Vencida hace ${ex.hoursExpired}h</span>
                             </div>
-                            <h4 class="text-sm font-bold text-white truncate">${escapeHtml(ex.title)}</h4>
-                            <p class="text-[11px] text-zinc-300">
+                            <h4 class="text-sm font-bold text-white leading-snug break-words">${escapeHtml(ex.title)}</h4>
+                            <p class="text-[11px] text-zinc-300 break-words">
                                 Reservada a <strong class="font-mono">@${escapeHtml(ex.reservedByVinted || 'comprador')}</strong> (${fmtEur(ex.reservedFinalPriceEur || ex.priceEur)}) • Sin correo de compra en Vinted.
                                 ${ex.waitlistCount > 0 ? `<span class="text-amber-300 font-semibold">Cola: ${ex.waitlistCount} (#1: @${escapeHtml(ex.nextInWaitlist?.vintedUser || '')})</span>` : '<span class="text-zinc-400">Sin suplentes en cola</span>'}
                             </p>
                         </div>
                     </div>
-                    <div class="flex flex-wrap items-center gap-2 shrink-0 justify-end">
+                    <div class="flex flex-wrap items-center gap-2 w-full lg:w-auto lg:max-w-[46%] justify-end pt-2 border-t border-zinc-800/40 lg:pt-0 lg:border-t-0">
                         ${ex.vintedUrl ? `<a href="${escapeHtml(ex.vintedUrl)}" target="_blank" rel="noopener" class="px-2.5 py-1.5 rounded-lg bg-obsidian border border-zinc-700 hover:border-acid text-xs font-mono text-acid transition-colors">Abrir Vinted ↗</a>` : ''}
                         ${ex.waitlistCount > 0 ? `
                             <button type="button" data-sync-promote="${escapeHtml(ex.ref)}" class="px-3 py-1.5 rounded-lg ${isPriorityWaitlist ? 'bg-amber-400 hover:bg-amber-300 ring-2 ring-amber-300/60' : 'bg-amber-400/90 hover:bg-amber-300'} text-obsidian font-display font-bold text-xs uppercase transition-colors">
@@ -13017,13 +13197,13 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
 
                 if (isDispute) {
                     borderClass = 'border-rose-500/75 bg-rose-950/25';
-                    typeBadge = `<span class="px-2 py-0.5 rounded bg-rose-600 text-white font-mono text-[10px] font-bold uppercase tracking-wide">⚠️ Incidencia Abierta (SNAD)</span>`;
+                    typeBadge = `<span class="keep-text-white px-2 py-0.5 rounded bg-rose-600 text-white font-mono text-[10px] font-bold uppercase tracking-wide leading-tight">⚠️ Incidencia Abierta (SNAD)</span>`;
                 } else if (isReturnToSender) {
                     borderClass = 'border-rose-500/70 bg-amber-950/25';
-                    typeBadge = `<span class="px-2 py-0.5 rounded bg-rose-600 text-white font-mono text-[10px] font-bold uppercase tracking-wide">↩️ Paquete Devuelto al Remitente</span>`;
+                    typeBadge = `<span class="keep-text-white px-2 py-0.5 rounded bg-rose-600 text-white font-mono text-[10px] font-bold uppercase tracking-wide leading-tight">↩️ Paquete Devuelto al Remitente</span>`;
                 } else if (isCancellation) {
                     borderClass = 'border-rose-500/60 bg-rose-950/20';
-                    typeBadge = `<span class="px-2 py-0.5 rounded bg-rose-600 text-white font-mono text-[10px] font-bold uppercase tracking-wide">🚨 Pedido Cancelado / Reembolso</span>`;
+                    typeBadge = `<span class="keep-text-white px-2 py-0.5 rounded bg-rose-600 text-white font-mono text-[10px] font-bold uppercase tracking-wide leading-tight">🚨 Pedido Cancelado / Reembolso</span>`;
                 } else if (ev.isExactAppMatch) {
                     borderClass = 'border-acid/50 bg-acid/5';
                     const lbl = ev.matchType === 'STAGE_UPGRADE'
@@ -13049,8 +13229,8 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
 
                 return `
                 <div class="p-3.5 rounded-2xl bg-obsidian-elevated border ${borderClass} space-y-2.5">
-                    <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
-                        <div class="flex items-start gap-3 min-w-0">
+                    <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-3">
+                        <div class="flex items-start gap-3 min-w-0 flex-1">
                             ${!ev.isExactAppMatch && !isCancellation ? `
                                 <input type="checkbox" data-sync-select="${escapeHtml(ev.eventKey)}" ${isSelected ? 'checked' : ''} class="mt-1.5 w-4 h-4 rounded border-zinc-700 text-emerald-400 focus:ring-0 cursor-pointer shrink-0">
                             ` : ''}
@@ -13058,7 +13238,7 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
                                 ? `<img src="${escapeHtml(ev.thumbUrl)}" alt="" class="w-12 h-14 object-cover rounded-xl border border-zinc-700 bg-zinc-900 shrink-0">`
                                 : `<div class="w-12 h-14 rounded-xl bg-obsidian border border-zinc-800 flex items-center justify-center text-zinc-500 text-xs font-mono shrink-0">VTD</div>`
                             }
-                            <div class="min-w-0 space-y-1">
+                            <div class="min-w-0 flex-1 space-y-1">
                                 <div class="flex items-center gap-1.5 flex-wrap">
                                     ${typeBadge}
                                     ${formatSyncStageBadge(ev)}
@@ -13082,7 +13262,7 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
                             </div>
                         </div>
 
-                        <div class="flex flex-wrap items-center gap-2 shrink-0 justify-end">
+                        <div class="flex flex-wrap items-center gap-2 w-full lg:w-auto lg:max-w-[46%] justify-end pt-2 border-t border-zinc-800/40 lg:pt-0 lg:border-t-0">
                             ${isDispute ? `
                                 ${ev.matchedRefs?.length ? `
                                     <button type="button" data-sync-dispute-mark="${escapeHtml(ev.eventKey)}" class="px-3 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-obsidian font-display font-bold text-xs uppercase tracking-wide transition-colors" title="Marcar prenda en Incidencia SNAD en tu catálogo">
@@ -13094,7 +13274,7 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
                                 ` : ''}
                             ` : isReturnToSender ? `
                                 ${ev.matchedRefs?.length ? `
-                                    <button type="button" data-sync-cancel-available="${escapeHtml(ev.eventKey)}" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-display font-bold text-xs uppercase tracking-wide transition-colors" title="Paquete recibido de vuelta: volver a poner prenda Disponible">
+                                    <button type="button" data-sync-cancel-available="${escapeHtml(ev.eventKey)}" class="keep-text-white px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-display font-bold text-xs uppercase tracking-wide transition-colors" title="Paquete recibido de vuelta: volver a poner prenda Disponible">
                                         🔓 Recibido → Disponible
                                     </button>
                                     <button type="button" data-sync-cancel-hide="${escapeHtml(ev.eventKey)}" class="px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 border border-zinc-600 text-xs font-bold text-zinc-200 transition-colors" title="Archivar en Oculta con 0 €">
@@ -13106,14 +13286,14 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
                                     const g = adminState.garments.find(x => x.ref === mp.ref);
                                     return (g?.dropId || '').toUpperCase() === 'VINTED-DIRECT';
                                 }) ? `
-                                    <button type="button" data-sync-cancel-hide="${escapeHtml(ev.eventKey)}" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-display font-bold text-xs uppercase tracking-wide transition-colors" title="Archivar venta fallida en Oculta con 0 €">
+                                    <button type="button" data-sync-cancel-hide="${escapeHtml(ev.eventKey)}" class="keep-text-white px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-display font-bold text-xs uppercase tracking-wide transition-colors" title="Archivar venta fallida en Oculta con 0 €">
                                         🗄️ Anular y Ocultar
                                     </button>
                                     <button type="button" data-sync-cancel-available="${escapeHtml(ev.eventKey)}" class="px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 border border-zinc-600 text-xs font-bold text-zinc-200 transition-colors" title="Pasar prenda a Disponible">
                                         🔓 Pasar a Disponible
                                     </button>
                                 ` : `
-                                    <button type="button" data-sync-cancel-available="${escapeHtml(ev.eventKey)}" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-display font-bold text-xs uppercase tracking-wide transition-colors" title="Devolver prenda a Disponible en el catálogo">
+                                    <button type="button" data-sync-cancel-available="${escapeHtml(ev.eventKey)}" class="keep-text-white px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-display font-bold text-xs uppercase tracking-wide transition-colors" title="Devolver prenda a Disponible en el catálogo">
                                         🔓 Revertir a Disponible
                                     </button>
                                 `}
@@ -14442,6 +14622,598 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
             }
         }
 
+        // MOTOR GLOBAL DE ETIQUETAS EMERGENTES DE AYUDA (VIRMARKET TOOLTIP)
+        const VM_TOOLTIP_BY_ID = {
+            // Cabecera y autenticación
+            headerVersionBadgeBtn: 'Abre el historial de versiones (Changelog) para ver mejoras aplicadas o registrar una nueva versión.',
+            themeToggleBtn: 'Alterna entre Modo Oscuro (Obsidian) y Modo Claro guardando tu preferencia en este navegador.',
+            tooltipToggleBtn: 'Activa o pausa estas etiquetas de ayuda al pasar el ratón por los botones.',
+            logoutBtn: 'Cierra la sesión administrativa en este dispositivo y vuelve a pedir la contraseña al entrar.',
+            toggleLoginPwdBtn: 'Muestra u oculta los caracteres de la contraseña escrita.',
+            loginSubmitBtn: 'Valida tus credenciales con el servidor e inicia sesión en VirMarket Studio.',
+            switchToOtpBtn: 'Cambia al acceso de emergencia por código OTP de un solo uso enviado a tu correo.',
+            sendOtpBtn: 'Envía un código temporal de verificación a tu email de administrador para restablecer acceso.',
+            toggleNewPwdBtn: 'Muestra u oculta la nueva contraseña que estás definiendo.',
+            savePasswordBtn: 'Verifica el código OTP recibido y guarda tu nueva contraseña de administrador.',
+            backToLoginBtn: 'Vuelve al formulario normal de acceso con contraseña.',
+            retryInitBtn: 'Reintenta cargar los datos del panel desde el servidor.',
+            liveShowroomLink: 'Abre el Escaparate VIP público en una pestaña nueva tal como lo ven las clientas.',
+
+            // Banner y pestañas principales
+            socialReminderPublishBtn: 'Abre el asistente para difundir las prendas sobrantes del Drop VIP en @virmarket_club.',
+            newDropAutoBtn: 'Genera automáticamente un nuevo ID de Drop con la fecha actual (DROP-YYYYMMDD-XX) para empezar una colección.',
+            vintedImportBtn: 'Lee los enlaces de Vinted pegados arriba e importa sus títulos, precios, tallas y fotos para crear prendas rápido.',
+            vintedClearUrlsBtn: 'Limpia el cuadro de URLs importadas y descarta la cola actual de importación.',
+            resetGarmentFormBtn: 'Cancela la edición de la prenda actual y deja el formulario vacío para crear una nueva.',
+            autoRefBtn: 'Calcula y asigna automáticamente la siguiente referencia correlativa disponible (REF-XXX).',
+            saveGarmentBtn: 'Guarda la prenda en el catálogo de Supabase (crea una nueva o actualiza la que estás editando).',
+            publishSendNowBtn: 'Crea y envía de inmediato la campaña de email del Drop activo a tu lista VIP en Brevo.',
+            publishDraftBtn: 'Genera la campaña del Drop en Brevo como borrador para que puedas revisarla antes de enviar.',
+            remindActiveDropBtn: 'Crea en Brevo un borrador de recordatorio «Últimas horas» con las prendas que aún siguen DISPONIBLES.',
+            closeActiveDropBtn: 'Finaliza la ventana VIP de 24h del Drop activo; la web pública dejará de admitir nuevas reservas.',
+            openSocialModalBtnTab1: 'Abre el asistente de difusión social para publicar las prendas sobrantes tras el plazo VIP en Telegram.',
+
+            // Pestaña 2: Reservas y Vinted
+            openVintedSyncBtnTab2: 'Abre la Bandeja de Conciliación para cruzar correos reales de Vinted con tus reservas y ventas.',
+            openSocialModalBtn: 'Abre el asistente para preparar y enviar a @virmarket_club las prendas disponibles del Drop.',
+            refreshDashboardBtn: 'Recarga en vivo prendas, reservas, colas de espera y avisos desde Supabase y Brevo.',
+            toggleWaitlistMonitorBtn: 'Contrae o despliega el panel superior de vencimientos de 24h y colas de espera.',
+
+            // Pestaña 3: Registro / ERP
+            openGlobalExpensesBtn: 'Abre el libro de Pacas y Gastos Globales para apuntar facturas, sobres o compras de lote.',
+            openVintedSyncBtnTab3: 'Abre la Bandeja de Conciliación de correos Vinted para aplicar ventas, lotes e incidencias al ERP.',
+            exportRegistroCsvBtn: 'Descarga un archivo CSV (compatible con Excel) con las ventas o registros filtrados actualmente.',
+            refreshRegistroBtn: 'Recarga todos los datos financieros, movimientos y métricas del ERP desde el servidor.',
+            toggleMonthlyChartBtn: 'Muestra u oculta la gráfica de evolución mensual de facturación y beneficios (2025–2026).',
+            openPayoutsHistoryBtn: 'Abre el historial completo de transferencias retiradas desde tu monedero de Vinted al banco.',
+            syncPayoutsGmailBtn: 'Escanea Gmail ahora para detectar nuevas transferencias bancarias de Vinted y actualizar tu saldo.',
+            openInvoicesHistoryBtn: 'Abre el desglose auditable de facturas Vinted (portes, protecciones y devoluciones).',
+            syncInvoicesGmailBtn: 'Escanea Gmail en busca de nuevos cargos o facturas de etiquetas de devolución en Vinted.',
+            erpResetFiltersBtn: 'Limpia el buscador y restablece todos los filtros de periodo, estado, canal y Drop.',
+            erpOpenPackCostModalBtn: 'Reparte el coste total de una paca entre las prendas seleccionadas (a partes iguales o proporcional al PVP).',
+            erpBulkChangeDropBtn: 'Mueve todas las prendas seleccionadas a otro Drop o colección de forma masiva.',
+            erpBulkDeleteBtn: 'Elimina en lote prendas sin historial contable ni reservas (solo DISPONIBLE u OCULTA).',
+            erpBulkDeselectBtn: 'Deselecciona todas las prendas marcadas y oculta la barra de acciones masivas.',
+            ventasViewTableBtn: 'Muestra las ventas y pedidos en formato tabla de alta densidad.',
+            ventasViewCardsBtn: 'Muestra las ventas y pedidos en formato tarjetas visuales tipo Escaparate.',
+            prendasSelectVisibleBtn: 'Selecciona todas las prendas visibles en Inventario para aplicarles acciones masivas (costes, Drop o borrado).',
+            prendasViewTableBtn: 'Muestra el Inventario Maestro en formato tabla editable.',
+            prendasViewCardsBtn: 'Muestra el Inventario Maestro en tarjetas tipo Escaparate con carrusel de fotos.',
+            umamiRefreshBtn: 'Consulta en vivo las estadísticas de visitas, páginas vistas y dispositivos desde Umami.',
+
+            // Pestaña 4: Ajustes
+            saveSettingsBtn: 'Guarda los cambios de configuración del negocio (Drop activo, regla de descuento, gastos y textos).',
+            tabShowroomLink: 'Abre el Escaparate VIP público en una nueva pestaña para comprobar cómo se ve.',
+
+            // Pestaña 5: Logs y Versiones
+            logsSubTabAuditBtn: 'Muestra el registro de auditoría técnica, errores del sistema y eventos de bots.',
+            logsSubTabVersionsBtn: 'Muestra el historial de versiones publicadas y notas de cambios (Changelog).',
+            resolveAllLogsBtn: 'Marca todas las incidencias pendientes filtradas como revisadas/resueltas.',
+            purgeLogsModalBtn: 'Abre el asistente de limpieza para purgar logs antiguos o ya resueltos de la base de datos.',
+            exportLogsCsvBtn: 'Descarga los registros de auditoría filtrados en formato CSV.',
+            exportLogsJsonBtn: 'Descarga los registros de auditoría filtrados en formato JSON completo.',
+            refreshLogsBtn: 'Recarga en vivo el listado de logs desde Supabase.',
+            logsResetFiltersBtn: 'Restablece todos los filtros de nivel, origen, fecha y búsqueda en Logs.',
+            openNewVersionNoteBtn: 'Abre el formulario para documentar manualmente una nueva versión en el Changelog.',
+            refreshVersionsBtn: 'Recarga el listado de versiones y notas desde Supabase.',
+            versionsResetFiltersBtn: 'Limpia la búsqueda y filtros de versión.',
+
+            // Pestaña 6: Web Pulso Cotidiano
+            webReloadBtn: 'Recarga desde Supabase escaparates, productos Farmasi, guías y métricas de lectura.',
+            webSaveShowcaseBtn: 'Guarda en Supabase la selección y orden de prendas asignadas al bloque editorial elegido.',
+            webCopyFarmasiGeminiBtn: 'Copia el prompt formateado para pedir a Gemini descripciones o fichas de producto Farmasi.',
+            webNewFarmasiBtn: 'Abre el formulario para dar de alta un nuevo producto recomendado de Farmasi.',
+            webRefreshDeployBtn: 'Comprueba el estado actual de publicación/despliegue de la revista Pulso Cotidiano.',
+            webGuidesCopyFarmasiGeminiBtn: 'Copia los datos de tus productos Farmasi enlazados para usarlos en prompts con Gemini.',
+            webNewGuideBtn: 'Abre el editor completo para redactar y publicar una nueva guía en Pulso Cotidiano.',
+            webPublishBtn: 'Lanza la regeneración y publicación de la web estática de Pulso Cotidiano con los últimos cambios.',
+
+            // Modales
+            closeSocialModalBtn: 'Cierra el asistente de difusión social sin publicar cambios.',
+            cancelSocialModalBtn: 'Cancela la difusión y cierra esta ventana.',
+            confirmSocialPublishBtn: 'Publica en el canal @virmarket_club de Telegram las prendas seleccionadas con el mensaje configurado.',
+            closeLotCleanupModalBtn: 'Cierra el checklist de limpieza de anuncios sin confirmar cambios.',
+            cancelLotCleanupModalBtn: 'Cierra el checklist dejando la tarea pendiente para más tarde.',
+            confirmLotCleanupBtn: 'Confirma que ya eliminaste los anuncios individuales en Vinted para evitar ventas duplicadas.',
+            closePromoteModalBtn: 'Cierra el modal de traspaso al siguiente en lista de espera.',
+            promoteCopyUserBtn: 'Copia al portapapeles el usuario @Vinted de la compradora para localizarla rápido en el chat.',
+            promoteVintedDirectLink: 'Abre el anuncio de esta prenda en Vinted en una pestaña nueva.',
+            cancelPromoteModalBtn: 'Cancela el traspaso y mantiene la reserva o cola actual sin cambios.',
+            confirmPromoteModalBtn: 'Traspasa la reserva al siguiente suplente en cola, inicia sus 24h y le envía el correo automático de aviso.',
+            vmConfirmCancelBtn: 'Cancela la operación y cierra el diálogo sin aplicar cambios.',
+            vmConfirmOkBtn: 'Confirma y ejecuta la acción solicitada.',
+            vmPromptCancelBtn: 'Cancela y cierra este cuadro sin guardar cambios.',
+            vmPromptOkBtn: 'Guarda el valor introducido y aplica la acción.',
+            closePackCostModalBtn: 'Cierra el repartidor de coste de paca sin modificar prendas.',
+            cancelPackCostModalBtn: 'Cancela el reparto y vuelve al inventario.',
+            confirmPackCostBtn: 'Imputa el coste calculado de la paca en todas las prendas seleccionadas.',
+            g360PrevBtn: 'Navega a la prenda anterior de tu listado filtrado actual sin cerrar la ficha.',
+            g360NextBtn: 'Navega a la prenda siguiente de tu listado filtrado actual sin cerrar la ficha.',
+            closeG360ModalBtn: 'Cierra la Ficha de Producto 360º (los cambios no guardados se perderán).',
+            g360ViewerPrevBtn: 'Muestra la foto anterior de esta prenda en el visor ampliado.',
+            g360ViewerNextBtn: 'Muestra la foto siguiente de esta prenda en el visor ampliado.',
+            g360OpenFullImgBtn: 'Abre la fotografía actual a tamaño completo en una pestaña nueva.',
+            g360AddPhotoBtn: 'Selecciona una imagen desde tu dispositivo, la comprime y la sube al CDN para añadirla a esta ficha.',
+            cancelG360Btn: 'Descarta los cambios de la ficha y cierra la ventana.',
+            saveG360SubmitBtn: 'Guarda en Supabase los cambios de catálogo, fotos, estado y datos financieros de esta prenda.',
+            closeMarkSoldModalBtn: 'Cierra el registro de venta sin modificar el estado de la prenda.',
+            cancelMarkSoldModalBtn: 'Cancela el cierre de venta y vuelve atrás.',
+            confirmMarkSoldSubmitBtn: 'Registra la venta en el ERP con su importe, canal y comprador, pasando la prenda a VENDIDA.',
+            closeClientModalBtn: 'Cierra la ficha del cliente.',
+            clientModalSaveNotesBtn: 'Guarda las notas privadas y etiquetas de este cliente en el CRM.',
+            closeClientModalFooterBtn: 'Cierra la ficha del cliente.',
+            runVintedScanBtn: 'Lee en vivo los correos recientes de Vinted en Gmail y actualiza la bandeja de conciliación.',
+            closeVintedSyncModalBtn: 'Cierra la Bandeja de Conciliación Vinted.',
+            saveSyncFromDateBtn: 'Guarda la fecha elegida para ignorar correos de Vinted anteriores a ese día en futuros escaneos.',
+            clearSyncFromDateBtn: 'Borra la fecha de corte y el puntero sellado para poder reescanear todo el historial de correos.',
+            runVintedDeepScanBtn: 'Lee correos antiguos por tandas de 100 con pausas de 4s para reconstruir histórico sin saturar Gmail.',
+            applyAllExactSyncBtn: 'Aplica de golpe todas las coincidencias exactas detectadas entre correos de Vinted y prendas de tu catálogo.',
+            importSelectedSyncBtn: 'Importa al ERP bajo VINTED-DIRECT todas las ventas que tienes marcadas con su casilla.',
+            closeGlobalExpensesModalBtn: 'Cierra el libro de Pacas y Gastos Globales.',
+            saveExpenseBtn: 'Añade este gasto o compra de paca al registro para descontarlo del beneficio neto del periodo.',
+            modalSyncPayoutsGmailBtn: 'Escanea Gmail para localizar nuevas transferencias de Vinted a tu banco e incorporarlas al historial.',
+            closePayoutsHistoryModalBtn: 'Cierra el historial de retiros bancarios.',
+            modalSyncInvoicesGmailBtn: 'Escanea Gmail en busca de facturas o cargos de devolución nuevos y los añade al historial.',
+            closeInvoicesHistoryModalBtn: 'Cierra el historial de facturas Vinted.',
+            closeLogDetailModalBtn: 'Cierra el detalle técnico del registro.',
+            copyLogStackTraceBtn: 'Copia la traza de error (stack trace) al portapapeles para depuración.',
+            copyLogPayloadBtn: 'Copia el payload JSON completo del evento al portapapeles.',
+            toggleLogResolvedBtn: 'Cambia el estado de esta incidencia entre pendiente y revisada/resuelta.',
+            closeLogDetailModalBottomBtn: 'Cierra la ventana de detalle.',
+            closePurgeModalBtn: 'Cierra el asistente de purga sin borrar registros.',
+            cancelPurgeBtn: 'Cancela el borrado de logs y cierra esta ventana.',
+            confirmPurgeBtn: 'Elimina permanentemente de Supabase los logs que cumplan el criterio seleccionado.',
+            closeVersionNoteModalBtn: 'Cierra el editor de nota de versión sin guardar.',
+            cancelVersionNoteBtn: 'Descarta los cambios y cierra el modal.',
+            saveVersionNoteBtn: 'Guarda esta versión y sus notas en el Changelog del panel.',
+            closeWebFarmasiModalBtn: 'Cierra el editor de producto Farmasi sin guardar.',
+            wfCancelBtn: 'Cancela la edición del producto y cierra la ventana.',
+            wfSaveBtn: 'Guarda los cambios del producto Farmasi en la base de datos de la revista.',
+            closeWebGuideModalBtn: 'Cierra el editor de guía sin guardar los cambios pendientes.',
+            wgAiDraftBtn: 'Genera con IA un borrador completo (título, extracto y cuerpo Markdown) usando el tema y los productos vinculados.',
+            wgGenFlowPromptBtn: 'Crea un prompt visual optimizado para generar la portada de esta guía en Google Flow.',
+            wgCopyFlowPromptBtn: 'Copia el prompt de portada generado para pegarlo directamente en Google Flow.',
+            wgTabWriteBtn: 'Muestra el editor de texto Markdown de la guía.',
+            wgTabPreviewBtn: 'Renderiza una vista previa aproximada de cómo se verá la guía publicada en la web.',
+            wgInsertProductBtn: 'Inserta en el punto actual del texto la tarjeta del producto Farmasi seleccionado.',
+            wgCancelBtn: 'Descarta los cambios no guardados y cierra el editor de guías.',
+            wgSaveBtn: 'Guarda la guía (como borrador o publicada) en Supabase.',
+            closeWebPinterestModalBtn: 'Cierra el generador de Kit Pinterest & SEO.'
+        };
+
+        function resolveDynamicButtonTooltip(el) {
+            if (!el) return '';
+            // Omitir píldoras repetitivas de selección de prendas dentro de un lote
+            if (el.hasAttribute('data-lot-assign-toggle')) return '';
+
+            const explicitTip = el.getAttribute('data-vm-tip');
+            if (explicitTip) return explicitTip;
+
+            if (el.id && VM_TOOLTIP_BY_ID[el.id]) return VM_TOOLTIP_BY_ID[el.id];
+
+            // Pestañas principales y sub-vistas
+            const tab = el.getAttribute('data-tab');
+            if (tab) {
+                const tabTips = {
+                    drops: 'Gestión de colecciones, alta e importación de prendas desde Vinted y envío de campañas por Brevo.',
+                    vinted: 'Control en tiempo real de reservas VIP, colas de espera, lotes y asistente de copiado para Vinted.',
+                    registro: 'ERP contable: facturación, gastos de pacas, conciliación Gmail/Vinted, inventario, CRM y analítica.',
+                    settings: 'Configuración general del negocio, regla de descuento, gastos por defecto y accesos al ecosistema.',
+                    logs: 'Auditoría técnica de errores del sistema, bots e historial de versiones publicadas.',
+                    web: 'Gestor editorial de Pulso Cotidiano: escaparates, productos Farmasi, guías SEO y publicación web.'
+                };
+                return tabTips[tab] || '';
+            }
+
+            const vintedFilter = el.getAttribute('data-filter');
+            if (vintedFilter) {
+                const fTips = {
+                    ALL: 'Muestra todas las prendas del filtro de Drop actual sin filtrar por estado.',
+                    RESERVADA: 'Muestra solo prendas con reserva VIP activa pendientes de pago en Vinted.',
+                    WAITLIST: 'Muestra prendas que tienen clientas apuntadas en cola de espera por si falla la reserva.',
+                    DISPONIBLE: 'Muestra prendas libres listas para reservarse o difundirse en redes.',
+                    VENDIDA: 'Muestra prendas cuya venta ya está cerrada y cobrada.'
+                };
+                return fTips[vintedFilter] || '';
+            }
+
+            const subview = el.getAttribute('data-subview');
+            if (subview) {
+                const svTips = {
+                    ventas: 'Listado de pedidos en camino y ventas cerradas con margen real, canal y trazabilidad de correo.',
+                    prendas: 'Inventario Maestro de todo el catálogo con edición inline de costes, estados y ficha 360º.',
+                    clientes: 'CRM 360º: historial de compras, incidencias, contactos de Brevo, notas y radar de casi-compradoras.',
+                    drops: 'Comparativa de rendimiento, facturación y sell-through por cada Drop publicado.',
+                    lotes: 'Resumen agrupado de lotes multiprenda VIP y lotes nativos de Vinted.',
+                    analitica: 'Métricas de tráfico web, visitas y conversión de Umami Analytics.',
+                    inteligencia: 'Tasador histórico visual, precios por marca/talla, ofertas en vivo y radar anti-reportes.'
+                };
+                return svTips[subview] || '';
+            }
+
+            if (el.hasAttribute('data-sort-dir-btn')) {
+                return 'Invierte el orden actual del listado entre ascendente (↑) y descendente (↓).';
+            }
+
+            const logPill = el.getAttribute('data-log-pill');
+            if (logPill) {
+                const lpTips = {
+                    all: 'Muestra todos los registros de actividad y errores guardados.',
+                    unresolved_errors: 'Filtra únicamente los errores críticos pendientes de revisar.',
+                    all_errors: 'Muestra todos los errores históricos (resueltos y pendientes).',
+                    warns: 'Muestra avisos de advertencia y eventos preventivos.',
+                    reservas: 'Filtra eventos relacionados con reservas, colas de espera y traspasos.',
+                    bots: 'Filtra actividad de bots de Telegram e ingesta automática.',
+                    auth: 'Filtra intentos de inicio de sesión, OTP y seguridad de acceso.'
+                };
+                return lpTips[logPill] || '';
+            }
+
+            const webSub = el.getAttribute('data-web-subtab');
+            if (webSub) {
+                const wsTips = {
+                    showcases: 'Asigna qué prendas del catálogo aparecen destacadas en cada bloque de Pulso Cotidiano.',
+                    farmasi: 'Gestiona el catálogo de productos recomendados de Farmasi enlazables en las guías.',
+                    guides: 'Crea, edita, ordena en portada y publica artículos/guías de la revista.'
+                };
+                return wsTips[webSub] || '';
+            }
+
+            const webSlot = el.getAttribute('data-web-slot');
+            if (webSlot) {
+                return 'Selecciona este bloque editorial para editar qué prendas se muestran dentro en la revista.';
+            }
+
+            const syncFilter = el.getAttribute('data-sync-filter');
+            if (syncFilter) {
+                const sfTips = {
+                    ALL: 'Muestra todos los correos pendientes de conciliar junto con las reservas de 24h vencidas.',
+                    EXACT: 'Filtra los correos que coinciden exactamente con prendas o reservas ya registradas en tu app.',
+                    LOTS: 'Filtra pedidos multiprenda vendidos en Vinted para importarlos o vincularlos a prendas del catálogo.',
+                    UNMATCHED: 'Filtra ventas individuales de tu armario que aún no están en tu catálogo (importables a VINTED-DIRECT).',
+                    EXPIRED: 'Filtra reservas VIP cuyo plazo de 24h venció sin correo de compra en Vinted.'
+                };
+                return sfTips[syncFilter] || '';
+            }
+
+            const invFilter = el.getAttribute('data-inv-filter');
+            if (invFilter) {
+                const invTips = {
+                    ALL: 'Muestra todas las facturas registradas en el historial.',
+                    VGLT: 'Filtra facturas de envíos nacionales o locales (VGLT).',
+                    FRLT: 'Filtra facturas internacionales o Francia/Europa (FRLT).',
+                    DEVOLUCION: 'Filtra cargos de etiquetas de devolución descontados de tu saldo.',
+                    PROMO: 'Filtra cargos de servicios promocionales (armario en escaparate o destacados).',
+                    ZERO: 'Filtra facturas con importe 0,00 €.'
+                };
+                return invTips[invFilter] || '';
+            }
+
+            // Botones de la Bandeja de Conciliación Vinted
+            if (el.hasAttribute('data-sync-dispute-mark')) {
+                return 'Mantiene la prenda en EN_CAMINO pero marca la etapa «Incidencia SNAD» y excluye su importe del saldo cobrable mientras siga abierta.';
+            }
+            if (el.hasAttribute('data-sync-cancel-available')) {
+                const txt = (el.textContent || '').toLowerCase();
+                if (txt.includes('recibido')) {
+                    return 'Confirma que recibiste el paquete devuelto: limpia la venta anulada y vuelve a poner la prenda en DISPONIBLE para venderla.';
+                }
+                if (txt.includes('revertir')) {
+                    return 'Anula la venta cancelada en Vinted y devuelve la prenda del catálogo a DISPONIBLE para futuras ventas.';
+                }
+                return 'Úsalo si ya se reembolsó o devolvió: limpia la venta fallida, silencia sus correos y devuelve la prenda a DISPONIBLE.';
+            }
+            if (el.hasAttribute('data-sync-cancel-hide')) {
+                const txt = (el.textContent || '').toLowerCase();
+                if (txt.includes('archivar oculta')) {
+                    return 'Archiva la venta devuelta en estado OCULTA con 0,00 € para conservar historial sin ponerla de nuevo a la venta.';
+                }
+                return 'Archiva esta venta cancelada de VINTED-DIRECT como OCULTA con 0,00 € sin alterar tu facturación ni stock activo.';
+            }
+            if (el.hasAttribute('data-sync-apply-exact')) {
+                const txt = (el.textContent || '').toLowerCase();
+                return txt.includes('confirmar venta')
+                    ? 'Aplica esta coincidencia marcando la prenda como VENDIDA (cobro verificado) con su fecha, importe y n.º de transacción.'
+                    : 'Aplica esta coincidencia pasando la prenda a EN_CAMINO con su número de seguimiento y plazo de envío.';
+            }
+            if (el.hasAttribute('data-sync-import-one')) {
+                const txt = (el.textContent || '').toLowerCase();
+                return txt.includes('venta cobrada')
+                    ? 'Crea un nuevo registro en el ERP bajo VINTED-DIRECT como VENDIDA por el importe cobrado.'
+                    : 'Crea un nuevo registro en el ERP bajo VINTED-DIRECT como EN_CAMINO; si la prenda ya está en tu catálogo, vincúlala abajo antes.';
+            }
+            if (el.hasAttribute('data-sync-ignore')) {
+                return 'Oculta este correo de la bandeja definitivamente (sin modificar prendas en tu catálogo ni ERP).';
+            }
+            if (el.hasAttribute('data-sync-assign-lot')) {
+                return 'Vincula las prendas seleccionadas del catálogo a este lote de Vinted, repartiendo el importe entre ellas y conservando sus costes.';
+            }
+            if (el.hasAttribute('data-sync-promote')) {
+                return 'Cierra la bandeja y abre el asistente para pasar esta prenda al primer suplente en cola de espera.';
+            }
+            if (el.hasAttribute('data-sync-release')) {
+                return 'Pide confirmación y libera la reserva vencida devolviendo la prenda a DISPONIBLE.';
+            }
+
+            // Pestaña 1 / 2 / 3 acciones dinámicas
+            if (el.hasAttribute('data-pick-drop')) return 'Selecciona este Drop para editarlo o añadirle nuevas prendas.';
+            if (el.hasAttribute('data-move-photo')) return 'Desplaza esta foto una posición hacia delante (la primera será la portada).';
+            if (el.hasAttribute('data-del-photo')) return 'Quita esta foto del borrador actual antes de guardar.';
+            if (el.hasAttribute('data-edit-g')) return 'Carga esta prenda en el formulario de la izquierda para editar sus datos o fotos.';
+            if (el.hasAttribute('data-del-g')) return 'Elimina esta prenda del Drop y Supabase (solo si no tiene reservas ni ventas).';
+            if (el.hasAttribute('data-resolve-cleaned')) return 'Confirma que ya eliminaste este anuncio individual en Vinted para quitar el aviso de seguridad.';
+            if (el.hasAttribute('data-extend-lot') || el.hasAttribute('data-extend-ref')) return 'Amplía +24 horas adicionales el plazo de reserva antes de que venza el temporizador.';
+            if (el.hasAttribute('data-lot-copy')) {
+                const f = el.getAttribute('data-lot-copy');
+                const map = {
+                    title: 'Copia al portapapeles el título agrupado del lote listo para pegar en Vinted.',
+                    desc: 'Copia la descripción completa con todas las prendas incluidas en el lote.',
+                    price: 'Copia el precio total pactado del lote (con descuento aplicado).',
+                    user: 'Copia el @usuario de Vinted de la compradora para buscarla en el chat.'
+                };
+                return map[f] || 'Copia este dato del lote al portapapeles.';
+            }
+            if (el.hasAttribute('data-lot-pack-zip')) return 'Descarga todas las fotos del lote empaquetadas en un único archivo .zip.';
+            if (el.hasAttribute('data-lot-photos') || el.hasAttribute('data-dl-photos')) return 'Descarga las fotografías una a una en tu dispositivo para subirlas a Vinted.';
+            if (el.hasAttribute('data-notify-lot') || el.hasAttribute('data-notify-ref')) {
+                return el.getAttribute('data-already-sent') === '1'
+                    ? 'Reenvía a la compradora el correo automático con el enlace de pago en Vinted.'
+                    : 'Envía por Resend un correo automático a la compradora con el enlace directo para pagar en Vinted.';
+            }
+            if (el.hasAttribute('data-lot-cleanup')) return 'Abre el checklist de seguridad para confirmar la venta del lote y verificar qué anuncios individuales borrar en Vinted.';
+            if (el.hasAttribute('data-lot-cancel')) return 'Cancela el lote tras confirmar, restaura el cupón si aplica y devuelve sus prendas a DISPONIBLE.';
+            if (el.hasAttribute('data-copy-field')) {
+                const f = el.getAttribute('data-copy-field');
+                const map = {
+                    title: 'Copia el título optimizado de la prenda para pegarlo en Vinted.',
+                    desc: 'Copia la descripción completa con talla, marca y detalles para Vinted.',
+                    price: 'Copia el precio final de venta (con descuento aplicado si corresponde).',
+                    user: 'Copia el @usuario de Vinted de la compradora.'
+                };
+                return map[f] || 'Copia este campo al portapapeles.';
+            }
+            if (el.hasAttribute('data-publish-social-drop')) return 'Abre el asistente para difundir este Drop en @virmarket_club de Telegram.';
+            if (el.hasAttribute('data-promote-ref')) return 'Abre el asistente para traspasar esta reserva al primer suplente de la cola de espera.';
+            if (el.hasAttribute('data-waitlist-up')) return 'Sube a esta persona al puesto #1 de la lista de espera para darle prioridad.';
+            if (el.hasAttribute('data-waitlist-remove')) return 'Elimina a esta persona de la lista de espera de esta prenda.';
+            if (el.hasAttribute('data-status-ref')) return 'Abre el cierre contable para marcar la prenda como VENDIDA con precio y comprador final.';
+            if (el.hasAttribute('data-release-ref')) return 'Libera la reserva actual y devuelve la prenda a DISPONIBLE (conservando su historial).';
+            if (el.hasAttribute('data-edit-vinted')) return 'Abre la Ficha de Producto 360º para editar datos, fotos o URL de Vinted.';
+            if (el.hasAttribute('data-edit-sale-360') || el.hasAttribute('data-edit-garment-360') || el.hasAttribute('data-open-g360')) {
+                return 'Abre la Ficha de Producto 360º Editable con fotos, estado y desglose financiero.';
+            }
+            if (el.hasAttribute('data-inline-cost')) return 'Edita rápidamente el coste unitario de adquisición (€) de esta prenda para recalcular tu margen neto.';
+            if (el.hasAttribute('data-quick-sold')) {
+                const nativeTip = (el.getAttribute('data-native-tip') || el.getAttribute('title') || '').toLowerCase();
+                return nativeTip.includes('confirmar cobro')
+                    ? 'Confirma que el cobro ya se ha liquidado en Vinted y pasa la prenda de EN_CAMINO a VENDIDA.'
+                    : 'Abre el asistente de cierre contable para marcar la prenda como VENDIDA.';
+            }
+            if (el.hasAttribute('data-release-in-transit')) return 'Revierte una prenda EN_CAMINO a DISPONIBLE en caso de cancelación o devolución antes de cobro.';
+            if (el.hasAttribute('data-delete-garment')) return 'Elimina definitivamente esta prenda errónea o duplicada (solo permitido si no tiene historial ni reservas).';
+            if (el.hasAttribute('data-erp-prev-photo')) return 'Muestra la fotografía anterior de esta prenda en la tarjeta.';
+            if (el.hasAttribute('data-erp-next-photo')) return 'Muestra la fotografía siguiente de esta prenda en la tarjeta.';
+            if (el.hasAttribute('data-open-client')) return 'Abre la ficha 360º del cliente con su historial de compras, colas, notas privadas y métricas.';
+            if (el.hasAttribute('data-filter-this-drop')) return 'Filtra la sub-vista de Ventas para inspeccionar únicamente las prendas de este Drop.';
+            if (el.hasAttribute('data-open-lot-checklist')) return 'Abre el checklist de revisión de las prendas pertenecientes a este lote.';
+            if (el.hasAttribute('data-delete-expense')) return 'Elimina este gasto o compra de paca del libro contable y recalcula el beneficio neto.';
+            if (el.hasAttribute('data-edit-version')) return 'Abre el editor para modificar las notas o detalles de esta versión.';
+            if (el.hasAttribute('data-web-move')) return el.getAttribute('data-web-move') === 'up' ? 'Sube esta prenda una posición dentro del bloque editorial.' : 'Baja esta prenda una posición dentro del bloque editorial.';
+            if (el.hasAttribute('data-web-remove')) return 'Quita esta prenda del bloque editorial actual (no la borra de tu catálogo).';
+            if (el.hasAttribute('data-web-add')) return 'Añade esta prenda al bloque editorial seleccionado arriba.';
+            if (el.hasAttribute('data-wf-edit')) return 'Abre el formulario para editar los datos, imagen o enlace de este producto Farmasi.';
+            if (el.hasAttribute('data-wf-del')) return 'Elimina este producto Farmasi del catálogo editorial.';
+            if (el.hasAttribute('data-home-move')) return el.getAttribute('data-home-move') === 'left' ? 'Mueve esta guía una posición hacia la izquierda en la portada.' : 'Mueve esta guía una posición hacia la derecha en la portada.';
+            if (el.hasAttribute('data-guide-pin')) return 'Genera títulos SEO, descripción y enlace UTM con IA para publicar esta guía en Pinterest.';
+            if (el.hasAttribute('data-guide-edit')) return 'Abre el editor completo para modificar el texto, portada o estado de esta guía.';
+            if (el.hasAttribute('data-guide-del')) return 'Elimina esta guía de Pulso Cotidiano tras confirmar.';
+            if (el.hasAttribute('data-wg-unlink')) return 'Desvincula este elemento relacionado de la guía actual.';
+            if (el.hasAttribute('data-copy-text')) return 'Copia este texto SEO o enlace UTM al portapapeles.';
+            if (el.hasAttribute('data-wg-fmt')) {
+                const fmtTips = {
+                    h2: 'Inserta un subtítulo de sección (## H2) en la posición del cursor.',
+                    bold: 'Aplica formato negrita (**texto**) a la selección.',
+                    italic: 'Aplica formato cursiva (*texto*) a la selección.',
+                    ul: 'Convierte o inserta una lista con viñetas (- elemento).',
+                    ol: 'Convierte o inserta una lista numerada (1. elemento).',
+                    quote: 'Inserta un bloque de cita editorial (> texto).',
+                    lssi: 'Inserta el aviso legal LSSI-CE estándar de enlaces recomendados/afiliación.'
+                };
+                return fmtTips[el.getAttribute('data-wg-fmt')] || '';
+            }
+
+            // Fallbacks por onclick o href
+            const onclk = el.getAttribute('onclick') || '';
+            if (onclk.includes('openGarment360Modal')) return 'Abre la Ficha de Producto 360º Editable de esta prenda.';
+            if (onclk.includes('copyVintedTracking')) return 'Copia el número de seguimiento de envío al portapapeles.';
+            if (onclk.includes('openLogDetail')) return 'Abre el detalle completo, stack trace y payload JSON de este evento.';
+            if (onclk.includes('toggleLogResolvedState')) return 'Alterna el estado de este log entre pendiente y resuelto.';
+            if (onclk.includes('resetLogsFilters') || onclk.includes('resetLogFilters')) return 'Restablece todos los filtros de búsqueda de Logs.';
+            if (onclk.includes('makeG360Cover')) return 'Establece esta foto como imagen principal (portada) de la prenda.';
+            if (onclk.includes('moveG360Photo')) return 'Cambia el orden de esta fotografía en el carrusel de la prenda.';
+            if (onclk.includes('deleteG360Photo')) return 'Elimina esta fotografía de la ficha (se aplicará al guardar).';
+            if (onclk.includes('g360AddPhotoInput')) return 'Selecciona una nueva foto desde tu equipo para añadirla a esta prenda.';
+
+            if (el.tagName === 'A') {
+                const href = el.getAttribute('href') || '';
+                const aTxt = (el.textContent || '').toLowerCase();
+                if (href.includes('vinted.es/inbox') || href.includes('vinted.com/t/') || aTxt.includes('chat vinted') || aTxt === 'chat ↗' || aTxt === 'chat') {
+                    return 'Abre directamente la conversación de este pedido en Vinted en una pestaña nueva.';
+                }
+                if (href.includes('vinted.es/items/new')) {
+                    return 'Abre el formulario de publicación de Vinted para crear el anuncio del lote.';
+                }
+                if (href.includes('vinted.es') || aTxt.includes('abrir vinted') || aTxt.includes('lote en vinted') || aTxt.includes('ver anuncio')) {
+                    return 'Abre el anuncio o perfil correspondiente en Vinted en una pestaña nueva.';
+                }
+                if (aTxt.includes('farmasi')) {
+                    return 'Abre la ficha de este producto en Farmasi en una pestaña nueva.';
+                }
+                if (el.hasAttribute('download') || aTxt.includes('abrir / guardar')) {
+                    return 'Abre o descarga la imagen de portada de este elemento.';
+                }
+                if (href.includes('stats.virmarsolutions.com')) {
+                    return 'Abre el panel completo de Umami Analytics en una pestaña nueva.';
+                }
+                if (href.includes('flow.google')) {
+                    return 'Abre Google Flow en una pestaña nueva para generar la imagen con el prompt.';
+                }
+                if (href.includes('pulsocotidiano.virmarsolutions.com/contacto')) {
+                    return 'Abre la página pública de contacto y consultas de Pulso Cotidiano.';
+                }
+                if (href.includes('pulsocotidiano.virmarsolutions.com')) {
+                    return 'Abre la revista pública Pulso Cotidiano en una pestaña nueva.';
+                }
+                if (href.includes('guia.html')) {
+                    return 'Abre la Guía de Usuario Interactiva 360º con diagramas y resolución de incidencias.';
+                }
+                if (href.includes('tarjeta_qr.html')) {
+                    return 'Abre las tarjetas imprimibles de agradecimiento con código QR para paquetes.';
+                }
+                if (href.includes('landing=1')) {
+                    return 'Abre la Landing Page pública de captación de suscriptoras VIP.';
+                }
+                if (href.includes('escaparate=1') || aTxt.includes('escaparate')) {
+                    return 'Abre el Escaparate VIP público en una pestaña nueva.';
+                }
+            }
+
+            return el.getAttribute('data-native-tip') || el.getAttribute('title') || '';
+        }
+
+        function initGlobalTooltipEngine() {
+            const tipEl = document.getElementById('vmGlobalTooltip');
+            const toggleBtn = document.getElementById('tooltipToggleBtn');
+            if (!tipEl) return;
+
+            let tooltipsEnabled = true;
+            try {
+                tooltipsEnabled = localStorage.getItem('vm_tooltips_enabled') !== '0';
+            } catch (e) {}
+
+            function syncToggleUi() {
+                if (!toggleBtn) return;
+                toggleBtn.setAttribute('aria-pressed', tooltipsEnabled ? 'true' : 'false');
+                if (tooltipsEnabled) {
+                    toggleBtn.innerHTML = `<i aria-hidden="true" data-lucide="help-circle" class="w-3.5 h-3.5 text-acid"></i><span id="tooltipToggleLabel" class="hidden lg:inline">Ayuda ON</span>`;
+                } else {
+                    toggleBtn.innerHTML = `<i aria-hidden="true" data-lucide="help-circle" class="w-3.5 h-3.5 text-zinc-400"></i><span id="tooltipToggleLabel" class="hidden lg:inline text-zinc-400">Ayuda OFF</span>`;
+                }
+                if (window.lucide && typeof lucide.createIcons === 'function') {
+                    lucide.createIcons();
+                }
+            }
+
+            syncToggleUi();
+
+            if (toggleBtn) {
+                toggleBtn.addEventListener('click', () => {
+                    tooltipsEnabled = !tooltipsEnabled;
+                    try {
+                        localStorage.setItem('vm_tooltips_enabled', tooltipsEnabled ? '1' : '0');
+                    } catch (e) {}
+                    syncToggleUi();
+                    if (!tooltipsEnabled) hideTip();
+                });
+            }
+
+            let showTimer = null;
+            let activeTarget = null;
+
+            function hideTip() {
+                if (showTimer) {
+                    clearTimeout(showTimer);
+                    showTimer = null;
+                }
+                activeTarget = null;
+                tipEl.classList.remove('is-visible');
+            }
+
+            function positionTip(target) {
+                if (!target || !target.isConnected) return;
+                const rect = target.getBoundingClientRect();
+                if (rect.width === 0 && rect.height === 0) return;
+
+                tipEl.style.left = '0px';
+                tipEl.style.top = '0px';
+                const tipRect = tipEl.getBoundingClientRect();
+                const margin = 10;
+                const gap = 8;
+
+                let left = rect.left + (rect.width / 2) - (tipRect.width / 2);
+                left = Math.max(margin, Math.min(left, window.innerWidth - tipRect.width - margin));
+
+                let top = rect.top - tipRect.height - gap;
+                if (top < margin) {
+                    top = rect.bottom + gap;
+                    if (top + tipRect.height > window.innerHeight - margin) {
+                        top = Math.max(margin, window.innerHeight - tipRect.height - margin);
+                    }
+                }
+
+                tipEl.style.left = `${Math.round(left)}px`;
+                tipEl.style.top = `${Math.round(top)}px`;
+            }
+
+            function preserveAndStripNativeTitle(el) {
+                if (!el) return;
+                const rawTitle = el.getAttribute('title');
+                if (rawTitle && !el.getAttribute('data-native-tip')) {
+                    el.setAttribute('data-native-tip', rawTitle);
+                }
+                if (el.hasAttribute('title')) {
+                    el.removeAttribute('title');
+                }
+            }
+
+            function scheduleTip(target) {
+                if (!target) return;
+                // Solo dispositivos con puntero fino y hover real (no táctil móvil)
+                if (window.matchMedia && !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+
+                preserveAndStripNativeTitle(target);
+                if (!tooltipsEnabled && target.id !== 'tooltipToggleBtn') return;
+
+                const text = resolveDynamicButtonTooltip(target).trim();
+                if (!text) return;
+
+                if (activeTarget === target && tipEl.classList.contains('is-visible')) return;
+                hideTip();
+                activeTarget = target;
+
+                showTimer = setTimeout(() => {
+                    if (!activeTarget || !activeTarget.isConnected) return;
+                    tipEl.textContent = text;
+                    positionTip(activeTarget);
+                    tipEl.classList.add('is-visible');
+                }, 280);
+            }
+
+            document.addEventListener('mouseover', (e) => {
+                const candidate = e.target && e.target.closest ? e.target.closest('button, a, [data-vm-tip], [title], [data-native-tip]') : null;
+                if (!candidate) {
+                    hideTip();
+                    return;
+                }
+                if (candidate === activeTarget) return;
+                scheduleTip(candidate);
+            });
+
+            document.addEventListener('mouseout', (e) => {
+                if (!activeTarget) return;
+                const related = e.relatedTarget;
+                if (related && activeTarget.contains(related)) return;
+                if (!e.target || !activeTarget.contains(e.target)) return;
+                hideTip();
+            });
+
+            document.addEventListener('mousedown', hideTip, true);
+            document.addEventListener('scroll', hideTip, true);
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') hideTip();
+            });
+        }
+
         async function checkServerAuthStatus() {
             try {
                 const res = await fetch(WEBHOOK_ADMIN_AUTH_URL, {
@@ -14460,6 +15232,7 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
 
         (async function init() {
             initThemeEngine();
+            initGlobalTooltipEngine();
 
             // Modo Mock de Verificación Local e Inspección Visual (?mock=1)
             if (urlParams.get('mock') === '1') {
@@ -17992,6 +18765,9 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
             <div id="webPinterestBody"></div>
         </div>
     </div>
+
+    <!-- Contenedor global de etiquetas emergentes explicativas -->
+    <div id="vmGlobalTooltip" role="tooltip" class="vm-global-tooltip"></div>
 
 </body>
 </html>
