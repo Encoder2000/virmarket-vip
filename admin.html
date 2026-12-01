@@ -3911,6 +3911,7 @@
                     <button type="button" data-sync-filter="LOTS" class="sync-filter-btn px-2.5 py-1.5 rounded-lg font-mono text-[11px] bg-obsidian-elevated border border-zinc-700 text-zinc-300">Lotes Vinted (0)</button>
                     <button type="button" data-sync-filter="UNMATCHED" class="sync-filter-btn px-2.5 py-1.5 rounded-lg font-mono text-[11px] bg-obsidian-elevated border border-zinc-700 text-zinc-300">Importar al ERP (0)</button>
                     <button type="button" data-sync-filter="EXPIRED" class="sync-filter-btn px-2.5 py-1.5 rounded-lg font-mono text-[11px] bg-obsidian-elevated border border-zinc-700 text-zinc-300">Impagos 24h (0)</button>
+                    <button type="button" data-sync-filter="IGNORED" class="sync-filter-btn px-2.5 py-1.5 rounded-lg font-mono text-[11px] bg-obsidian-elevated border border-zinc-700 text-zinc-300">🙈 Ignorados (0)</button>
                 </div>
                 <div class="relative md:w-64">
                     <i aria-hidden="true" data-lucide="search" class="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400"></i>
@@ -4380,9 +4381,31 @@
             garments: []
         };
 
-        function toast(msg, isError = false) {
+        function toast(msg, isError = false, options = {}) {
             const el = document.getElementById('adminToast');
-            el.textContent = msg;
+            if (!el) return;
+            el.innerHTML = '';
+            const hasAction = Boolean(options && options.actionText && typeof options.onAction === 'function');
+            if (hasAction) {
+                const wrap = document.createElement('div');
+                wrap.className = 'flex items-center justify-between gap-3';
+                const span = document.createElement('span');
+                span.textContent = msg;
+                const actionBtn = document.createElement('button');
+                actionBtn.type = 'button';
+                actionBtn.className = 'px-2.5 py-1 rounded-lg bg-acid hover:bg-acid-hover text-obsidian font-display font-bold text-[11px] uppercase tracking-wide shrink-0 transition-colors cursor-pointer';
+                actionBtn.textContent = options.actionText;
+                actionBtn.addEventListener('click', () => {
+                    clearTimeout(window.__admToast);
+                    el.classList.add('hidden');
+                    options.onAction();
+                });
+                wrap.appendChild(span);
+                wrap.appendChild(actionBtn);
+                el.appendChild(wrap);
+            } else {
+                el.textContent = msg;
+            }
             el.className = `fixed bottom-5 right-5 z-[80] max-w-sm px-4 py-3 rounded-xl text-xs font-semibold shadow-2xl ${
                 isError
                     ? 'bg-rose-950 border border-rose-500 text-rose-100'
@@ -4390,7 +4413,8 @@
             }`;
             el.classList.remove('hidden');
             clearTimeout(window.__admToast);
-            window.__admToast = setTimeout(() => el.classList.add('hidden'), 3400);
+            const dur = Number(options?.durationMs) > 0 ? Number(options.durationMs) : (hasAction ? 6500 : 3400);
+            window.__admToast = setTimeout(() => el.classList.add('hidden'), dur);
         }
 
         // Diálogo de confirmación propio de VirMarket (reemplaza window.confirm nativo)
@@ -5108,11 +5132,19 @@
                 if (action === 'get_dashboard') {
                     return { ok: true, config: adminState.config, garments: adminState.garments, contacts: adminState.contacts };
                 }
-                if (action === 'save_config' && extraPayload.vintedSyncConfig) {
-                    adminState.config.vintedSyncConfig = {
-                        ...(adminState.config.vintedSyncConfig || {}),
-                        ...extraPayload.vintedSyncConfig
-                    };
+                if (action === 'save_config') {
+                    if (extraPayload.crmClientsMeta && typeof extraPayload.crmClientsMeta === 'object') {
+                        const prevCrm = (adminState.config.crmClientsMeta && typeof adminState.config.crmClientsMeta === 'object')
+                            ? adminState.config.crmClientsMeta
+                            : {};
+                        adminState.config.crmClientsMeta = { ...prevCrm, ...extraPayload.crmClientsMeta };
+                    }
+                    if (extraPayload.vintedSyncConfig) {
+                        adminState.config.vintedSyncConfig = {
+                            ...(adminState.config.vintedSyncConfig || {}),
+                            ...extraPayload.vintedSyncConfig
+                        };
+                    }
                 }
                 if (action === 'bulk_update_garments' && Array.isArray(extraPayload.updates)) {
                     for (const u of extraPayload.updates) {
@@ -12942,11 +12974,127 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
             return `${y}-${m}-${day}`;
         }
 
+        function parseCrmClientsMetaObj() {
+            const raw = adminState.config?.crmClientsMeta;
+            if (raw && typeof raw === 'object') return { ...raw };
+            if (typeof raw === 'string' && raw.trim()) {
+                try { return JSON.parse(raw); } catch (e) {}
+            }
+            return {};
+        }
+
+        function getIgnoredSyncArchive() {
+            const crm = parseCrmClientsMetaObj();
+            const rawArchive = Array.isArray(crm.__vintedIgnoredArchive) ? crm.__vintedIgnoredArchive : [];
+            const ignoredKeys = Array.isArray(adminState.config?.vintedSyncConfig?.ignoredEventKeys)
+                ? adminState.config.vintedSyncConfig.ignoredEventKeys
+                : [];
+            const ignoredSet = new Set(ignoredKeys);
+            const seen = new Set();
+            return rawArchive.filter(ev => {
+                if (!ev || !ev.eventKey || seen.has(ev.eventKey)) return false;
+                const keys = Array.isArray(ev.eventKeys) && ev.eventKeys.length ? ev.eventKeys : [ev.eventKey];
+                if (ignoredSet.size > 0 && !keys.some(k => ignoredSet.has(k))) return false;
+                seen.add(ev.eventKey);
+                return true;
+            });
+        }
+
+        function buildIgnoredArchiveSnapshot(ev) {
+            const keys = Array.isArray(ev?.eventKeys) && ev.eventKeys.length ? [...ev.eventKeys] : (ev?.eventKey ? [ev.eventKey] : []);
+            return {
+                eventKey: ev.eventKey,
+                eventKeys: keys,
+                matchType: ev.matchType || '',
+                stage: ev.stage || '',
+                title: ev.title || '',
+                displayTitle: ev.displayTitle || '',
+                txTitle: ev.txTitle || '',
+                priceEur: Number(ev.priceEur || 0),
+                soldAt: ev.soldAt || '',
+                completedAt: ev.completedAt || '',
+                txId: ev.txId || '',
+                trackingNumber: ev.trackingNumber || '',
+                shipDeadlineAt: ev.shipDeadlineAt || '',
+                packageSize: ev.packageSize || '',
+                carrier: ev.carrier || '',
+                deliveryEstimate: ev.deliveryEstimate || '',
+                buyerVinted: ev.buyerVinted || '',
+                inboxUrl: ev.inboxUrl || '',
+                thumbUrl: ev.thumbUrl || '',
+                isExactAppMatch: ev.isExactAppMatch === true,
+                isNativeLot: ev.isNativeLot === true,
+                lotCount: Number(ev.lotCount || 0),
+                lotItemTitles: Array.isArray(ev.lotItemTitles) ? ev.lotItemTitles.slice(0, 12) : [],
+                matchedRefs: Array.isArray(ev.matchedRefs) ? [...ev.matchedRefs] : [],
+                matchedPreview: Array.isArray(ev.matchedPreview) ? ev.matchedPreview.slice(0, 12) : [],
+                suggestedRefs: Array.isArray(ev.suggestedRefs) ? [...ev.suggestedRefs] : [],
+                ignoredAt: new Date().toISOString()
+            };
+        }
+
+        async function persistIgnoredSyncState(ignoredKeys, ignoredArchive) {
+            const cleanKeys = [...new Set((ignoredKeys || []).map(k => String(k || '').trim()).filter(Boolean))].slice(-500);
+            const cleanArchive = (ignoredArchive || []).slice(0, 120);
+            await callAdminApi('save_config', {
+                onlySyncConfig: true,
+                vintedSyncConfig: { ignoredEventKeys: cleanKeys },
+                crmClientsMeta: { __vintedIgnoredArchive: cleanArchive }
+            });
+            if (!adminState.config) adminState.config = {};
+            if (!adminState.config.vintedSyncConfig) adminState.config.vintedSyncConfig = {};
+            adminState.config.vintedSyncConfig.ignoredEventKeys = cleanKeys;
+            const crm = parseCrmClientsMetaObj();
+            crm.__vintedIgnoredArchive = cleanArchive;
+            adminState.config.crmClientsMeta = crm;
+        }
+
+        function getSyncEventBadgeMeta(ev) {
+            const isDispute = ev.matchType === 'DISPUTE_SNAD' || ev.stage === 'DISPUTE_SNAD';
+            const isReturnToSender = ev.matchType === 'RETURN_TO_SENDER' || ev.stage === 'RETURN_TO_SENDER';
+            const isCancellation = ev.matchType === 'CANCELLED_SALE' || ev.stage === 'CANCELLED';
+            let typeBadge = '';
+            let borderClass = 'border-zinc-800';
+
+            if (isDispute) {
+                borderClass = 'border-rose-500/75 bg-rose-950/25';
+                typeBadge = `<span class="keep-text-white px-2 py-0.5 rounded bg-rose-600 text-white font-mono text-[10px] font-bold uppercase tracking-wide leading-tight">⚠️ Incidencia Abierta (SNAD)</span>`;
+            } else if (isReturnToSender) {
+                borderClass = 'border-rose-500/70 bg-amber-950/25';
+                typeBadge = `<span class="keep-text-white px-2 py-0.5 rounded bg-rose-600 text-white font-mono text-[10px] font-bold uppercase tracking-wide leading-tight">↩️ Paquete Devuelto al Remitente</span>`;
+            } else if (isCancellation) {
+                borderClass = 'border-rose-500/60 bg-rose-950/20';
+                typeBadge = `<span class="keep-text-white px-2 py-0.5 rounded bg-rose-600 text-white font-mono text-[10px] font-bold uppercase tracking-wide leading-tight">🚨 Pedido Cancelado / Reembolso</span>`;
+            } else if (ev.isExactAppMatch) {
+                borderClass = 'border-acid/50 bg-acid/5';
+                const lbl = ev.matchType === 'STAGE_UPGRADE'
+                    ? '🔄 Actualización Logística'
+                    : (ev.matchType === 'EXACT_VIP_LOT' ? '🎯 Coincide Lote VIP' : (ev.matchType === 'EXACT_RESERVATION' ? '🎯 Coincide Reserva' : '🎯 Coincide Catálogo'));
+                typeBadge = `<span class="px-2 py-0.5 rounded bg-acid text-obsidian font-mono text-[10px] font-bold uppercase">${lbl}</span>`;
+            } else if (ev.matchType === 'NATIVE_VINTED_LOT') {
+                borderClass = 'border-amber-400/45 bg-amber-500/5';
+                typeBadge = `<span class="px-2 py-0.5 rounded bg-amber-400/20 border border-amber-400/40 text-amber-300 font-mono text-[10px] font-bold uppercase">📦 Lote Vinted (${ev.lotCount} prendas)</span>`;
+            } else {
+                borderClass = 'border-emerald-500/35';
+                typeBadge = `<span class="px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 font-mono text-[10px] font-bold uppercase">📥 Venta Directa Vinted</span>`;
+            }
+            return { typeBadge, borderClass, isDispute, isReturnToSender, isCancellation };
+        }
+
         function getFilteredSyncItems() {
             const sync = adminState.vintedSync;
             const filter = sync.filter || 'ALL';
             const q = (sync.search || '').trim().toLowerCase();
             const highlightUnpaidOn = adminState.config?.vintedSyncConfig?.autoPromoteExpiredWaitlist === true;
+
+            if (filter === 'IGNORED') {
+                const archived = getIgnoredSyncArchive().filter(ev => {
+                    if (!q) return true;
+                    const hay = [ev.displayTitle, ev.title, ev.txTitle, ev.buyerVinted, ev.txId, ...(ev.matchedRefs || [])].join(' ').toLowerCase();
+                    return hay.includes(q);
+                });
+                return { filteredEvents: [], filteredExpired: [], filteredIgnored: archived };
+            }
 
             const filteredEvents = (sync.events || []).filter(ev => {
                 if (filter === 'EXPIRED') return false;
@@ -12975,7 +13123,7 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
                 })
                 : [];
 
-            return { filteredEvents, filteredExpired };
+            return { filteredEvents, filteredExpired, filteredIgnored: [] };
         }
 
         function updateVintedSyncBulkControls(filteredEvents) {
@@ -13097,12 +13245,14 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
                 lastLbl.textContent = `Último escaneo: ${fmt || 'ahora'} (${sync.stats?.emailsScanned || 0} hilos analizados)`;
             }
 
+            const ignoredArchive = getIgnoredSyncArchive();
             const tabLabels = {
                 ALL: `Todos (${events.length + expired.length})`,
                 EXACT: `Coincidencias App (${exactCount})`,
                 LOTS: `Lotes Vinted (${lotsCount})`,
                 UNMATCHED: `Importar al ERP (${unmatchedCount})`,
-                EXPIRED: `Impagos 24h (${expiredCount})`
+                EXPIRED: `Impagos 24h (${expiredCount})`,
+                IGNORED: `🙈 Ignorados (${ignoredArchive.length})`
             };
             document.querySelectorAll('.sync-filter-btn').forEach(btn => {
                 const key = btn.getAttribute('data-sync-filter');
@@ -13118,7 +13268,87 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
             const listEl = document.getElementById('vintedSyncListContainer');
             if (!listEl) return;
 
-            const { filteredEvents, filteredExpired } = getFilteredSyncItems();
+            const { filteredEvents, filteredExpired, filteredIgnored } = getFilteredSyncItems();
+            const activeFilter = sync.filter || 'ALL';
+            if (activeFilter === 'IGNORED') {
+                const bulkBar = document.getElementById('vintedSyncBulkBar');
+                if (bulkBar) bulkBar.classList.add('hidden');
+
+                const allIgnoredKeys = Array.isArray(adminState.config?.vintedSyncConfig?.ignoredEventKeys)
+                    ? adminState.config.vintedSyncConfig.ignoredEventKeys
+                    : [];
+                const archivedKeysSet = new Set(ignoredArchive.flatMap(ev => Array.isArray(ev.eventKeys) && ev.eventKeys.length ? ev.eventKeys : [ev.eventKey]));
+                const legacyKeysCount = allIgnoredKeys.filter(k => k && !archivedKeysSet.has(k)).length;
+
+                const ignoredCards = filteredIgnored.map(ev => {
+                    const { typeBadge, borderClass } = getSyncEventBadgeMeta(ev);
+                    const dt = ev.ignoredAt ? new Date(ev.ignoredAt) : null;
+                    const ignoredFmt = (dt && !isNaN(dt.getTime())) ? dt.toLocaleString('es-ES', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
+                    return `
+                    <div class="p-3.5 rounded-2xl bg-obsidian-elevated border ${borderClass} opacity-90 space-y-2">
+                        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                            <div class="flex items-start gap-3 min-w-0 flex-1">
+                                ${ev.thumbUrl
+                                    ? `<img src="${escapeHtml(ev.thumbUrl)}" alt="" class="w-12 h-14 object-cover rounded-xl border border-zinc-700 bg-zinc-900 shrink-0">`
+                                    : `<div class="w-12 h-14 rounded-xl bg-obsidian border border-zinc-800 flex items-center justify-center text-zinc-500 text-xs font-mono shrink-0">VTD</div>`
+                                }
+                                <div class="min-w-0 flex-1 space-y-1">
+                                    <div class="flex items-center gap-1.5 flex-wrap">
+                                        ${typeBadge}
+                                        ${formatSyncStageBadge(ev)}
+                                        ${ignoredFmt ? `<span class="font-mono text-[10px] text-zinc-400">🙈 Ignorada ${escapeHtml(ignoredFmt)}</span>` : ''}
+                                    </div>
+                                    <h4 class="text-sm font-bold text-white leading-snug break-words">${escapeHtml(ev.displayTitle || ev.title)}</h4>
+                                    <div class="flex flex-wrap items-center gap-2 text-xs text-zinc-300">
+                                        <span class="font-mono font-bold text-acid">${fmtEur(ev.priceEur)}</span>
+                                        ${ev.buyerVinted ? `<span>• Comprador: <strong class="font-mono text-white">@${escapeHtml(ev.buyerVinted)}</strong></span>` : ''}
+                                        ${ev.txId ? `<span class="px-1.5 py-0.5 rounded bg-obsidian border border-zinc-700 font-mono text-[10px] text-zinc-300">#${escapeHtml(ev.txId)}</span>` : ''}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2 w-full lg:w-auto justify-end pt-2 border-t border-zinc-800/40 lg:pt-0 lg:border-t-0">
+                                <button type="button" data-sync-restore="${escapeHtml(ev.eventKey)}" class="px-3 py-1.5 rounded-lg bg-acid hover:bg-acid-hover text-obsidian font-display font-bold text-xs uppercase tracking-wide transition-colors cursor-pointer">
+                                    ♻️ Rescatar a Bandeja
+                                </button>
+                            </div>
+                        </div>
+                    </div>`;
+                }).join('');
+
+                const legacyBlock = legacyKeysCount > 0 ? `
+                    <div class="p-3.5 rounded-2xl bg-obsidian-elevated border border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs">
+                        <div class="text-zinc-300">
+                            <span class="font-mono font-bold text-amber-300">🗄️ Histórico anterior:</span>
+                            <span>Hay <strong>${legacyKeysCount}</strong> clave(s) silenciada(s) antes de esta función (incluye ventas ya resueltas/canceladas). Si alguna se ignoró por error, puedes liberarlas para que vuelvan al reescanear.</span>
+                        </div>
+                        <button type="button" id="releaseLegacyIgnoredSyncBtn" class="shrink-0 px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 border border-zinc-600 font-mono text-[11px] font-bold text-zinc-200 transition-colors cursor-pointer">
+                            🧹 Liberar ${legacyKeysCount} clave(s)
+                        </button>
+                    </div>` : '';
+
+                if (!ignoredCards && !legacyBlock) {
+                    listEl.innerHTML = `
+                        <div class="p-8 rounded-2xl bg-obsidian-elevated border border-zinc-800 text-center space-y-2">
+                            <div class="text-2xl">🙈</div>
+                            <p class="text-sm font-display font-bold text-white uppercase">No hay tarjetas ignoradas</p>
+                            <p class="text-xs text-zinc-400">Cuando pulses «Ignorar» en cualquier aviso, se guardará aquí para poder rescatarlo en 1 clic si lo necesitas.</p>
+                        </div>`;
+                } else {
+                    listEl.innerHTML = ignoredCards + legacyBlock;
+                }
+                lucide.createIcons();
+
+                listEl.querySelectorAll('[data-sync-restore]').forEach(btn => {
+                    btn.addEventListener('click', async () => {
+                        const key = btn.getAttribute('data-sync-restore');
+                        const ev = getIgnoredSyncArchive().find(e => e.eventKey === key);
+                        if (ev) await restoreIgnoredVintedEvent(ev);
+                    });
+                });
+                document.getElementById('releaseLegacyIgnoredSyncBtn')?.addEventListener('click', releaseLegacyIgnoredKeys);
+                return;
+            }
+
             updateVintedSyncBulkControls(filteredEvents);
 
             if (filteredEvents.length === 0 && filteredExpired.length === 0) {
@@ -13133,7 +13363,6 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
             }
 
             const highlightUnpaidOn = adminState.config?.vintedSyncConfig?.autoPromoteExpiredWaitlist === true;
-            const activeFilter = sync.filter || 'ALL';
             const assignableGarments = (adminState.garments || []).filter(g => (g.dropId || '').toUpperCase() !== 'VINTED-DIRECT' && (g.status === 'DISPONIBLE' || g.status === 'RESERVADA'));
 
             const expiredCards = filteredExpired.map(ex => {
@@ -13189,34 +13418,7 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
                     if (!isNaN(d.getTime())) dateFmt = d.toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit', year: 'numeric' });
                 }
 
-                let typeBadge = '';
-                let borderClass = 'border-zinc-800';
-                const isDispute = ev.matchType === 'DISPUTE_SNAD' || ev.stage === 'DISPUTE_SNAD';
-                const isReturnToSender = ev.matchType === 'RETURN_TO_SENDER' || ev.stage === 'RETURN_TO_SENDER';
-                const isCancellation = ev.matchType === 'CANCELLED_SALE' || ev.stage === 'CANCELLED';
-
-                if (isDispute) {
-                    borderClass = 'border-rose-500/75 bg-rose-950/25';
-                    typeBadge = `<span class="keep-text-white px-2 py-0.5 rounded bg-rose-600 text-white font-mono text-[10px] font-bold uppercase tracking-wide leading-tight">⚠️ Incidencia Abierta (SNAD)</span>`;
-                } else if (isReturnToSender) {
-                    borderClass = 'border-rose-500/70 bg-amber-950/25';
-                    typeBadge = `<span class="keep-text-white px-2 py-0.5 rounded bg-rose-600 text-white font-mono text-[10px] font-bold uppercase tracking-wide leading-tight">↩️ Paquete Devuelto al Remitente</span>`;
-                } else if (isCancellation) {
-                    borderClass = 'border-rose-500/60 bg-rose-950/20';
-                    typeBadge = `<span class="keep-text-white px-2 py-0.5 rounded bg-rose-600 text-white font-mono text-[10px] font-bold uppercase tracking-wide leading-tight">🚨 Pedido Cancelado / Reembolso</span>`;
-                } else if (ev.isExactAppMatch) {
-                    borderClass = 'border-acid/50 bg-acid/5';
-                    const lbl = ev.matchType === 'STAGE_UPGRADE'
-                        ? '🔄 Actualización Logística'
-                        : (ev.matchType === 'EXACT_VIP_LOT' ? '🎯 Coincide Lote VIP' : (ev.matchType === 'EXACT_RESERVATION' ? '🎯 Coincide Reserva' : '🎯 Coincide Catálogo'));
-                    typeBadge = `<span class="px-2 py-0.5 rounded bg-acid text-obsidian font-mono text-[10px] font-bold uppercase">${lbl}</span>`;
-                } else if (ev.matchType === 'NATIVE_VINTED_LOT') {
-                    borderClass = 'border-amber-400/45 bg-amber-500/5';
-                    typeBadge = `<span class="px-2 py-0.5 rounded bg-amber-400/20 border border-amber-400/40 text-amber-300 font-mono text-[10px] font-bold uppercase">📦 Lote Vinted (${ev.lotCount} prendas)</span>`;
-                } else {
-                    borderClass = 'border-emerald-500/35';
-                    typeBadge = `<span class="px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 font-mono text-[10px] font-bold uppercase">📥 Venta Directa Vinted</span>`;
-                }
+                const { typeBadge, borderClass, isDispute, isReturnToSender, isCancellation } = getSyncEventBadgeMeta(ev);
 
                 if (ev.matchType === 'NATIVE_VINTED_LOT' && !ev._lotInitDone) {
                     ev._lotInitDone = true;
@@ -13634,19 +13836,78 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
             const prev = Array.isArray(adminState.config?.vintedSyncConfig?.ignoredEventKeys)
                 ? adminState.config.vintedSyncConfig.ignoredEventKeys
                 : [];
-            const merged = [...new Set([...prev, ...(ev.eventKeys || [ev.eventKey])])];
+            const keys = Array.isArray(ev?.eventKeys) && ev.eventKeys.length ? ev.eventKeys : [ev.eventKey];
+            const merged = [...new Set([...prev, ...keys])];
+            const snapshot = buildIgnoredArchiveSnapshot(ev);
+            const nextArchive = [snapshot, ...getIgnoredSyncArchive().filter(x => x.eventKey !== ev.eventKey)];
+
             try {
-                await callAdminApi('save_config', {
-                    onlySyncConfig: true,
-                    vintedSyncConfig: { ignoredEventKeys: merged }
-                });
-                if (!adminState.config.vintedSyncConfig) adminState.config.vintedSyncConfig = {};
-                adminState.config.vintedSyncConfig.ignoredEventKeys = merged;
+                await persistIgnoredSyncState(merged, nextArchive);
                 adminState.vintedSync.events = (adminState.vintedSync.events || []).filter(e => e.eventKey !== ev.eventKey);
                 adminState.vintedSync.selectedKeys.delete(ev.eventKey);
                 await persistVintedSyncQueueToConfig('MANUAL');
-                toast('✓ Evento ignorado y ocultado de la bandeja.');
                 renderVintedSyncModal();
+                toast('🙈 Tarjeta movida a Ignorados.', false, {
+                    actionText: 'Deshacer',
+                    durationMs: 6500,
+                    onAction: () => restoreIgnoredVintedEvent(snapshot)
+                });
+            } catch (err) {
+                toast(err.message, true);
+            }
+        }
+
+        async function restoreIgnoredVintedEvent(ev) {
+            if (!ev || !ev.eventKey) return;
+            const keysToRemove = new Set(Array.isArray(ev.eventKeys) && ev.eventKeys.length ? ev.eventKeys : [ev.eventKey]);
+            const prevKeys = Array.isArray(adminState.config?.vintedSyncConfig?.ignoredEventKeys)
+                ? adminState.config.vintedSyncConfig.ignoredEventKeys
+                : [];
+            const nextKeys = prevKeys.filter(k => !keysToRemove.has(k));
+            const nextArchive = getIgnoredSyncArchive().filter(x => x.eventKey !== ev.eventKey);
+
+            try {
+                await persistIgnoredSyncState(nextKeys, nextArchive);
+                const restoredEv = { ...ev };
+                delete restoredEv.ignoredAt;
+                const current = adminState.vintedSync.events || [];
+                if (!current.some(e => e.eventKey === restoredEv.eventKey)) {
+                    adminState.vintedSync.events = [restoredEv, ...current];
+                }
+                await persistVintedSyncQueueToConfig('MANUAL');
+                if (adminState.vintedSync.filter === 'IGNORED' && nextArchive.length === 0) {
+                    adminState.vintedSync.filter = 'ALL';
+                }
+                renderVintedSyncModal();
+                toast('♻️ Tarjeta rescatada y devuelta a la bandeja.');
+            } catch (err) {
+                toast(err.message, true);
+            }
+        }
+
+        async function releaseLegacyIgnoredKeys() {
+            const allKeys = Array.isArray(adminState.config?.vintedSyncConfig?.ignoredEventKeys)
+                ? adminState.config.vintedSyncConfig.ignoredEventKeys
+                : [];
+            const archive = getIgnoredSyncArchive();
+            const archivedKeys = new Set(archive.flatMap(ev => Array.isArray(ev.eventKeys) && ev.eventKeys.length ? ev.eventKeys : [ev.eventKey]));
+            const legacyCount = allKeys.filter(k => k && !archivedKeys.has(k)).length;
+            if (legacyCount === 0) return;
+
+            const ok = await vmConfirm({
+                badge: 'Histórico Ignorados',
+                title: `¿Liberar ${legacyCount} clave(s) antigua(s)?`,
+                message: 'Estas claves se silenciaron antes de existir la pestaña Ignorados (incluyen cancelaciones o correos viejos ya resueltos). Al liberarlas, podrán reaparecer si realizas un nuevo escaneo dentro de su rango de fechas.',
+                confirmText: 'Sí, liberar claves',
+                cancelText: 'Cancelar'
+            });
+            if (!ok) return;
+
+            try {
+                const keptKeys = allKeys.filter(k => archivedKeys.has(k));
+                await persistIgnoredSyncState(keptKeys, archive);
+                renderVintedSyncModal();
+                toast(`✓ ${legacyCount} clave(s) liberada(s). Pulsa «Escanear Correos Ahora» si necesitas recuperarlas.`);
             } catch (err) {
                 toast(err.message, true);
             }
@@ -14747,6 +15008,7 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
             saveSyncFromDateBtn: 'Guarda la fecha elegida para ignorar correos de Vinted anteriores a ese día en futuros escaneos.',
             clearSyncFromDateBtn: 'Borra la fecha de corte y el puntero sellado para poder reescanear todo el historial de correos.',
             runVintedDeepScanBtn: 'Lee correos antiguos por tandas de 100 con pausas de 4s para reconstruir histórico sin saturar Gmail.',
+            releaseLegacyIgnoredSyncBtn: 'Libera claves antiguas silenciadas antes de esta mejora para que puedan volver a aparecer al reescanear.',
             applyAllExactSyncBtn: 'Aplica de golpe todas las coincidencias exactas detectadas entre correos de Vinted y prendas de tu catálogo.',
             importSelectedSyncBtn: 'Importa al ERP bajo VINTED-DIRECT todas las ventas que tienes marcadas con su casilla.',
             closeGlobalExpensesModalBtn: 'Cierra el libro de Pacas y Gastos Globales.',
@@ -14871,7 +15133,8 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
                     EXACT: 'Filtra los correos que coinciden exactamente con prendas o reservas ya registradas en tu app.',
                     LOTS: 'Filtra pedidos multiprenda vendidos en Vinted para importarlos o vincularlos a prendas del catálogo.',
                     UNMATCHED: 'Filtra ventas individuales de tu armario que aún no están en tu catálogo (importables a VINTED-DIRECT).',
-                    EXPIRED: 'Filtra reservas VIP cuyo plazo de 24h venció sin correo de compra en Vinted.'
+                    EXPIRED: 'Filtra reservas VIP cuyo plazo de 24h venció sin correo de compra en Vinted.',
+                    IGNORED: 'Muestra los avisos ignorados anteriormente para poder rescatarlos a la bandeja en 1 clic.'
                 };
                 return sfTips[syncFilter] || '';
             }
@@ -14923,7 +15186,10 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
                     : 'Crea un nuevo registro en el ERP bajo VINTED-DIRECT como EN_CAMINO; si la prenda ya está en tu catálogo, vincúlala abajo antes.';
             }
             if (el.hasAttribute('data-sync-ignore')) {
-                return 'Oculta este correo de la bandeja definitivamente (sin modificar prendas en tu catálogo ni ERP).';
+                return 'Oculta este correo en la pestaña Ignorados (puedes deshacerlo al momento o rescatarlo después desde allí).';
+            }
+            if (el.hasAttribute('data-sync-restore')) {
+                return 'Saca esta tarjeta de Ignorados, elimina el bloqueo y la devuelve a la bandeja principal lista para conciliar.';
             }
             if (el.hasAttribute('data-sync-assign-lot')) {
                 return 'Vincula las prendas seleccionadas del catálogo a este lote de Vinted, repartiendo el importe entre ellas y conservando sus costes.';
