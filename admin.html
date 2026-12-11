@@ -13277,6 +13277,7 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
                 const keys = Array.isArray(ev.eventKeys) && ev.eventKeys.length ? ev.eventKeys : [ev.eventKey];
                 if (keys.some(k => ignoredSet.has(k))) return false;
                 const refs = Array.isArray(ev.matchedRefs) ? ev.matchedRefs : [];
+                if (!(Number(ev.priceEur || 0) > 0) && ['UNMATCHED_VINTED_SALE', 'NATIVE_VINTED_LOT'].includes(ev.matchType) && refs.length === 0) return false;
                 if (ev.txId && garments.some(g => g.vintedTxId === ev.txId && g.status === 'VENDIDA')) return false;
                 if (refs.length > 0) {
                     const matched = refs.map(r => garments.find(g => g.ref === r)).filter(Boolean);
@@ -13414,7 +13415,9 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
             const usedRefs = new Set((adminState.garments || []).map(g => String(g.ref || '').toUpperCase()));
             const normSyncTitle = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
             const stagePriority = { COMPLETED: 3, PAID_PENDING_SHIPMENT: 2, IN_TRANSIT: 1 };
-            const prioritized = [...(eventsList || [])].sort((a, b) => {
+            const prioritized = [...(eventsList || [])]
+                .filter(ev => Number(ev?.priceEur || 0) > 0)
+                .sort((a, b) => {
                 const pa = (Number(a.priceEur || 0) > 0 ? 10 : 0) + (stagePriority[a.stage] || 0);
                 const pb = (Number(b.priceEur || 0) > 0 ? 10 : 0) + (stagePriority[b.stage] || 0);
                 return pb - pa;
@@ -14270,7 +14273,12 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
 
         async function importVintedEventsToErp(eventsList) {
             const updates = buildUpdatesForImportedEvents(eventsList);
-            if (updates.length === 0) return;
+            if (updates.length === 0) {
+                if (Array.isArray(eventsList) && eventsList.length > 0) {
+                    toast('Bloqueado: no se importan avisos logísticos a 0,00 € sin venta asociada.', true);
+                }
+                return;
+            }
             try {
                 toast(`Importando ${updates.length} venta(s) al Registro ERP...`);
                 await callAdminApi('bulk_update_garments', { updates });
@@ -14854,7 +14862,7 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
                 const autoApplyOn = adminState.config?.vintedSyncConfig?.autoApplyExactMatches === true;
                 const autoDirectOn = adminState.config?.vintedSyncConfig?.autoImportDirectSales === true;
                 const exactList = sync.events.filter(e => e.isExactAppMatch && !['CANCELLED_SALE', 'DISPUTE_SNAD', 'RETURN_TO_SENDER'].includes(e.matchType));
-                const directList = sync.events.filter(e => e.matchType === 'UNMATCHED_VINTED_SALE');
+                const directList = sync.events.filter(e => e.matchType === 'UNMATCHED_VINTED_SALE' && Number(e.priceEur || 0) > 0);
 
                 let anyApplied = false;
                 if (autoApplyIfEnabled && autoApplyOn && exactList.length > 0) {
