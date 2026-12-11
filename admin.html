@@ -1482,10 +1482,15 @@
                                 <span class="px-2 py-0.5 rounded bg-sky-500/15 border border-sky-400/40 text-sky-300 font-mono text-[10px] font-bold uppercase">🛡️ Finanzas, DAC7 &amp; Auditoría Vinted</span>
                                 <span id="dac7AlertChip" class="hidden px-2 py-0.5 rounded font-mono text-[10px] font-bold"></span>
                             </div>
-                            <button type="button" id="toggleMonthlyChartBtn" class="px-3 py-1.5 rounded-xl bg-obsidian-elevated hover:bg-zinc-800 border border-zinc-700 hover:border-acid text-xs font-mono text-zinc-200 flex items-center gap-1.5 transition-colors self-start sm:self-auto">
-                                <i aria-hidden="true" data-lucide="bar-chart-3" class="w-3.5 h-3.5 text-acid"></i>
-                                <span id="toggleMonthlyChartLabel">Ver Evolución Mensual (2025–2026)</span>
-                            </button>
+                            <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+                                <select id="financeYearSelect" aria-label="Ejercicio fiscal de Finanzas y DAC7" class="px-2.5 py-1.5 rounded-xl bg-obsidian-elevated border border-zinc-700 hover:border-acid font-mono text-xs font-bold text-acid focus:outline-none focus:border-acid cursor-pointer">
+                                    <option value="2026">Año 2026</option>
+                                </select>
+                                <button type="button" id="toggleMonthlyChartBtn" class="px-3 py-1.5 rounded-xl bg-obsidian-elevated hover:bg-zinc-800 border border-zinc-700 hover:border-acid text-xs font-mono text-zinc-200 flex items-center gap-1.5 transition-colors">
+                                    <i aria-hidden="true" data-lucide="bar-chart-3" class="w-3.5 h-3.5 text-acid"></i>
+                                    <span id="toggleMonthlyChartLabel">Ver Evolución Mensual</span>
+                                </button>
+                            </div>
                         </div>
 
                         <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
@@ -1554,10 +1559,10 @@
                             </div>
                         </div>
 
-                        <!-- Gráfica de Evolución Mensual (Colapsable) -->
+                        <!-- Gráfica de Evolución Mensual / Anual (Colapsable) -->
                         <div id="monthlyEvolutionWrap" class="hidden pt-3 border-t border-zinc-800 space-y-2.5">
                             <div class="flex flex-wrap items-center justify-between gap-2">
-                                <h4 class="font-display text-xs font-bold uppercase text-white">Evolución Mensual Real de Ventas Cobradas (2025–2026)</h4>
+                                <h4 id="monthlyEvolutionHeading" class="font-display text-xs font-bold uppercase text-white">Evolución Mensual Real de Ventas Cobradas</h4>
                                 <span id="monthlyEvolutionMeta" class="font-mono text-[10px] text-zinc-400"></span>
                             </div>
                             <div id="monthlyEvolutionBars" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2"></div>
@@ -2052,11 +2057,9 @@
                                     <p id="umamiUpdatedLabel" class="text-[11px] text-zinc-400 mt-0.5">Tráfico de Revista Pulso Cotidiano + Club VIP QR y clics hacia Farmasi / Vinted.</p>
                                 </div>
                                 <div class="flex flex-wrap items-center gap-2 shrink-0">
-                                    <select id="umamiRangeSelect" aria-label="Periodo de analítica Umami" class="px-2.5 py-1.5 rounded-lg bg-obsidian-elevated border border-zinc-700 text-xs text-zinc-200 focus:outline-none focus:border-acid">
-                                        <option value="24h">Últimas 24h</option>
-                                        <option value="7d" selected>Últimos 7 días</option>
-                                        <option value="30d">Últimos 30 días</option>
-                                    </select>
+                                    <span id="umamiSyncedPeriodBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-obsidian-elevated border border-zinc-700 font-mono text-xs text-acid">
+                                        📅 Periodo: Todo el Historial
+                                    </span>
                                     <button type="button" id="umamiRefreshBtn" class="px-3 py-1.5 rounded-lg bg-acid text-obsidian font-mono text-xs font-bold hover:bg-acid-hover transition-colors cursor-pointer">
                                         🔄 Actualizar
                                     </button>
@@ -2147,7 +2150,13 @@
                                         <h3 class="font-display text-sm font-bold text-white uppercase">🔍 Tasador Histórico Visual (Referencia para Futuras Pacas)</h3>
                                         <p class="text-[11px] text-zinc-400">Busca prendas parecidas ya cobradas (ej. "Mayoral", "Zara", "Biomecánics", "pijama") para ver a qué precio real se vendieron y cuántos días tardaron.</p>
                                     </div>
-                                    <input type="search" id="tasadorSearchInput" placeholder="Buscar prenda, marca o talla..." class="w-full sm:w-72 px-3.5 py-2 rounded-xl bg-obsidian-elevated border border-zinc-700 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-acid">
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <label class="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-obsidian-elevated border border-zinc-700 text-[11px] font-mono text-zinc-300 cursor-pointer hover:border-acid transition-colors whitespace-nowrap" title="Ignorar el filtro de periodo global en el Tasador">
+                                            <input type="checkbox" id="tasadorUseAllHistory" class="accent-[#d4ff00] rounded">
+                                            <span>Todo el histórico</span>
+                                        </label>
+                                        <input type="search" id="tasadorSearchInput" placeholder="Buscar prenda, marca o talla..." class="w-full sm:w-72 px-3.5 py-2 rounded-xl bg-obsidian-elevated border border-zinc-700 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-acid">
+                                    </div>
                                 </div>
                                 <div id="tasadorResultsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 max-h-[340px] overflow-y-auto pr-1"></div>
                             </div>
@@ -4049,7 +4058,10 @@
                         <h3 id="payoutsHistoryModalTitle" class="font-display text-lg sm:text-xl font-bold text-white uppercase mt-0.5">Historial de Retiros al Banco</h3>
                     </div>
                 </div>
-                <div class="flex items-center gap-2 self-end sm:self-start">
+                <div class="flex flex-wrap items-center gap-2 self-end sm:self-start">
+                    <select id="payoutsYearFilter" aria-label="Filtrar retiros por año" class="px-2.5 py-2 rounded-xl bg-obsidian-elevated border border-zinc-700 font-mono text-xs font-bold text-emerald-300 focus:outline-none focus:border-emerald-400 cursor-pointer">
+                        <option value="ALL">Todos los años</option>
+                    </select>
                     <button type="button" id="modalSyncPayoutsGmailBtn" class="px-3 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-obsidian font-display font-bold text-xs uppercase tracking-wider flex items-center gap-1.5 shadow-lg shadow-emerald-500/20 transition-all">
                         <i id="modalPayoutSyncSpinIcon" aria-hidden="true" data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
                         Buscar en Gmail
@@ -4112,6 +4124,9 @@
 
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                 <div class="flex flex-wrap items-center gap-1.5">
+                    <select id="invoicesYearFilter" aria-label="Filtrar facturas por año" class="px-2 py-1 rounded-lg bg-obsidian-elevated border border-zinc-700 font-mono text-[10px] font-bold text-sky-300 focus:outline-none focus:border-sky-400 cursor-pointer">
+                        <option value="ALL">Todos los años</option>
+                    </select>
                     <button type="button" data-inv-filter="ALL" class="inv-filter-btn px-2.5 py-1 rounded-lg font-mono text-[10px] font-bold border transition-colors bg-sky-500/20 text-sky-300 border-sky-400/50">Todas</button>
                     <button type="button" data-inv-filter="VGLT" class="inv-filter-btn px-2.5 py-1 rounded-lg font-mono text-[10px] font-bold border transition-colors bg-zinc-900 text-zinc-300 border-zinc-700 hover:text-white">Portes (VGLT)</button>
                     <button type="button" data-inv-filter="FRLT" class="inv-filter-btn px-2.5 py-1 rounded-lg font-mono text-[10px] font-bold border transition-colors bg-zinc-900 text-zinc-300 border-zinc-700 hover:text-white">Protección / Tasa (FRLT)</button>
@@ -4358,7 +4373,12 @@
                 isLoading: false,
                 lastScannedAt: ''
             },
+            financeYear: String(new Date().getFullYear()),
+            payoutsHistoryModal: {
+                year: 'ALL'
+            },
             invoicesHistoryModal: {
+                year: 'ALL',
                 filter: 'ALL',
                 search: ''
             },
@@ -8648,6 +8668,26 @@
             return g.updatedAt || '';
         }
 
+        function getGarmentListingDate(g) {
+            return g.listedAt || g.createdAt || g.updatedAt || '';
+        }
+
+        function getRegistroPeriodLabel() {
+            const f = adminState.registroFilters || {};
+            const p = f.period || 'ALL';
+            if (p === 'TODAY') return 'Hoy';
+            if (p === '7DAYS') return 'Últimos 7 días';
+            if (p === 'THIS_MONTH') return 'Este Mes';
+            if (p === 'LAST_MONTH') return 'Mes Anterior';
+            if (p === 'THIS_YEAR') return 'Este Año';
+            if (p === 'CUSTOM') {
+                const a = f.dateFrom || 'inicio';
+                const b = f.dateTo || 'hoy';
+                return `${a} → ${b}`;
+            }
+            return 'Todo el Historial';
+        }
+
         function getRegistroPeriodBounds(now = new Date()) {
             const pad2 = n => String(n).padStart(2, '0');
             const toYmd = d => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
@@ -8745,9 +8785,9 @@
                 if (f.profit === 'HIGH_MARGIN' && margin < 50) return false;
                 if (f.profit === 'LOW_MARGIN' && margin >= 20) return false;
 
-                // Filtro Periodo de Fecha (coherente con Evolución Mensual y DAC7: usa completedAt en ventas cobradas)
-                const dateStr = getGarmentSoldAt(g);
+                // Filtro Periodo de Fecha (coherente con Evolución Mensual y DAC7: usa completedAt en ventas cobradas y fecha de alta/edición en stock disponible)
                 const isCommercialMovement = g.status === 'VENDIDA' || g.status === 'EN_CAMINO' || g.status === 'RESERVADA';
+                const dateStr = isCommercialMovement ? getGarmentSoldAt(g) : getGarmentListingDate(g);
                 if (!matchesRegistroPeriod(dateStr, f.period, bounds, isCommercialMovement)) {
                     return false;
                 }
@@ -8779,7 +8819,7 @@
         function populateRegistroFilterDropdowns() {
             // Drops
             const dropsMap = new Map();
-            adminState.garments.forEach(g => {
+            (filteredGarments || []).forEach(g => {
                 const id = (g.dropId || '').trim();
                 if (id) dropsMap.set(id, g.dropTitle || id);
             });
@@ -8900,7 +8940,7 @@
 
             // Badge indicador de filtros activos
             const isFiltering = adminState.registroFilters.search ||
-                adminState.registroFilters.period !== 'THIS_MONTH' ||
+                adminState.registroFilters.period !== 'ALL' ||
                 adminState.registroFilters.dropId !== 'ALL' ||
                 adminState.registroFilters.status !== 'ALL' ||
                 adminState.registroFilters.channel !== 'ALL' ||
@@ -10255,79 +10295,73 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
         }
 
         // ======================== SUB-VISTA 3: CLIENTES CRM 360º ========================
-        function getComputedCrmClients() {
+        function getComputedCrmClients(filteredGarments) {
+            const f = adminState.registroFilters;
+            const bounds = getRegistroPeriodBounds();
+            const isPeriodFiltered = f.period !== 'ALL';
+            const hasGarmentSubFilters = f.dropId !== 'ALL' || f.status !== 'ALL' || f.channel !== 'ALL' || f.brand !== 'ALL' || f.size !== 'ALL' || f.profit !== 'ALL';
+            const sourceGarments = Array.isArray(filteredGarments) ? filteredGarments : getFilteredRegistroData();
             const crmMap = new Map();
 
-            // 1. Añadir leads de Brevo
+            // Índice histórico ligero de compras completadas y datos Brevo para conservar insignia VIP y ficha completa
+            const histCompletedByKey = new Map();
+            (adminState.garments || []).forEach(g => {
+                if (g.status !== 'VENDIDA') return;
+                const bEmail = String(g.soldToEmail || g.reservedByEmail || '').trim().toLowerCase();
+                const bVinted = String(g.soldToVinted || g.reservedByVinted || '').trim().toLowerCase().replace(/^@+/, '');
+                if (bEmail) histCompletedByKey.set(bEmail, (histCompletedByKey.get(bEmail) || 0) + 1);
+                if (bVinted) histCompletedByKey.set(bVinted, (histCompletedByKey.get(bVinted) || 0) + 1);
+            });
+
+            const brevoByEmail = new Map();
+            (adminState.contacts || []).forEach(c => {
+                const email = String(c.email || '').trim().toLowerCase();
+                if (email) brevoByEmail.set(email, c);
+            });
+
+            const ensureClientEntry = (clientKey, emailHint = '', vintedHint = '', fallbackCreated = '') => {
+                if (!crmMap.has(clientKey)) {
+                    const bInfo = emailHint ? brevoByEmail.get(emailHint) : null;
+                    crmMap.set(clientKey, {
+                        key: clientKey,
+                        email: emailHint || (bInfo?.email ? String(bInfo.email).trim().toLowerCase() : ''),
+                        vintedUser: vintedHint,
+                        purchases: [],
+                        waitlists: [],
+                        brevoId: bInfo?.id || null,
+                        createdAt: (bInfo?.createdAt || fallbackCreated || ''),
+                        numReservas: Number(bInfo?.numReservas || 0),
+                        firstName: bInfo?.firstName || '',
+                        origen: String(bInfo?.origen || '').trim(),
+                        doiFecha: String(bInfo?.doiFecha || '').trim(),
+                        listIds: Array.isArray(bInfo?.listIds) ? bInfo.listIds : [],
+                        emailBlacklisted: Boolean(bInfo?.emailBlacklisted)
+                    });
+                }
+                const entry = crmMap.get(clientKey);
+                if (vintedHint && !entry.vintedUser) entry.vintedUser = vintedHint;
+                if (emailHint && !entry.email) entry.email = emailHint;
+                return entry;
+            };
+
+            // 1. Añadir leads de Brevo (si hay filtro de periodo, solo los dados de alta en el periodo)
             (adminState.contacts || []).forEach(c => {
                 const email = String(c.email || '').trim().toLowerCase();
                 if (!email) return;
-                crmMap.set(email, {
-                    key: email,
-                    email,
-                    vintedUser: '',
-                    purchases: [],
-                    waitlists: [],
-                    brevoId: c.id,
-                    createdAt: c.createdAt || '',
-                    numReservas: Number(c.numReservas || 0),
-                    firstName: c.firstName || '',
-                    origen: String(c.origen || '').trim(),
-                    doiFecha: String(c.doiFecha || '').trim(),
-                    listIds: Array.isArray(c.listIds) ? c.listIds : [],
-                    emailBlacklisted: Boolean(c.emailBlacklisted)
-                });
+                if (hasGarmentSubFilters) return;
+                const leadDate = c.doiFecha || c.createdAt || '';
+                if (isPeriodFiltered && !matchesRegistroPeriod(leadDate, f.period, bounds, true)) return;
+                ensureClientEntry(email, email, '', leadDate);
             });
 
-            // 2. Cruzar con todas las prendas vendidas, reservadas y colas de espera
-            (adminState.garments || []).forEach(g => {
-                const waitlist = getGarmentWaitlist(g);
-                waitlist.forEach(w => {
-                    const wEmail = String(w.email || '').trim().toLowerCase();
-                    const wVinted = String(w.vintedUser || '').trim().replace(/^@+/, '');
-                    const k = wEmail || wVinted.toLowerCase();
-                    if (!k) return;
-
-                    if (!crmMap.has(k)) {
-                        crmMap.set(k, {
-                            key: k,
-                            email: wEmail,
-                            vintedUser: wVinted,
-                            purchases: [],
-                            waitlists: [],
-                            brevoId: null,
-                            createdAt: w.joinedAt || '',
-                            numReservas: 0
-                        });
-                    }
-                    const entry = crmMap.get(k);
-                    if (wVinted && !entry.vintedUser) entry.vintedUser = wVinted;
-                    if (wEmail && !entry.email) entry.email = wEmail;
-                    entry.waitlists.push({ ref: g.ref, title: g.title, joinedAt: w.joinedAt });
-                });
-
-                // Compras / Reservas
+            // 2. Cruzar compras/reservas desde las prendas filtradas (respetando periodo y filtros ERP)
+            sourceGarments.forEach(g => {
                 const buyerEmail = String(g.soldToEmail || g.reservedByEmail || '').trim().toLowerCase();
                 const buyerVinted = String(g.soldToVinted || g.reservedByVinted || '').trim().replace(/^@+/, '');
                 const clientKey = buyerEmail || buyerVinted.toLowerCase();
 
                 if (clientKey) {
-                    if (!crmMap.has(clientKey)) {
-                        crmMap.set(clientKey, {
-                            key: clientKey,
-                            email: buyerEmail,
-                            vintedUser: buyerVinted,
-                            purchases: [],
-                            waitlists: [],
-                            brevoId: null,
-                            createdAt: getGarmentSoldAt(g) || '',
-                            numReservas: 0
-                        });
-                    }
-                    const client = crmMap.get(clientKey);
-                    if (buyerVinted && !client.vintedUser) client.vintedUser = buyerVinted;
-                    if (buyerEmail && !client.email) client.email = buyerEmail;
-
+                    const client = ensureClientEntry(clientKey, buyerEmail, buyerVinted, getGarmentSoldAt(g));
                     client.purchases.push({
                         ref: g.ref,
                         title: g.title,
@@ -10340,34 +10374,72 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
                 }
             });
 
+            // 3. Cruzar colas de espera filtrando por fecha de entrada en cola cuando haya periodo activo
+            (adminState.garments || []).forEach(g => {
+                if (f.dropId === 'PROMO_DROPS' && (g.dropId || '').toUpperCase() === 'VINTED-DIRECT') return;
+                if (f.dropId !== 'ALL' && f.dropId !== 'PROMO_DROPS' && (g.dropId || '').toUpperCase() !== f.dropId.toUpperCase()) return;
+                if (f.brand !== 'ALL' && (g.brand || '').trim().toLowerCase() !== f.brand.toLowerCase()) return;
+                if (f.size !== 'ALL' && (g.size || '').trim().toLowerCase() !== f.size.toLowerCase()) return;
+
+                const waitlist = getGarmentWaitlist(g);
+                waitlist.forEach(w => {
+                    if (isPeriodFiltered && !matchesRegistroPeriod(w.joinedAt, f.period, bounds, true)) return;
+                    const wEmail = String(w.email || '').trim().toLowerCase();
+                    const wVinted = String(w.vintedUser || '').trim().replace(/^@+/, '');
+                    const k = wEmail || wVinted.toLowerCase();
+                    if (!k) return;
+                    const entry = ensureClientEntry(k, wEmail, wVinted, w.joinedAt || '');
+                    entry.waitlists.push({ ref: g.ref, title: g.title, joinedAt: w.joinedAt });
+                });
+            });
+
             const insights = (typeof getVintedInsights === 'function') ? getVintedInsights() : null;
             const buyerInsightsMap = insights?.buyerInsights || {};
+            const cancelledRecords = Array.isArray(insights?.cancelledOrdersStats?.records) ? insights.cancelledOrdersStats.records : [];
 
-            // Incorporar también compradoras históricas con cancelaciones/compras registradas en buyerInsights
-            Object.entries(buyerInsightsMap).forEach(([uKey, bi]) => {
-                const cleanU = String(uKey || '').trim().toLowerCase().replace(/^@+/, '');
-                if (!cleanU) return;
-                if (!crmMap.has(cleanU)) {
-                    // Comprobar si existe por vintedUser en alguna entrada con email
-                    const existingByU = [...crmMap.values()].find(x => (x.vintedUser || '').toLowerCase().replace(/^@+/, '') === cleanU);
-                    if (!existingByU && Number(bi.ordersCancelled || 0) > 0) {
-                        crmMap.set(cleanU, {
-                            key: cleanU,
-                            email: '',
-                            vintedUser: cleanU,
-                            purchases: [],
-                            waitlists: [],
-                            brevoId: null,
-                            createdAt: bi.lastOrderAt || '',
-                            numReservas: 0
+            // Cancelaciones filtradas por periodo (desde records fechados)
+            const cancelledByBuyer = new Map();
+            if (cancelledRecords.length > 0 && !hasGarmentSubFilters) {
+                cancelledRecords.forEach(rec => {
+                    if (isPeriodFiltered && !matchesRegistroPeriod(rec.date, f.period, bounds, true)) return;
+                    const cleanU = String(rec.buyer || '').trim().toLowerCase().replace(/^@+/, '');
+                    if (!cleanU) return;
+                    if (!cancelledByBuyer.has(cleanU)) {
+                        cancelledByBuyer.set(cleanU, { count: 0, totalEur: 0, lastAt: rec.date || '' });
+                    }
+                    const agg = cancelledByBuyer.get(cleanU);
+                    agg.count += 1;
+                    agg.totalEur = round2(agg.totalEur + Number(rec.amountEur || 0));
+                    if (rec.date && rec.date > agg.lastAt) agg.lastAt = rec.date;
+                });
+            } else if (!isPeriodFiltered && !hasGarmentSubFilters) {
+                Object.entries(buyerInsightsMap).forEach(([uKey, bi]) => {
+                    const cleanU = String(uKey || '').trim().toLowerCase().replace(/^@+/, '');
+                    if (cleanU && Number(bi.ordersCancelled || 0) > 0) {
+                        cancelledByBuyer.set(cleanU, {
+                            count: Number(bi.ordersCancelled || 0),
+                            totalEur: Number(bi.cancelledEur || 0),
+                            lastAt: bi.lastOrderAt || ''
                         });
+                    }
+                });
+            }
+
+            // Incorporar también compradoras con cancelaciones en el periodo que no tengan otra actividad
+            cancelledByBuyer.forEach((agg, cleanU) => {
+                if (!crmMap.has(cleanU)) {
+                    const existingByU = [...crmMap.values()].find(x => (x.vintedUser || '').toLowerCase().replace(/^@+/, '') === cleanU);
+                    if (!existingByU && agg.count > 0) {
+                        ensureClientEntry(cleanU, '', cleanU, agg.lastAt || '');
                     }
                 }
             });
 
             let clientsList = [...crmMap.values()].map(c => {
                 const uKey = String(c.vintedUser || c.key || '').trim().toLowerCase().replace(/^@+/, '');
+                const emailKey = String(c.email || '').trim().toLowerCase();
                 const bi = buyerInsightsMap[uKey] || null;
+                const cancAgg = cancelledByBuyer.get(uKey) || null;
                 const sizeCounts = new Map();
                 const brandCounts = new Map();
                 c.purchases.forEach(p => {
@@ -10377,12 +10449,18 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
                 const liveSizes = [...sizeCounts.entries()].sort((a, b) => b[1] - a[1]).map(x => x[0]).slice(0, 3);
                 const liveBrands = [...brandCounts.entries()].sort((a, b) => b[1] - a[1]).map(x => x[0]).slice(0, 2);
 
+                const histCount = Math.max(
+                    emailKey ? (histCompletedByKey.get(emailKey) || 0) : 0,
+                    uKey ? (histCompletedByKey.get(uKey) || 0) : 0
+                );
+
                 return {
                     ...c,
-                    topSizes: liveSizes.length ? liveSizes : (bi?.topSizes || []),
-                    topBrands: liveBrands.length ? liveBrands : (bi?.topBrands || []),
-                    ordersCancelled: Number(bi?.ordersCancelled || 0),
-                    cancelledEur: Number(bi?.cancelledEur || 0)
+                    histCompletedCount: histCount,
+                    topSizes: liveSizes.length ? liveSizes : (!isPeriodFiltered ? (bi?.topSizes || []) : []),
+                    topBrands: liveBrands.length ? liveBrands : (!isPeriodFiltered ? (bi?.topBrands || []) : []),
+                    ordersCancelled: cancAgg ? cancAgg.count : 0,
+                    cancelledEur: cancAgg ? cancAgg.totalEur : 0
                 };
             });
 
@@ -10502,6 +10580,10 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
                 const privateNote = clientMeta.note || '';
                 const sizesBadge = (c.topSizes && c.topSizes.length) ? `🏷️ ${c.topSizes.join(', ')}` : '';
                 const brandsBadge = (c.topBrands && c.topBrands.length) ? `${c.topBrands.join(' · ')}` : '';
+                const showHistVipBadge = adminState.registroFilters.period !== 'ALL' && completedPurchases.length < 2 && Number(c.histCompletedCount || 0) >= 2;
+                const histVipHtml = showHistVipBadge
+                    ? `<span class="mt-0.5 inline-flex items-center px-1.5 py-0.2 rounded bg-acid/15 border border-acid/40 text-acid font-mono text-[9px] font-bold" title="Compras históricas totales: ${c.histCompletedCount}">🏆 VIP Hist. (${c.histCompletedCount})</span>`
+                    : '';
                 const riskHtml = c.ordersCancelled > 0
                     ? `<span class="mt-0.5 inline-flex items-center px-1.5 py-0.2 rounded bg-rose-500/15 border border-rose-500/40 text-rose-300 font-mono text-[9px] font-bold" title="Pedidos cancelados registrados">⚠️ ${c.ordersCancelled} cancel. (${fmtEur(c.cancelledEur)})</span>`
                     : '';
@@ -10527,6 +10609,7 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
                     </td>
                     <td class="py-3 px-3 text-center whitespace-nowrap">
                         <div>${tagBadge}</div>
+                        ${histVipHtml}
                         ${riskHtml}
                     </td>
                     <td class="py-3 px-3 text-center font-mono tabular-nums text-xs whitespace-nowrap">
@@ -10614,9 +10697,22 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
                 }
             }
 
+            const fCrm = adminState.registroFilters;
+            const crmBounds = getRegistroPeriodBounds();
+            const qCrm = (fCrm.search || '').trim().toLowerCase();
             const histNearMiss = Array.isArray(insightsCrm?.nearMissLeads) ? insightsCrm.nearMissLeads : [];
-            const nearMiss = [...liveLeads, ...histNearMiss].slice(0, 45);
-            if (nearMissBadgeEl) nearMissBadgeEl.textContent = `${nearMiss.length} hilos${liveLeads.length ? ` (${liveLeads.length} Gmail)` : ''}`;
+            const matchesNearMissFilter = (nm) => {
+                if (fCrm.period !== 'ALL' && !matchesRegistroPeriod(nm.date, fCrm.period, crmBounds, true)) return false;
+                if (qCrm) {
+                    const hay = [nm.user, nm.subject, nm.snippet, nm.date].join(' ').toLowerCase();
+                    if (!hay.includes(qCrm)) return false;
+                }
+                return true;
+            };
+            const filteredLiveLeads = liveLeads.filter(matchesNearMissFilter);
+            const filteredHistNearMiss = histNearMiss.filter(matchesNearMissFilter);
+            const nearMiss = [...filteredLiveLeads, ...filteredHistNearMiss].slice(0, 45);
+            if (nearMissBadgeEl) nearMissBadgeEl.textContent = `${nearMiss.length} hilos${filteredLiveLeads.length ? ` (${filteredLiveLeads.length} Gmail)` : ''}`;
             if (nearMissListEl) {
                 if (nearMiss.length === 0) {
                     nearMissListEl.innerHTML = '<p class="col-span-full text-xs font-mono text-zinc-500 text-center py-4">Sin hilos de casi-compradoras detectados.</p>';
@@ -10649,7 +10745,7 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
             syncSortUiControls('drops');
 
             const dropsMap = new Map();
-            adminState.garments.forEach(g => {
+            (filteredGarments || []).forEach(g => {
                 const dId = (g.dropId || 'DROP-01').toUpperCase();
                 if (!dropsMap.has(dId)) {
                     dropsMap.set(dId, {
@@ -10743,9 +10839,10 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
         }
 
         // ======================== SUB-VISTA 5: REGISTRO DE LOTES ========================
-        function getComputedLots() {
+        function getComputedLots(filteredGarments) {
             const lotsMap = new Map();
-            (adminState.garments || []).forEach(g => {
+            const sourceList = Array.isArray(filteredGarments) ? filteredGarments : (adminState.garments || []);
+            sourceList.forEach(g => {
                 const gId = (g.reservationGroupId || '').trim();
                 if (!gId) return;
 
@@ -10902,11 +10999,11 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
             const bD = document.getElementById('badgeCountDrops');
             if (bD) bD.textContent = String(dropsSet.size);
 
-            const computedClients = getComputedCrmClients();
+            const computedClients = getComputedCrmClients(filtered);
             const bC = document.getElementById('badgeCountClientes');
             if (bC) bC.textContent = String(computedClients.length);
 
-            const computedLots = getComputedLots();
+            const computedLots = getComputedLots(filtered);
             const bL = document.getElementById('badgeCountLotes');
             if (bL) bL.textContent = String(computedLots.length);
 
@@ -10923,7 +11020,7 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
             } else if (adminState.activeSubView === 'analitica') {
                 renderSubViewAnalitica();
             } else if (adminState.activeSubView === 'inteligencia') {
-                renderSubViewInteligencia();
+                renderSubViewInteligencia(filtered);
             }
         }
 
@@ -10994,7 +11091,7 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
             };
         }
 
-        function getCombinedInvoicesData(inv) {
+        function getCombinedInvoicesData(inv, yearFilter = 'ALL') {
             const baseRecords = Array.isArray(inv?.records) ? inv.records : [];
             const allExp = Array.isArray(adminState.config?.globalExpenses) ? adminState.config.globalExpenses : [];
             const liveRows = [];
@@ -11022,14 +11119,53 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
                     source: isGmail ? 'GMAIL' : 'MANUAL'
                 });
             }
-            const records = [...liveRows, ...baseRecords].sort((a, b) => {
+            const allRecords = [...liveRows, ...baseRecords].sort((a, b) => {
                 const dCmp = String(b.date || '').localeCompare(String(a.date || ''));
                 return dCmp !== 0 ? dCmp : String(b.id || '').localeCompare(String(a.id || ''));
             });
-            const liveReturns = liveRows.filter(r => r.category === 'DEVOLUCION');
-            const livePromos = liveRows.filter(r => r.category === 'PROMO');
+            const yFilter = String(yearFilter || 'ALL');
+            const isYearFiltered = yFilter !== 'ALL';
+            const records = isYearFiltered
+                ? allRecords.filter(r => String(r.date || '').startsWith(yFilter))
+                : allRecords;
+
+            const liveRowsScoped = isYearFiltered
+                ? liveRows.filter(r => String(r.date || '').startsWith(yFilter))
+                : liveRows;
+            const liveReturns = liveRowsScoped.filter(r => r.category === 'DEVOLUCION');
+            const livePromos = liveRowsScoped.filter(r => r.category === 'PROMO');
             const liveReturnsEur = round2(liveReturns.reduce((s, r) => s + Number(r.totalEur || 0), 0));
             const livePromosEur = round2(livePromos.reduce((s, r) => s + Number(r.totalEur || 0), 0));
+
+            if (isYearFiltered) {
+                const vgltRows = records.filter(r => r.code === 'VGLT');
+                const frltRows = records.filter(r => r.code === 'FRLT');
+                const allReturns = records.filter(r => r.category === 'DEVOLUCION');
+                const allPromos = records.filter(r => r.category === 'PROMO');
+                const vgltEur = round2(vgltRows.reduce((s, r) => s + Number(r.totalEur || 0), 0));
+                const frltEur = round2(frltRows.reduce((s, r) => s + Number(r.totalEur || 0), 0));
+                const returnEur = round2(allReturns.reduce((s, r) => s + Number(r.totalEur || 0), 0));
+                const extraServicesEur = round2(allPromos.reduce((s, r) => s + Number(r.totalEur || 0), 0));
+                const zeroInvoicesCount = records.filter(r => Math.abs(Number(r.totalEur || 0)) < 0.01).length;
+                return {
+                    inv: inv || {},
+                    records,
+                    allRecords,
+                    vgltCount: vgltRows.length,
+                    vgltEur,
+                    frltCount: frltRows.length,
+                    frltEur,
+                    zeroInvoicesCount,
+                    liveReturnsCount: liveReturns.length,
+                    liveReturnsEur,
+                    totalCount: records.length,
+                    totalEur: round2(vgltEur + frltEur + liveReturnsEur + livePromosEur),
+                    extraServicesEur,
+                    returnCount: allReturns.length,
+                    returnEur
+                };
+            }
+
             const totalCount = Math.max(Number(inv?.totalCount || 0) + liveRows.length, records.length);
             const totalEur = round2(Number(inv?.vgltEur || 0) + Number(inv?.frltEur || 0) + liveReturnsEur + livePromosEur);
             const extraServicesEur = round2(Number(inv?.extraServicesEur || 0) + livePromosEur);
@@ -11038,6 +11174,12 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
             return {
                 inv: inv || {},
                 records,
+                allRecords,
+                vgltCount: Number(inv?.vgltCount || 0),
+                vgltEur: Number(inv?.vgltEur || 0),
+                frltCount: Number(inv?.frltCount || 0),
+                frltEur: Number(inv?.frltEur || 0),
+                zeroInvoicesCount: Number(inv?.zeroInvoicesCount || 0),
                 liveReturnsCount: liveReturns.length,
                 liveReturnsEur,
                 totalCount,
@@ -11048,16 +11190,83 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
             };
         }
 
+        function getAvailableFinanceYears() {
+            const ins = getVintedInsights();
+            const curYear = String(new Date().getFullYear());
+            const years = new Set([curYear]);
+            (adminState.garments || []).forEach(g => {
+                if (g.status !== 'VENDIDA') return;
+                const y = String(g.completedAt || getGarmentSoldAt(g) || '').slice(0, 4);
+                if (/^\d{4}$/.test(y)) years.add(y);
+            });
+            const payList = Array.isArray(ins?.payouts?.recent) ? ins.payouts.recent : [];
+            payList.forEach(p => {
+                const y = String(p.createdAt || '').slice(0, 4);
+                if (/^\d{4}$/.test(y)) years.add(y);
+            });
+            const invRecs = getCombinedInvoicesData(ins?.invoicesAudit, 'ALL').allRecords || [];
+            invRecs.forEach(r => {
+                const y = String(r.date || '').slice(0, 4);
+                if (/^\d{4}$/.test(y)) years.add(y);
+            });
+            return [...years].sort((a, b) => b.localeCompare(a));
+        }
+
+        function populateYearSelectElement(selectEl, years, currentVal, yearPrefix = '') {
+            if (!selectEl) return currentVal;
+            const opts = [
+                ...years.map(y => `<option value="${y}">${yearPrefix}${y}</option>`),
+                '<option value="ALL">Todos los años</option>'
+            ];
+            selectEl.innerHTML = opts.join('');
+            const valid = (currentVal === 'ALL' || years.includes(currentVal)) ? currentVal : years[0];
+            selectEl.value = valid;
+            return valid;
+        }
+
+        function applyErpMonthDrilldown(ym) {
+            const m = /^(\d{4})-(\d{2})$/.exec(String(ym || '').trim());
+            if (!m) return;
+            const yr = Number(m[1]);
+            const mo = Number(m[2]);
+            const lastDay = String(new Date(yr, mo, 0).getDate()).padStart(2, '0');
+            const fromStr = `${m[1]}-${m[2]}-01`;
+            const toStr = `${m[1]}-${m[2]}-${lastDay}`;
+
+            adminState.registroFilters.period = 'CUSTOM';
+            adminState.registroFilters.dateFrom = fromStr;
+            adminState.registroFilters.dateTo = toStr;
+
+            const pSel = document.getElementById('erpFilterPeriod');
+            if (pSel) pSel.value = 'CUSTOM';
+            const cRow = document.getElementById('erpCustomDateRow');
+            if (cRow) cRow.classList.remove('hidden');
+            const dFrom = document.getElementById('erpDateFrom');
+            if (dFrom) dFrom.value = fromStr;
+            const dTo = document.getElementById('erpDateTo');
+            if (dTo) dTo.value = toStr;
+
+            renderActiveSubView();
+            toast(`📅 Filtro ERP aplicado a ${ym}`);
+        }
+
         function renderFinanzasDac7Panel() {
             const ins = getVintedInsights();
             const soldGarments = (adminState.garments || []).filter(g => g.status === 'VENDIDA');
             const curYear = String(new Date().getFullYear());
-            const soldThisYear = soldGarments.filter(g => {
+            const years = getAvailableFinanceYears();
+            const finSelect = document.getElementById('financeYearSelect');
+            adminState.financeYear = populateYearSelectElement(finSelect, years, adminState.financeYear || curYear, 'Año ');
+            const selYear = adminState.financeYear || curYear;
+            const isAllYears = selYear === 'ALL';
+            const dac7Year = isAllYears ? curYear : selYear;
+
+            const soldForDac7 = soldGarments.filter(g => {
                 const dt = g.completedAt || getGarmentSoldAt(g) || '';
-                return String(dt).startsWith(curYear);
+                return String(dt).startsWith(dac7Year);
             });
-            const countYear = soldThisYear.length;
-            const eurYear = round2(soldThisYear.reduce((acc, g) => acc + getGarmentSoldPrice(g), 0));
+            const countYear = soldForDac7.length;
+            const eurYear = round2(soldForDac7.reduce((acc, g) => acc + getGarmentSoldPrice(g), 0));
 
             const dac7YearEl = document.getElementById('dac7YearLabel');
             const dac7OpsEl = document.getElementById('dac7OpsText');
@@ -11066,7 +11275,7 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
             const dac7AlertEl = document.getElementById('dac7AlertChip');
             const dac7SubEl = document.getElementById('dac7SubNote');
 
-            if (dac7YearEl) dac7YearEl.textContent = curYear;
+            if (dac7YearEl) dac7YearEl.textContent = isAllYears ? `${dac7Year} · Anual` : dac7Year;
             if (dac7OpsEl) dac7OpsEl.textContent = `${countYear} / 30 ventas`;
             if (dac7EurEl) dac7EurEl.textContent = `${fmtEur(eurYear)} / 2 000 €`;
 
@@ -11079,14 +11288,14 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
             }
             if (dac7AlertEl) {
                 if (eurYear >= 2000) {
-                    dac7AlertEl.textContent = '⚠️ Umbral 2 000 € superado (DAC7 activo)';
+                    dac7AlertEl.textContent = `⚠️ Umbral 2 000 € superado (${dac7Year})`;
                     dac7AlertEl.className = 'px-2 py-0.5 rounded font-mono text-[10px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40';
                     dac7AlertEl.classList.remove('hidden');
                 } else if (eurYear >= 1650 || countYear >= 30) {
                     const rem = round2(Math.max(0, 2000 - eurYear));
                     dac7AlertEl.textContent = countYear >= 30
-                        ? `⚠️ >30 ventas • a ${fmtEur(rem)} de 2 000 €`
-                        : `⚠️ Al ${pctEur}% del límite 2 000 €`;
+                        ? `⚠️ >30 ventas (${dac7Year}) • a ${fmtEur(rem)} de 2 000 €`
+                        : `⚠️ Al ${pctEur}% del límite 2 000 € (${dac7Year})`;
                     dac7AlertEl.className = 'px-2 py-0.5 rounded font-mono text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-400/40';
                     dac7AlertEl.classList.remove('hidden');
                 } else {
@@ -11096,8 +11305,8 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
             if (dac7SubEl) {
                 const rem = round2(Math.max(0, 2000 - eurYear));
                 dac7SubEl.textContent = eurYear >= 2000
-                    ? 'Superados ambos umbrales DAC7 (Modelo 238).'
-                    : `Faltan ${fmtEur(rem)} para los 2 000 € anuales (${countYear >= 30 ? 'umbral 30 ventas ya superado' : 'umbral 30 ventas'}).`;
+                    ? `Superados ambos umbrales DAC7 en ${dac7Year} (Modelo 238).`
+                    : `Faltan ${fmtEur(rem)} en ${dac7Year} para los 2 000 € anuales (${countYear >= 30 ? 'umbral 30 ventas ya superado' : 'umbral 30 ventas'}).`;
             }
 
             // Banco (Payouts) & Saldo
@@ -11107,80 +11316,185 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
             const walletSubEl = document.getElementById('walletBalanceSub');
             if (pay) {
                 const wallet = computeLiveVintedWalletState(pay);
-                const latestSrc = pay.recent?.[0]?.source === 'GMAIL' ? ' (Gmail)' : '';
+                const allPayList = Array.isArray(pay.recent) ? pay.recent : [];
+                const scopedPayList = isAllYears
+                    ? allPayList
+                    : allPayList.filter(p => String(p.createdAt || '').startsWith(selYear));
+                const payCount = isAllYears ? (pay.count || allPayList.length) : scopedPayList.length;
+                const payTotal = isAllYears
+                    ? (pay.totalEur || round2(allPayList.reduce((s, p) => s + Number(p.amountEur || 0), 0)))
+                    : round2(scopedPayList.reduce((s, p) => s + Number(p.amountEur || 0), 0));
+                const latestItem = scopedPayList[0] || null;
+                const latestDate = isAllYears ? (pay.lastPayoutAt || '-') : (latestItem ? String(latestItem.createdAt || '').slice(0, 10) : '-');
+                const latestSrc = latestItem?.source === 'GMAIL' ? ' (Gmail)' : '';
                 const relChip = wallet.releasingSoonEur > 0 ? ` (⏱️ ${fmtEur(wallet.releasingSoonEur)} ≤48h)` : '';
                 const blkChip = wallet.blockedReturnEur > 0 ? ` • ⚠️ ${fmtEur(wallet.blockedReturnEur)} incid./dev.` : '';
-                if (payBadgeEl) payBadgeEl.textContent = `${pay.count || 0} retiros`;
-                if (payTotalEl) payTotalEl.textContent = fmtEur(pay.totalEur || 0);
-                if (walletSubEl) walletSubEl.textContent = `Saldo est. hoy: ${fmtEur(wallet.availableEur)} disp. + ${fmtEur(wallet.pendingEur)} pdte.${relChip}${blkChip} • Últ.: ${pay.lastPayoutAt || '-'}${latestSrc}`;
+                if (payBadgeEl) payBadgeEl.textContent = `${payCount} retiro${payCount === 1 ? '' : 's'}`;
+                if (payTotalEl) payTotalEl.textContent = fmtEur(payTotal);
+                if (walletSubEl) walletSubEl.textContent = `Saldo est. hoy: ${fmtEur(wallet.availableEur)} disp. + ${fmtEur(wallet.pendingEur)} pdte.${relChip}${blkChip} • Últ.${isAllYears ? '' : ' (' + selYear + ')'}: ${latestDate}${latestSrc}`;
             }
 
             // Facturas y Servicios Pagados
             const inv = ins?.invoicesAudit;
-            const invData = getCombinedInvoicesData(inv);
+            const invData = getCombinedInvoicesData(inv, isAllYears ? 'ALL' : selYear);
             const invBadgeEl = document.getElementById('invoicesCountBadge');
             const extraSrvEl = document.getElementById('extraServicesEur');
             const invSubEl = document.getElementById('invoicesAuditSub');
-            if (inv || invData.records.length > 0) {
-                if (invBadgeEl) invBadgeEl.textContent = `${invData.totalCount} facturas`;
+            if (inv || invData.allRecords.length > 0) {
+                if (invBadgeEl) invBadgeEl.textContent = `${invData.totalCount} factura${invData.totalCount === 1 ? '' : 's'}`;
                 if (extraSrvEl) extraSrvEl.textContent = fmtEur(invData.extraServicesEur || 0);
                 const liveDevTxt = invData.liveReturnsCount > 0 ? ` • +${invData.liveReturnsCount} dev. Gmail (${fmtEur(invData.liveReturnsEur)})` : '';
-                if (invSubEl) invSubEl.textContent = `Portes comprador: ${inv?.vgltCount || 0} VGLT (${fmtEur(inv?.vgltEur || 0)}) + ${inv?.frltCount || 0} FRLT (${fmtEur(inv?.frltEur || 0)}) • ${invData.extraServicesEur > 0 ? 'con promos' : '100% orgánico'}${liveDevTxt}.`;
+                if (invSubEl) invSubEl.textContent = `Portes comprador: ${invData.vgltCount} VGLT (${fmtEur(invData.vgltEur)}) + ${invData.frltCount} FRLT (${fmtEur(invData.frltEur)}) • ${invData.extraServicesEur > 0 ? 'con promos' : '100% orgánico'}${liveDevTxt}.`;
             }
 
-            // Evolución Mensual Dinámica sobre soldGarments
+            // Evolución Dinámica (Mensual del año seleccionado o Resumen Anual si selYear === 'ALL')
+            const monthlyWrapEl = document.getElementById('monthlyEvolutionWrap');
+            const monthlyHeadingEl = document.getElementById('monthlyEvolutionHeading');
+            const toggleChartLblEl = document.getElementById('toggleMonthlyChartLabel');
             const monthlyBarsEl = document.getElementById('monthlyEvolutionBars');
             const monthlyMetaEl = document.getElementById('monthlyEvolutionMeta');
+
+            const isChartOpen = monthlyWrapEl && !monthlyWrapEl.classList.contains('hidden');
+            if (toggleChartLblEl) {
+                toggleChartLblEl.textContent = isChartOpen
+                    ? (isAllYears ? 'Ocultar Evolución Anual' : `Ocultar Evolución (${selYear})`)
+                    : (isAllYears ? 'Ver Evolución Anual' : `Ver Evolución (${selYear})`);
+            }
+            if (monthlyHeadingEl) {
+                monthlyHeadingEl.textContent = isAllYears
+                    ? 'Evolución Anual Real de Ventas Cobradas (Histórico)'
+                    : `Evolución Mensual Real de Ventas Cobradas (${selYear})`;
+            }
+
             if (monthlyBarsEl) {
-                const mMap = new Map();
-                soldGarments.forEach(g => {
-                    const dtStr = g.completedAt || getGarmentSoldAt(g) || '';
-                    const ym = String(dtStr).slice(0, 7);
-                    if (!/^\d{4}-\d{2}$/.test(ym)) return;
-                    if (!mMap.has(ym)) mMap.set(ym, { month: ym, count: 0, totalEur: 0 });
-                    const m = mMap.get(ym);
-                    m.count += 1;
-                    m.totalEur = round2(m.totalEur + getGarmentSoldPrice(g));
-                });
-                const months = [...mMap.values()].sort((a, b) => a.month.localeCompare(b.month));
-                const maxEur = Math.max(1, ...months.map(m => m.totalEur));
-                if (monthlyMetaEl) {
-                    const totAll = round2(months.reduce((a, m) => a + m.totalEur, 0));
-                    monthlyMetaEl.textContent = `${months.length} meses activos • Total histórico: ${fmtEur(totAll)} (${soldGarments.length} ventas)`;
+                if (isAllYears) {
+                    const yMap = new Map();
+                    soldGarments.forEach(g => {
+                        const dtStr = g.completedAt || getGarmentSoldAt(g) || '';
+                        const yr = String(dtStr).slice(0, 4);
+                        if (!/^\d{4}$/.test(yr)) return;
+                        if (!yMap.has(yr)) yMap.set(yr, { year: yr, count: 0, totalEur: 0 });
+                        const yObj = yMap.get(yr);
+                        yObj.count += 1;
+                        yObj.totalEur = round2(yObj.totalEur + getGarmentSoldPrice(g));
+                    });
+                    const yearRows = [...yMap.values()].sort((a, b) => a.year.localeCompare(b.year));
+                    const maxYrEur = Math.max(1, ...yearRows.map(y => y.totalEur));
+                    const totAll = round2(yearRows.reduce((a, y) => a + y.totalEur, 0));
+                    if (monthlyMetaEl) {
+                        monthlyMetaEl.textContent = `${yearRows.length} año${yearRows.length === 1 ? '' : 's'} activos • Total histórico: ${fmtEur(totAll)} (${soldGarments.length} ventas) • Pulsa un año para ver sus meses`;
+                    }
+                    monthlyBarsEl.innerHTML = yearRows.length === 0
+                        ? '<p class="col-span-full text-center text-xs font-mono text-zinc-500 py-4">Sin ventas cobradas registradas.</p>'
+                        : yearRows.map((yObj, idx) => {
+                            const w = Math.max(4, Math.round((yObj.totalEur / maxYrEur) * 100));
+                            const ticket = yObj.count > 0 ? round2(yObj.totalEur / yObj.count) : 0;
+                            const prevObj = idx > 0 ? yearRows[idx - 1] : null;
+                            let yoyChip = '';
+                            if (prevObj && prevObj.totalEur > 0) {
+                                const diffPct = Math.round(((yObj.totalEur - prevObj.totalEur) / prevObj.totalEur) * 100);
+                                const sign = diffPct >= 0 ? '+' : '';
+                                yoyChip = `<span class="px-1.5 py-0.2 rounded font-mono text-[9px] font-bold ${diffPct >= 0 ? 'bg-emerald-500/15 text-emerald-300' : 'bg-rose-500/15 text-rose-300'}">${sign}${diffPct}% vs ${prevObj.year}</span>`;
+                            }
+                            return `
+                            <button type="button" data-drill-year="${escapeHtml(yObj.year)}" class="text-left p-3 rounded-xl bg-obsidian-elevated border border-zinc-800 hover:border-acid transition-colors space-y-1.5 cursor-pointer">
+                                <div class="flex items-center justify-between gap-2 text-xs font-mono">
+                                    <div class="flex items-center gap-1.5">
+                                        <span class="font-bold text-white text-sm">${escapeHtml(yObj.year)}</span>
+                                        ${yoyChip}
+                                    </div>
+                                    <span class="text-acid font-bold">${fmtEur(yObj.totalEur)}</span>
+                                </div>
+                                <div class="w-full h-1.5 rounded-full bg-zinc-900 overflow-hidden">
+                                    <div class="h-full rounded-full bg-acid" style="width: ${w}%"></div>
+                                </div>
+                                <div class="flex items-center justify-between text-[10px] font-mono text-zinc-400">
+                                    <span>${yObj.count} ventas</span>
+                                    <span>Ticket: ${fmtEur(ticket)} • Ver meses →</span>
+                                </div>
+                            </button>`;
+                        }).join('');
+
+                    monthlyBarsEl.querySelectorAll('[data-drill-year]').forEach(btn => {
+                        btn.addEventListener('click', () => {
+                            const y = btn.getAttribute('data-drill-year');
+                            if (!y) return;
+                            adminState.financeYear = y;
+                            renderFinanzasDac7Panel();
+                        });
+                    });
+                } else {
+                    const mMap = new Map();
+                    let prevYearTotal = 0;
+                    const prevYearStr = String(Number(selYear) - 1);
+                    soldGarments.forEach(g => {
+                        const dtStr = g.completedAt || getGarmentSoldAt(g) || '';
+                        const ym = String(dtStr).slice(0, 7);
+                        if (!/^\d{4}-\d{2}$/.test(ym)) return;
+                        if (ym.startsWith(prevYearStr)) {
+                            prevYearTotal = round2(prevYearTotal + getGarmentSoldPrice(g));
+                        }
+                        if (!ym.startsWith(selYear)) return;
+                        if (!mMap.has(ym)) mMap.set(ym, { month: ym, count: 0, totalEur: 0 });
+                        const m = mMap.get(ym);
+                        m.count += 1;
+                        m.totalEur = round2(m.totalEur + getGarmentSoldPrice(g));
+                    });
+                    const months = [...mMap.values()].sort((a, b) => a.month.localeCompare(b.month));
+                    const maxEur = Math.max(1, ...months.map(m => m.totalEur));
+                    const totYear = round2(months.reduce((a, m) => a + m.totalEur, 0));
+                    const yearCount = months.reduce((a, m) => a + m.count, 0);
+                    if (monthlyMetaEl) {
+                        const yoyTxt = prevYearTotal > 0 ? ` • vs ${prevYearStr}: ${fmtEur(prevYearTotal)}` : '';
+                        monthlyMetaEl.textContent = `${months.length} mes${months.length === 1 ? '' : 'es'} activos • Total ${selYear}: ${fmtEur(totYear)} (${yearCount} ventas)${yoyTxt} • Clic en un mes para filtrar ERP`;
+                    }
+                    monthlyBarsEl.innerHTML = months.length === 0
+                        ? `<p class="col-span-full text-center text-xs font-mono text-zinc-500 py-4">Sin ventas cobradas en ${escapeHtml(selYear)}.</p>`
+                        : months.map(m => {
+                            const w = Math.max(4, Math.round((m.totalEur / maxEur) * 100));
+                            const ticket = m.count > 0 ? round2(m.totalEur / m.count) : 0;
+                            return `
+                            <button type="button" data-drill-month="${escapeHtml(m.month)}" class="text-left p-2.5 rounded-xl bg-obsidian-elevated border border-zinc-800 hover:border-acid transition-colors space-y-1.5 cursor-pointer" title="Filtrar todo el ERP a ${escapeHtml(m.month)}">
+                                <div class="flex items-center justify-between text-xs font-mono">
+                                    <span class="font-bold text-white">${escapeHtml(m.month)}</span>
+                                    <span class="text-acid font-bold">${fmtEur(m.totalEur)}</span>
+                                </div>
+                                <div class="w-full h-1.5 rounded-full bg-zinc-900 overflow-hidden">
+                                    <div class="h-full rounded-full bg-acid" style="width: ${w}%"></div>
+                                </div>
+                                <div class="flex items-center justify-between text-[10px] font-mono text-zinc-400">
+                                    <span>${m.count} ventas</span>
+                                    <span>Ticket: ${fmtEur(ticket)}</span>
+                                </div>
+                            </button>`;
+                        }).join('');
+
+                    monthlyBarsEl.querySelectorAll('[data-drill-month]').forEach(btn => {
+                        btn.addEventListener('click', () => {
+                            const ym = btn.getAttribute('data-drill-month');
+                            if (ym) applyErpMonthDrilldown(ym);
+                        });
+                    });
                 }
-                monthlyBarsEl.innerHTML = months.map(m => {
-                    const w = Math.max(4, Math.round((m.totalEur / maxEur) * 100));
-                    const ticket = m.count > 0 ? round2(m.totalEur / m.count) : 0;
-                    return `
-                    <div class="p-2.5 rounded-xl bg-obsidian-elevated border border-zinc-800 space-y-1.5">
-                        <div class="flex items-center justify-between text-xs font-mono">
-                            <span class="font-bold text-white">${escapeHtml(m.month)}</span>
-                            <span class="text-acid font-bold">${fmtEur(m.totalEur)}</span>
-                        </div>
-                        <div class="w-full h-1.5 rounded-full bg-zinc-900 overflow-hidden">
-                            <div class="h-full rounded-full bg-acid" style="width: ${w}%"></div>
-                        </div>
-                        <div class="flex items-center justify-between text-[10px] font-mono text-zinc-400">
-                            <span>${m.count} ventas</span>
-                            <span>Ticket: ${fmtEur(ticket)}</span>
-                        </div>
-                    </div>`;
-                }).join('');
             }
         }
 
-        function renderTasadorResults() {
+        function renderTasadorResults(filteredGarments) {
             const grid = document.getElementById('tasadorResultsGrid');
             if (!grid) return;
+            const useAllHistory = Boolean(document.getElementById('tasadorUseAllHistory')?.checked);
             const q = (document.getElementById('tasadorSearchInput')?.value || '').trim().toLowerCase();
-            const sold = (adminState.garments || []).filter(g => g.status === 'VENDIDA');
+            const baseList = useAllHistory
+                ? (adminState.garments || [])
+                : (Array.isArray(filteredGarments) ? filteredGarments : getFilteredRegistroData());
+            const sold = baseList.filter(g => g.status === 'VENDIDA');
             const matches = q
                 ? sold.filter(g => [g.title, g.brand, g.size, g.ref, ...(Array.isArray(g.lotItems) ? g.lotItems.map(li => li.title) : [])].join(' ').toLowerCase().includes(q))
                 : sold.filter(g => (g.photos && g.photos.length) || g.vintedThumbUrl);
 
             const sorted = [...matches].sort((a, b) => new Date(b.completedAt || getGarmentSoldAt(b) || 0).getTime() - new Date(a.completedAt || getGarmentSoldAt(a) || 0).getTime()).slice(0, 24);
             if (sorted.length === 0) {
-                grid.innerHTML = '<p class="col-span-full text-center text-xs font-mono text-zinc-500 py-6">Sin prendas vendidas coincidentes con esa búsqueda.</p>';
+                grid.innerHTML = '<p class="col-span-full text-center text-xs font-mono text-zinc-500 py-6">Sin prendas vendidas coincidentes con esa búsqueda o periodo.</p>';
                 return;
             }
             grid.innerHTML = sorted.map(g => {
@@ -11206,11 +11520,143 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
             }).join('');
         }
 
-        function renderSubViewInteligencia() {
+        function renderSubViewInteligencia(filteredGarments) {
             const ins = getVintedInsights();
-            const neg = ins?.negotiationStats || {};
-            const canc = ins?.cancelledOrdersStats || {};
+            const f = adminState.registroFilters;
+            const bounds = getRegistroPeriodBounds();
+            const q = (f.search || '').trim().toLowerCase();
+            const sourceGarments = Array.isArray(filteredGarments) ? filteredGarments : getFilteredRegistroData();
+            const soldFiltered = sourceGarments.filter(g => g.status === 'VENDIDA');
+
+            // 1. Recalcular Regateo, Velocidad Media, Top Marcas y Top Tallas sobre prendas vendidas filtradas
+            let negFull = 0;
+            let negDiscounted = 0;
+            const negPcts = [];
+            const allDays = [];
+            const brandAgg = new Map();
+            const sizeAgg = new Map();
+
+            soldFiltered.forEach(g => {
+                const soldP = getGarmentSoldPrice(g);
+                const pubP = Number(g.publishedPriceEur || 0);
+                const days = (g.daysToSell !== null && g.daysToSell !== undefined && Number.isFinite(Number(g.daysToSell)))
+                    ? Number(g.daysToSell)
+                    : null;
+
+                const bname = String(g.brand || '').trim() || 'Sin marca';
+                if (!brandAgg.has(bname)) {
+                    brandAgg.set(bname, { brand: bname, count: 0, revenueEur: 0, days: [], discounts: [] });
+                }
+                const ba = brandAgg.get(bname);
+                ba.count += 1;
+                ba.revenueEur = round2(ba.revenueEur + soldP);
+
+                if (days !== null) {
+                    ba.days.push(days);
+                    allDays.push(days);
+                }
+
+                if (pubP > 0 && soldP > 0) {
+                    const pct = Math.max(0, round2((1 - (soldP / pubP)) * 100));
+                    if (pct <= 80) {
+                        ba.discounts.push(pct);
+                        negPcts.push(pct);
+                        if (pct < 1) negFull += 1;
+                        else negDiscounted += 1;
+                    }
+                }
+
+                const sz = String(g.size || '').trim();
+                if (sz) {
+                    if (!sizeAgg.has(sz)) sizeAgg.set(sz, { size: sz, count: 0, revenueEur: 0 });
+                    const sa = sizeAgg.get(sz);
+                    sa.count += 1;
+                    sa.revenueEur = round2(sa.revenueEur + soldP);
+                }
+            });
+
+            const avgDiscountPct = negPcts.length ? round2(negPcts.reduce((s, v) => s + v, 0) / negPcts.length) : 0;
+            const avgDaysToSell = allDays.length ? round2(allDays.reduce((s, v) => s + v, 0) / allDays.length) : 0;
+
+            const rawBrands = [...brandAgg.values()]
+                .filter(v => v.brand !== 'Sin marca')
+                .map(v => ({
+                    brand: v.brand,
+                    count: v.count,
+                    revenueEur: v.revenueEur,
+                    avgTicketEur: v.count > 0 ? round2(v.revenueEur / v.count) : 0,
+                    avgDaysToSell: v.days.length ? round2(v.days.reduce((s, x) => s + x, 0) / v.days.length) : null,
+                    avgDiscountPct: v.discounts.length ? round2(v.discounts.reduce((s, x) => s + x, 0) / v.discounts.length) : null
+                }))
+                .sort((a, b) => b.revenueEur - a.revenueEur)
+                .slice(0, 20);
+
+            const rawSizes = [...sizeAgg.values()]
+                .map(v => ({
+                    size: v.size,
+                    count: v.count,
+                    revenueEur: v.revenueEur,
+                    avgTicketEur: v.count > 0 ? round2(v.revenueEur / v.count) : 0
+                }))
+                .sort((a, b) => b.revenueEur - a.revenueEur)
+                .slice(0, 20);
+
+            // 2. Pedidos cancelados filtrados por periodo (y buscador)
+            const cancRecords = Array.isArray(ins?.cancelledOrdersStats?.records) ? ins.cancelledOrdersStats.records : [];
+            let cancCount = 0;
+            let cancTotalEur = 0;
+            if (cancRecords.length > 0) {
+                const filteredCanc = cancRecords.filter(r => {
+                    if (f.period !== 'ALL' && !matchesRegistroPeriod(r.date, f.period, bounds, true)) return false;
+                    if (q) {
+                        const hay = [r.buyer, r.title, r.date].join(' ').toLowerCase();
+                        if (!hay.includes(q)) return false;
+                    }
+                    return true;
+                });
+                cancCount = filteredCanc.length;
+                cancTotalEur = round2(filteredCanc.reduce((s, r) => s + Number(r.amountEur || 0), 0));
+            } else if (f.period === 'ALL' && !q) {
+                cancCount = Number(ins?.cancelledOrdersStats?.count || 0);
+                cancTotalEur = Number(ins?.cancelledOrdersStats?.totalEur || 0);
+            }
+
+            // 3. Radar Anti-Reportes (Histórico fechado + Gmail en vivo filtrados por periodo y buscador)
             const mod = ins?.moderationAlerts || {};
+            const histModRecords = Array.isArray(mod.records) ? mod.records : [];
+            const modLiveRaw = Array.isArray(ins?.liveSignals?.moderationAlerts) ? ins.liveSignals.moderationAlerts : [];
+
+            const filteredLiveMod = modLiveRaw.filter(ma => {
+                const dt = String(ma.at || '').slice(0, 10);
+                if (f.period !== 'ALL' && !matchesRegistroPeriod(dt, f.period, bounds, true)) return false;
+                if (q) {
+                    const hay = [ma.title, dt, 'articulo oculto'].join(' ').toLowerCase();
+                    if (!hay.includes(q)) return false;
+                }
+                return true;
+            });
+
+            let filteredHistModCount = 0;
+            let filteredReasonEntries = [];
+            if (histModRecords.length > 0) {
+                const reasonCounts = new Map();
+                histModRecords.forEach(r => {
+                    if (f.period !== 'ALL' && !matchesRegistroPeriod(r.date, f.period, bounds, true)) return;
+                    if (q) {
+                        const hay = [r.reason, r.date].join(' ').toLowerCase();
+                        if (!hay.includes(q)) return;
+                    }
+                    filteredHistModCount += 1;
+                    const rs = r.reason || 'Otros';
+                    reasonCounts.set(rs, (reasonCounts.get(rs) || 0) + 1);
+                });
+                filteredReasonEntries = [...reasonCounts.entries()].sort((a, b) => b[1] - a[1]);
+            } else if (f.period === 'ALL' && !q) {
+                filteredHistModCount = Number(mod.total || 0);
+                filteredReasonEntries = Object.entries(mod?.byReason || {});
+            }
+
+            const totalModCount = filteredHistModCount + filteredLiveMod.length;
 
             const discEl = document.getElementById('intelDiscountAvg');
             const discSubEl = document.getElementById('intelDiscountSub');
@@ -11219,13 +11665,11 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
             const cancSubEl = document.getElementById('intelCancelledEurSub');
             const modEl = document.getElementById('intelModerationCount');
 
-            if (discEl) discEl.textContent = `${round2(neg.avgDiscountPct || 0)}%`;
-            if (discSubEl) discSubEl.textContent = `${neg.fullPriceCount || 0} precio lleno vs ${neg.discountedCount || 0} negociadas`;
-            if (daysEl) daysEl.textContent = `${round2(neg.avgDaysToSell || 0)} días`;
-            if (cancEl) cancEl.textContent = `${canc.count || 0}`;
-            if (cancSubEl) cancSubEl.textContent = `${fmtEur(canc.totalEur || 0)} anulados`;
-            const modLiveList = Array.isArray(ins?.liveSignals?.moderationAlerts) ? ins.liveSignals.moderationAlerts : [];
-            const totalModCount = Number(mod.total || 0) + modLiveList.length;
+            if (discEl) discEl.textContent = `${avgDiscountPct}%`;
+            if (discSubEl) discSubEl.textContent = `${negFull} precio lleno vs ${negDiscounted} negociadas`;
+            if (daysEl) daysEl.textContent = `${avgDaysToSell} días`;
+            if (cancEl) cancEl.textContent = `${cancCount}`;
+            if (cancSubEl) cancSubEl.textContent = `${fmtEur(cancTotalEur)} anulados`;
             if (modEl) modEl.textContent = `${totalModCount}`;
 
             syncSortUiControls('brands');
@@ -11233,7 +11677,6 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
 
             const brandsBody = document.getElementById('intelBrandsBody');
             if (brandsBody) {
-                const rawBrands = Array.isArray(ins?.brandStats) ? ins.brandStats : [];
                 const brands = sortListBySpec(rawBrands, {
                     brand: b => b.brand || '',
                     count: b => Number(b.count || 0),
@@ -11242,7 +11685,7 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
                     avgDaysToSell: b => (b.avgDaysToSell !== null && b.avgDaysToSell !== undefined) ? Number(b.avgDaysToSell) : null
                 }, adminState.erpSorts.brands);
                 brandsBody.innerHTML = brands.length === 0
-                    ? '<tr><td colspan="5" class="py-6 text-center text-zinc-500 font-mono text-xs">Sin datos de marcas todavía.</td></tr>'
+                    ? '<tr><td colspan="5" class="py-6 text-center text-zinc-500 font-mono text-xs">Sin datos de marcas en el periodo o filtro activo.</td></tr>'
                     : brands.map(b => `
                         <tr class="hover:bg-obsidian-elevated/40">
                             <td class="py-2 px-3 font-bold text-white">${escapeHtml(b.brand)}</td>
@@ -11258,10 +11701,6 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
 
             const sizesBody = document.getElementById('intelSizesBody');
             if (sizesBody) {
-                const rawSizes = (Array.isArray(ins?.sizeStats) ? ins.sizeStats : []).map(sz => ({
-                    ...sz,
-                    avgTicketEur: sz.count > 0 ? round2(sz.revenueEur / sz.count) : 0
-                }));
                 const sizes = sortListBySpec(rawSizes, {
                     size: sz => sz.size || '',
                     count: sz => Number(sz.count || 0),
@@ -11269,7 +11708,7 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
                     avgTicketEur: sz => Number(sz.avgTicketEur || 0)
                 }, adminState.erpSorts.sizes);
                 sizesBody.innerHTML = sizes.length === 0
-                    ? '<tr><td colspan="4" class="py-6 text-center text-zinc-500 font-mono text-xs">Sin datos de tallas todavía.</td></tr>'
+                    ? '<tr><td colspan="4" class="py-6 text-center text-zinc-500 font-mono text-xs">Sin datos de tallas en el periodo o filtro activo.</td></tr>'
                     : sizes.map(sz => `
                         <tr class="hover:bg-obsidian-elevated/40">
                             <td class="py-2 px-3 font-bold text-white">${escapeHtml(sz.size)}</td>
@@ -11282,29 +11721,36 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
 
             const modList = document.getElementById('intelModerationList');
             if (modList) {
-                const reasons = Object.entries(mod?.byReason || {});
-                const liveModHtml = modLiveList.map(ma => {
+                const liveModHtml = filteredLiveMod.map(ma => {
                     const dt = String(ma.at || '').slice(0, 10);
                     return `
                         <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-rose-950/40 border border-rose-500/40 text-xs font-mono text-rose-200">
                             🙈 Artículo oculto (${escapeHtml(dt)})${ma.inboxUrl ? ` <a href="${escapeHtml(ma.inboxUrl)}" target="_blank" rel="noopener" class="underline text-acid">Ver ↗</a>` : ''}
                         </span>`;
                 }).join('');
-                const reasonsHtml = reasons.map(([r, cnt]) => `
+                const reasonsHtml = filteredReasonEntries.map(([r, cnt]) => `
                         <span class="px-2.5 py-1 rounded-xl bg-obsidian-elevated border border-zinc-700 text-xs font-mono text-zinc-200">
                             ${escapeHtml(r)}: <strong class="text-rose-300">${cnt}</strong>
                         </span>
                     `).join('');
                 modList.innerHTML = (!liveModHtml && !reasonsHtml)
-                    ? '<span class="text-xs font-mono text-zinc-500">Sin reportes de moderación históricos.</span>'
+                    ? '<span class="text-xs font-mono text-zinc-500">Sin reportes de moderación en el periodo o filtro activo.</span>'
                     : (liveModHtml + reasonsHtml);
             }
 
-            // Pulso Comercial en Vivo (Gmail: Prendas calientes + Últimas ofertas)
+            // Pulso Comercial en Vivo (Gmail: Prendas calientes + Últimas ofertas) filtrado por periodo y buscador
             const liveSig = ins?.liveSignals || {};
-            const liveOffers = Array.isArray(liveSig.offers) ? liveSig.offers : [];
-            const liveFavs = Array.isArray(liveSig.favourites) ? liveSig.favourites : [];
-            const liveMsgs = Array.isArray(liveSig.messages) ? liveSig.messages : [];
+            const matchesLiveSignal = (item) => {
+                if (f.period !== 'ALL' && !matchesRegistroPeriod(item?.at, f.period, bounds, true)) return false;
+                if (q) {
+                    const hay = [item?.title, item?.buyer, item?.at].join(' ').toLowerCase();
+                    if (!hay.includes(q)) return false;
+                }
+                return true;
+            };
+            const liveOffers = (Array.isArray(liveSig.offers) ? liveSig.offers : []).filter(matchesLiveSignal);
+            const liveFavs = (Array.isArray(liveSig.favourites) ? liveSig.favourites : []).filter(matchesLiveSignal);
+            const liveMsgs = (Array.isArray(liveSig.messages) ? liveSig.messages : []).filter(matchesLiveSignal);
             const normSigTitle = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
             const soldTitleSet = new Set((adminState.garments || []).filter(g => g.status === 'VENDIDA' || g.status === 'EN_CAMINO').map(g => normSigTitle(g.title)).filter(Boolean));
 
@@ -11326,9 +11772,9 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
                 if (extra.priceEur > 0 && !entry.askEur) entry.askEur = Number(extra.priceEur);
                 if (extra.at && extra.at > entry.lastAt) entry.lastAt = extra.at;
             };
-            liveFavs.forEach(f => bumpHot(f.title, 'fav', f));
-            liveOffers.forEach(o => bumpHot(o.title, 'offer', o));
-            liveMsgs.forEach(m => bumpHot(m.title, 'msg', m));
+            liveFavs.forEach(fItem => bumpHot(fItem.title, 'fav', fItem));
+            liveOffers.forEach(oItem => bumpHot(oItem.title, 'offer', oItem));
+            liveMsgs.forEach(mItem => bumpHot(mItem.title, 'msg', mItem));
 
             const hotItems = [...hotMap.values()]
                 .sort((a, b) => (b.offers * 3 + b.msgs * 2 + b.favs) - (a.offers * 3 + a.msgs * 2 + a.favs))
@@ -11339,7 +11785,7 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
             if (hotBadgeEl) hotBadgeEl.textContent = `${hotItems.length} prendas`;
             if (hotListEl) {
                 hotListEl.innerHTML = hotItems.length === 0
-                    ? '<p class="text-xs font-mono text-zinc-500 text-center py-5">Sin pulso comercial de Gmail registrado todavía.</p>'
+                    ? '<p class="text-xs font-mono text-zinc-500 text-center py-5">Sin pulso comercial de Gmail en este periodo.</p>'
                     : hotItems.map(h => {
                         const avgOff = h.offerVals.length ? round2(h.offerVals.reduce((s, v) => s + v, 0) / h.offerVals.length) : 0;
                         const statusPill = h.isSoldOrTransit
@@ -11367,7 +11813,7 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
             if (offersBadgeEl) offersBadgeEl.textContent = `${liveOffers.length} ofertas`;
             if (offersListEl) {
                 offersListEl.innerHTML = liveOffers.length === 0
-                    ? '<p class="text-xs font-mono text-zinc-500 text-center py-5">Sin ofertas de precio recientes de Gmail.</p>'
+                    ? '<p class="text-xs font-mono text-zinc-500 text-center py-5">Sin ofertas de precio en este periodo.</p>'
                     : liveOffers.slice(0, 15).map(o => `
                         <div class="p-2.5 rounded-xl bg-obsidian-elevated border border-zinc-800 flex items-center justify-between gap-2">
                             <div class="min-w-0">
@@ -11384,7 +11830,7 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
                     `).join('');
             }
 
-            renderTasadorResults();
+            renderTasadorResults(sourceGarments);
         }
 
         let umamiCache = { key: '', fetchedAt: 0, data: null };
@@ -11445,24 +11891,66 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
 
             const upd = document.getElementById('umamiUpdatedLabel');
             if (upd && data.generatedAt) {
-                upd.textContent = `Actualizado ${new Date(data.generatedAt).toLocaleTimeString('es-ES')} • Periodo: ${data.range || '7d'}`;
+                upd.textContent = `Actualizado ${new Date(data.generatedAt).toLocaleTimeString('es-ES')} • Periodo: ${data.rangeLabel || data.range || getRegistroPeriodLabel()}`;
             }
         }
 
+        function getUmamiRangeParams(now = new Date()) {
+            const f = adminState.registroFilters || {};
+            const p = f.period || 'ALL';
+            const nowMs = now.getTime();
+            const startOfDayMs = (y, m, d) => new Date(y, m, d, 0, 0, 0, 0).getTime();
+            const endOfDayMs = (y, m, d) => new Date(y, m, d, 23, 59, 59, 999).getTime();
+            const parseYmdLocal = (ymd, endOfDay = false) => {
+                const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(ymd || '').trim());
+                if (!m) return NaN;
+                const yr = Number(m[1]), mo = Number(m[2]) - 1, dy = Number(m[3]);
+                return endOfDay ? endOfDayMs(yr, mo, dy) : startOfDayMs(yr, mo, dy);
+            };
+
+            let startAt = new Date(2024, 0, 1, 0, 0, 0, 0).getTime();
+            let endAt = nowMs;
+            if (p === 'TODAY') {
+                startAt = startOfDayMs(now.getFullYear(), now.getMonth(), now.getDate());
+            } else if (p === '7DAYS') {
+                startAt = startOfDayMs(now.getFullYear(), now.getMonth(), now.getDate() - 7);
+            } else if (p === 'THIS_MONTH') {
+                startAt = startOfDayMs(now.getFullYear(), now.getMonth(), 1);
+            } else if (p === 'LAST_MONTH') {
+                const firstLast = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+                const lastLast = new Date(now.getFullYear(), now.getMonth(), 0);
+                startAt = startOfDayMs(firstLast.getFullYear(), firstLast.getMonth(), 1);
+                endAt = endOfDayMs(lastLast.getFullYear(), lastLast.getMonth(), lastLast.getDate());
+            } else if (p === 'THIS_YEAR') {
+                startAt = startOfDayMs(now.getFullYear(), 0, 1);
+            } else if (p === 'CUSTOM') {
+                const cs = parseYmdLocal(f.dateFrom, false);
+                const ce = parseYmdLocal(f.dateTo, true);
+                if (Number.isFinite(cs)) startAt = cs;
+                if (Number.isFinite(ce)) endAt = ce;
+                if (endAt < startAt) endAt = endOfDayMs(new Date(startAt).getFullYear(), new Date(startAt).getMonth(), new Date(startAt).getDate());
+            }
+
+            const rangeLabel = getRegistroPeriodLabel();
+            const cacheKey = `${p}|${f.dateFrom || ''}|${f.dateTo || ''}|${startAt}|${p === 'LAST_MONTH' || (p === 'CUSTOM' && f.dateTo) ? endAt : Math.floor(endAt / 60000)}`;
+            return { startAt, endAt, rangeLabel, cacheKey };
+        }
+
         async function loadUmamiAnalytics(force = false) {
-            const rangeSel = document.getElementById('umamiRangeSelect');
-            const range = rangeSel ? rangeSel.value : '7d';
+            const params = getUmamiRangeParams();
+            const badgeEl = document.getElementById('umamiSyncedPeriodBadge');
+            if (badgeEl) badgeEl.textContent = `📅 Periodo: ${params.rangeLabel}`;
             const statusBox = document.getElementById('umamiStatusBox');
             const now = Date.now();
 
-            if (!force && umamiCache.data && umamiCache.key === range && (now - umamiCache.fetchedAt) < 30000) {
+            if (!force && umamiCache.data && umamiCache.key === params.cacheKey && (now - umamiCache.fetchedAt) < 30000) {
                 paintUmamiData(umamiCache.data);
                 return;
             }
 
             if (statusBox) {
                 statusBox.className = 'rounded-xl p-3 text-xs font-mono bg-obsidian-elevated border border-zinc-700 text-zinc-300';
-                statusBox.textContent = 'Consultando métricas de Umami Analytics...';
+                statusBox.textContent = `Consultando métricas de Umami Analytics (${params.rangeLabel})...`;
             }
 
             try {
@@ -11470,13 +11958,18 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
                 const res = await fetch(WEBHOOK_ANALYTICS_URL, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ password: pwd, range })
+                    body: JSON.stringify({
+                        password: pwd,
+                        startAt: params.startAt,
+                        endAt: params.endAt,
+                        rangeLabel: params.rangeLabel
+                    })
                 });
                 const payload = await res.json().catch(() => ({}));
                 if (!res.ok || !payload.ok) {
                     throw new Error(payload.message || `Error HTTP ${res.status}`);
                 }
-                umamiCache = { key: range, fetchedAt: Date.now(), data: payload };
+                umamiCache = { key: params.cacheKey, fetchedAt: Date.now(), data: payload };
                 paintUmamiData(payload);
                 if (statusBox) statusBox.className = 'hidden';
             } catch (err) {
@@ -11491,7 +11984,6 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
             loadUmamiAnalytics(false);
         }
 
-        document.getElementById('umamiRangeSelect')?.addEventListener('change', () => loadUmamiAnalytics(true));
         document.getElementById('umamiRefreshBtn')?.addEventListener('click', () => loadUmamiAnalytics(true));
 
         function renderRegistroWorkspace() {
@@ -12106,16 +12598,31 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
             renderActiveSubView();
         });
 
+        document.getElementById('financeYearSelect')?.addEventListener('change', (e) => {
+            adminState.financeYear = e.target.value || String(new Date().getFullYear());
+            renderFinanzasDac7Panel();
+        });
+
         document.getElementById('toggleMonthlyChartBtn')?.addEventListener('click', () => {
             const wrap = document.getElementById('monthlyEvolutionWrap');
             const lbl = document.getElementById('toggleMonthlyChartLabel');
             if (!wrap) return;
             const willOpen = wrap.classList.contains('hidden');
             wrap.classList.toggle('hidden', !willOpen);
-            if (lbl) lbl.textContent = willOpen ? 'Ocultar Evolución Mensual' : 'Ver Evolución Mensual (2025–2026)';
+            const isAll = adminState.financeYear === 'ALL';
+            const selY = adminState.financeYear || String(new Date().getFullYear());
+            if (lbl) {
+                lbl.textContent = willOpen
+                    ? (isAll ? 'Ocultar Evolución Anual' : `Ocultar Evolución (${selY})`)
+                    : (isAll ? 'Ver Evolución Anual' : `Ver Evolución (${selY})`);
+            }
         });
 
         document.getElementById('tasadorSearchInput')?.addEventListener('input', () => {
+            renderTasadorResults();
+        });
+
+        document.getElementById('tasadorUseAllHistory')?.addEventListener('change', () => {
             renderTasadorResults();
         });
 
@@ -12124,7 +12631,7 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
             if (!adminState.erpSorts?.[tableKey]) return;
             adminState.erpSorts[tableKey] = { key: nextKey, dir: nextDir };
             if (tableKey === 'brands' || tableKey === 'sizes') {
-                renderSubViewInteligencia();
+                renderSubViewInteligencia(getFilteredRegistroData());
             } else if (tableKey === 'logs') {
                 renderLogsView();
             } else {
@@ -12187,6 +12694,10 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
             if (pSel) pSel.value = 'ALL';
             const cRow = document.getElementById('erpCustomDateRow');
             if (cRow) cRow.classList.add('hidden');
+            const dFrom = document.getElementById('erpDateFrom');
+            if (dFrom) dFrom.value = '';
+            const dTo = document.getElementById('erpDateTo');
+            if (dTo) dTo.value = '';
             const dSel = document.getElementById('erpFilterDrop');
             if (dSel) dSel.value = 'ALL';
             const stSel = document.getElementById('erpFilterStatus');
@@ -14022,13 +14533,29 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
         function renderPayoutsHistoryModal() {
             const pay = getVintedInsights()?.payouts || {};
             const wallet = computeLiveVintedWalletState(pay);
+            const years = getAvailableFinanceYears();
+            const yearSel = document.getElementById('payoutsYearFilter');
+            adminState.payoutsHistoryModal.year = populateYearSelectElement(yearSel, years, adminState.payoutsHistoryModal?.year || 'ALL', 'Año ');
+            const yFilter = adminState.payoutsHistoryModal.year || 'ALL';
+            const isYearFiltered = yFilter !== 'ALL';
+
             const badgeEl = document.getElementById('payoutsHistorySummaryBadge');
             const originBadgeEl = document.getElementById('payoutsHistoryOriginBadge');
             const noteEl = document.getElementById('payoutsHistoryWalletNote');
             const tbody = document.getElementById('payoutsHistoryTableBody');
-            if (badgeEl) badgeEl.textContent = `${pay.count || 0} retiros • ${fmtEur(pay.totalEur || 0)}`;
+
+            const allList = Array.isArray(pay.recent) ? pay.recent : [];
+            const list = isYearFiltered
+                ? allList.filter(p => String(p.createdAt || '').startsWith(yFilter))
+                : allList;
+            const summaryCount = isYearFiltered ? list.length : (pay.count || allList.length);
+            const summaryEur = isYearFiltered
+                ? round2(list.reduce((s, p) => s + Number(p.amountEur || 0), 0))
+                : (pay.totalEur || round2(allList.reduce((s, p) => s + Number(p.amountEur || 0), 0)));
+
+            if (badgeEl) badgeEl.textContent = `${summaryCount} retiros • ${fmtEur(summaryEur)}`;
             if (originBadgeEl) {
-                const lastYmd = pay.lastPayoutAt || '2026-11-21';
+                const lastYmd = (list[0]?.createdAt ? String(list[0].createdAt).slice(0, 10) : '') || pay.lastPayoutAt || '2026-11-21';
                 originBadgeEl.textContent = `Actualizado al ${lastYmd} • Export + Gmail`;
             }
             if (noteEl) {
@@ -14037,9 +14564,8 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
                 noteEl.textContent = `Saldo estimado hoy: ${fmtEur(wallet.availableEur)} disponible (+${fmtEur(wallet.postSnapshotSoldEur)} cobrado −${fmtEur(wallet.postSnapshotPayoutsEur)} retirado desde 21/11) + ${fmtEur(wallet.pendingEur)} pendiente en camino${relTxt}${blkTxt} • Última retirada: ${pay.lastPayoutAt || '-'}.`;
             }
             if (!tbody) return;
-            const list = Array.isArray(pay.recent) ? pay.recent : [];
             if (list.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="3" class="py-6 text-center text-zinc-400 font-mono text-xs">Sin retiradas registradas todavía.</td></tr>';
+                tbody.innerHTML = `<tr><td colspan="3" class="py-6 text-center text-zinc-400 font-mono text-xs">Sin retiradas registradas${isYearFiltered ? ' en ' + escapeHtml(yFilter) : ' todavía'}.</td></tr>`;
                 return;
             }
             tbody.innerHTML = list.map(p => {
@@ -14065,6 +14591,7 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
         function openPayoutsHistoryModal() {
             const modal = document.getElementById('payoutsHistoryModal');
             if (!modal) return;
+            adminState.payoutsHistoryModal.year = adminState.financeYear || 'ALL';
             renderPayoutsHistoryModal();
             modal.classList.remove('hidden');
             lucide.createIcons();
@@ -14076,7 +14603,11 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
 
         function renderInvoicesHistoryModal() {
             const ins = getVintedInsights();
-            const invData = getCombinedInvoicesData(ins?.invoicesAudit);
+            const years = getAvailableFinanceYears();
+            const yearSel = document.getElementById('invoicesYearFilter');
+            adminState.invoicesHistoryModal.year = populateYearSelectElement(yearSel, years, adminState.invoicesHistoryModal?.year || 'ALL', 'Año ');
+            const yFilter = adminState.invoicesHistoryModal.year || 'ALL';
+            const invData = getCombinedInvoicesData(ins?.invoicesAudit, yFilter);
             const inv = invData.inv;
             const badgeEl = document.getElementById('invoicesHistorySummaryBadge');
             const originBadgeEl = document.getElementById('invoicesHistoryOriginBadge');
@@ -14100,8 +14631,8 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
                 originBadgeEl.textContent = `Actualizado al ${lastYmd} • Export + Gmail`;
             }
             if (noteEl) {
-                const zeroCount = Number(inv?.zeroInvoicesCount || 0);
-                noteEl.textContent = `Desglose: ${inv?.vgltCount || 0} VGLT (${fmtEur(inv?.vgltEur || 0)}) • ${inv?.frltCount || 0} FRLT (${fmtEur(inv?.frltEur || 0)}) • Destacados/Ads: ${fmtEur(invData.extraServicesEur)} • ${invData.returnCount} devolución(es) (${fmtEur(invData.returnEur)}) • ${zeroCount} envíos con dto. (0,00 €).`;
+                const zeroCount = Number(invData.zeroInvoicesCount || 0);
+                noteEl.textContent = `Desglose${yFilter !== 'ALL' ? ' (' + yFilter + ')' : ''}: ${invData.vgltCount} VGLT (${fmtEur(invData.vgltEur)}) • ${invData.frltCount} FRLT (${fmtEur(invData.frltEur)}) • Destacados/Ads: ${fmtEur(invData.extraServicesEur)} • ${invData.returnCount} devolución(es) (${fmtEur(invData.returnEur)}) • ${zeroCount} envíos con dto. (0,00 €).`;
             }
             if (!tbody) return;
 
@@ -14179,6 +14710,7 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
         function openInvoicesHistoryModal() {
             const modal = document.getElementById('invoicesHistoryModal');
             if (!modal) return;
+            adminState.invoicesHistoryModal.year = adminState.financeYear || 'ALL';
             renderInvoicesHistoryModal();
             modal.classList.remove('hidden');
             lucide.createIcons();
@@ -14519,6 +15051,14 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
         });
         document.getElementById('syncInvoicesGmailBtn')?.addEventListener('click', () => runVintedEmailScan(true, { fromInvoicesPanel: true }));
         document.getElementById('modalSyncInvoicesGmailBtn')?.addEventListener('click', () => runVintedEmailScan(true, { fromInvoicesPanel: true }));
+        document.getElementById('payoutsYearFilter')?.addEventListener('change', (e) => {
+            adminState.payoutsHistoryModal.year = e.target.value || 'ALL';
+            renderPayoutsHistoryModal();
+        });
+        document.getElementById('invoicesYearFilter')?.addEventListener('change', (e) => {
+            adminState.invoicesHistoryModal.year = e.target.value || 'ALL';
+            renderInvoicesHistoryModal();
+        });
         document.querySelectorAll('.inv-filter-btn').forEach(btn => {
             btn.addEventListener('click', () => {
                 adminState.invoicesHistoryModal.filter = btn.getAttribute('data-inv-filter') || 'ALL';
