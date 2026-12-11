@@ -8819,7 +8819,7 @@
         function populateRegistroFilterDropdowns() {
             // Drops
             const dropsMap = new Map();
-            (filteredGarments || []).forEach(g => {
+            (adminState.garments || []).forEach(g => {
                 const id = (g.dropId || '').trim();
                 if (id) dropsMap.set(id, g.dropTitle || id);
             });
