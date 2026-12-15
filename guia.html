@@ -283,7 +283,7 @@
                             Guía de Usuario 360º
                         </span>
                         <span id="guideLastUpdated" class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-acid/10 border border-acid/30 text-acid font-mono text-[10px] font-bold">
-                            Actualizada: 2026-12-01
+                            Actualizada: 2026-12-15
                         </span>
                     </div>
                     <p class="font-mono text-[10px] text-zinc-400 truncate">
@@ -373,7 +373,7 @@
                             <span class="px-2.5 py-0.5 rounded-md bg-acid/10 border border-acid/30 text-acid font-mono text-[10px] font-bold uppercase tracking-wider">
                                 Manual Vivo 360º
                             </span>
-                            <span class="font-mono text-[11px] text-zinc-400 sm:hidden">Actualizada: 2026-11-28</span>
+                            <span class="font-mono text-[11px] text-zinc-400 sm:hidden">Actualizada: 2026-12-15</span>
                         </div>
                         <h1 class="font-display text-2xl sm:text-3xl font-bold text-white tracking-tight uppercase">
                             Cómo funciona VirMarket de principio a fin
@@ -874,10 +874,10 @@
                                             <td class="py-2.5 px-3">Te avisa a ti (email + Telegram) cuando vence un Drop o falla un flujo.</td>
                                         </tr>
                                         <tr>
-                                            <td class="py-2.5 px-3 font-semibold text-white">9. Confirmación de Baja RGPD</td>
-                                            <td class="py-2.5 px-3 font-mono text-emerald-300">Resend / Web</td>
-                                            <td class="py-2.5 px-3">Al pulsar el pie de baja en 1 clic</td>
-                                            <td class="py-2.5 px-3">Marca <code class="font-mono">REVOKED</code> en Supabase y bloquea (<code class="font-mono">emailBlacklisted</code>) en Brevo.</td>
+                                            <td class="py-2.5 px-3 font-semibold text-white">9. Confirmación de Baja RGPD (Bidireccional)</td>
+                                            <td class="py-2.5 px-3 font-mono text-emerald-300">Resend / Brevo / Web</td>
+                                            <td class="py-2.5 px-3">Al pulsar baja 1 clic en cualquier email (o en campañas Brevo)</td>
+                                            <td class="py-2.5 px-3">Marca <code class="font-mono">REVOKED</code> en Supabase y bloquea (<code class="font-mono">emailBlacklisted</code>) en Brevo de forma sincronizada.</td>
                                         </tr>
                                     </tbody>
                                 </table>
@@ -890,7 +890,7 @@
                                 </summary>
                                 <div class="mt-2.5 pt-2.5 border-t border-zinc-800 text-xs text-zinc-400 space-y-1.5">
                                     <p>• <strong>Subflujo maestro Resend:</strong> <code class="font-mono text-zinc-200">Enviar Email con Resend (eyhzmUxLUecH8W8o)</code> enviando como <code class="font-mono text-zinc-200">VirMarket &lt;contacto@virmarsolutions.com&gt;</code> con <code class="font-mono text-zinc-200">appendAttribution: false</code> (100% marca blanca, sin pie de n8n).</p>
-                                    <p>• <strong>Doble Opt-In y Baja:</strong> Gestionados por <code class="font-mono text-zinc-200">confirmar_doi_y_baja_rgpd_virmarket (Zo3msiFAgp00hJVh)</code>.</p>
+                                    <p>• <strong>Doble Opt-In y Baja Bidireccional:</strong> Gestionados por <code class="font-mono text-zinc-200">Confirmar DOI y Baja RGPD VirMarket (Zo3msiFAgp00hJVh)</code>: rama web <code class="font-mono text-zinc-200">GET /webhook/virmarket-baja</code> y webhook receptor de Brevo <code class="font-mono text-zinc-200">POST /webhook/virmarket-brevo-unsub</code> (sincroniza eventos <code class="font-mono text-zinc-200">unsubscribed</code> / <code class="font-mono text-zinc-200">spam</code> hacia Supabase). El reenvío de PDF en <code class="font-mono text-zinc-200">DMMbOtjyfFe8lAvo</code> incluye también token directo de baja 1 clic.</p>
                                     <p>• <strong>Segmentación en Brevo:</strong> Lista 3 (<code class="font-mono text-zinc-200">VirMarket - Club VIP Drops</code>) para QR/escaparate y lista separada <code class="font-mono text-zinc-200">Pulso Cotidiano - Revista</code> para lectores editoriales.</p>
                                 </div>
                             </details>
@@ -992,13 +992,13 @@
                         </div>
 
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <article class="guide-card rounded-2xl bg-obsidian-card border border-obsidian-border p-5 space-y-2.5" data-search="index landing qr escaparate vip aislamiento faqs">
+                            <article class="guide-card rounded-2xl bg-obsidian-card border border-obsidian-border p-5 space-y-2.5" data-search="index landing qr escaparate vip aislamiento faqs sobre nosotros filosofia">
                                 <h3 class="font-display text-sm font-bold text-white uppercase flex items-center gap-2">
                                     <i aria-hidden="true" data-lucide="globe" class="w-4 h-4 text-acid"></i>
                                     Landing QR y Escaparate VIP (index.html)
                                 </h3>
                                 <p class="text-xs text-zinc-300 leading-relaxed">
-                                    Un único archivo con dos modos aislados: en la <strong>Landing QR</strong> (por defecto o <code class="font-mono">?landing=1</code>) el visitante solo ve el formulario de alta (email + RGPD) con el combo Guía PDF + descuento dinámico, sin enlaces al Drop ni a <code class="font-mono">admin.html</code>. Solo con <code class="font-mono">?drop=...</code> o <code class="font-mono">?escaparate=1</code> accede al catálogo 24h y la barra flotante de Lote VIP. Ambos modos comparten el bloque <code class="font-mono">#faqs</code>.
+                                    Un único archivo con dos modos aislados: en la <strong>Landing QR</strong> (por defecto o <code class="font-mono">?landing=1</code>) el visitante solo ve el formulario de alta (email + RGPD) con el combo Guía PDF + descuento dinámico, sin enlaces al Drop ni a <code class="font-mono">admin.html</code>. Solo con <code class="font-mono">?drop=...</code> o <code class="font-mono">?escaparate=1</code> accede al catálogo 24h y la barra flotante de Lote VIP. Ambos modos comparten el micro-bloque de filosofía <strong>«Quiénes estamos detrás»</strong> (<code class="font-mono">#sobre-nosotros</code>, con enlace a la historia completa en la revista) y el bloque <code class="font-mono">#faqs</code>.
                                 </p>
                             </article>
 
@@ -1012,17 +1012,17 @@
                                 </p>
                             </article>
 
-                            <article class="guide-card rounded-2xl bg-obsidian-card border border-obsidian-border p-5 space-y-2.5" data-search="revista pulso cotidiano archivo editorial hostinger easypanel armario tocador hogar bienestar farmasi vinted">
+                            <article class="guide-card rounded-2xl bg-obsidian-card border border-obsidian-border p-5 space-y-2.5" data-search="revista pulso cotidiano archivo editorial sobre nosotros marca hostinger easypanel armario tocador hogar bienestar farmasi vinted guia pdf">
                                 <h3 class="font-display text-sm font-bold text-white uppercase flex items-center gap-2">
                                     <i aria-hidden="true" data-lucide="newspaper" class="w-4 h-4 text-acid"></i>
-                                    Revista Pulso Cotidiano (Easypanel / Hostinger)
+                                    Revista Pulso Cotidiano &amp; Identidad de Marca
                                 </h3>
                                 <p class="text-xs text-zinc-300 leading-relaxed">
-                                    Portal editorial público en <code class="font-mono">pulsocotidiano.virmarsolutions.com</code> con 4 pilares (<em>Armario Inteligente</em>, <em>Tocador Esencial</em>, <em>Hogar Práctico</em>, <em>Bienestar Diario</em>) y apartado <strong>Archivo Editorial (<code class="font-mono">/archivo</code>)</strong> con filtros y buscador. Muestra escaparates gestionados desde <strong>6. Web</strong>, enlace público al armario Vinted y fichas curadas de Farmasi España. <strong>Nunca enlaza al Escaparate VIP 24h ni a admin.html.</strong>
+                                    Portal editorial público en <code class="font-mono">pulsocotidiano.virmarsolutions.com</code> con 4 pilares (<em>Armario Inteligente</em>, <em>Tocador Esencial</em>, <em>Hogar Práctico</em>, <em>Bienestar Diario</em>), <strong>Archivo Editorial (<code class="font-mono">/archivo</code>)</strong> y sección de marca <strong>Sobre nosotros (<code class="font-mono">/sobre-nosotros</code> + resumen en portada)</strong> explicando el origen del proyecto, el criterio de selección transparente y el enlace con la Guía PDF (14 págs.), Telegram (<code class="font-mono">@virmarket_club</code>) y kit de marca/email. <strong>Nunca enlaza al Escaparate VIP 24h ni a admin.html.</strong>
                                 </p>
                                 <details class="tech-details rounded-lg bg-obsidian-elevated border border-zinc-800 p-2.5 text-xs text-zinc-400">
                                     <summary class="font-mono font-bold text-zinc-300">⚙️ Detalle técnico</summary>
-                                    <p class="mt-1.5">Compilada por <code class="font-mono text-zinc-200">scripts/generar_revista_pulso.py</code> (o vía GitOps desde <strong>6. Web</strong> con rebuild en Easypanel; backup en <code class="font-mono text-zinc-200">scripts/publicar_revista_hostinger.py</code>). Feed en vivo: <code class="font-mono text-zinc-200">GET /webhook/pulso-escaparate-publico</code>.</p>
+                                    <p class="mt-1.5">Compilada por <code class="font-mono text-zinc-200">scripts/generar_revista_pulso.py</code> (o vía GitOps desde <strong>6. Web</strong> con rebuild en Easypanel; backup en <code class="font-mono text-zinc-200">scripts/publicar_revista_hostinger.py</code>). Feed en vivo: <code class="font-mono text-zinc-200">GET /webhook/pulso-escaparate-publico</code>. Guía PDF compilada con <code class="font-mono text-zinc-200">scripts/generar_guia_pdf.py</code>; estrategia y kit Brevo/Instagram/Telegram en <code class="font-mono text-zinc-200">directivas/directiva_identidad_marca_ecosistema.md</code>.</p>
                                 </details>
                             </article>
 
@@ -1059,7 +1059,7 @@
                                     </h3>
                                     <p>• <strong>RLS activo en todas las tablas:</strong> El rol anónimo (<code class="font-mono">anon</code>) tiene acceso bloqueado; solo n8n opera con <code class="font-mono">service_role</code>.</p>
                                     <p>• <strong>Registro probatorio (<code class="font-mono">virmarket_consents</code>):</strong> Guarda IP, hora UTC, versión de política y texto aceptado en estados <code class="font-mono">PENDING → CONFIRMED → REVOKED</code>. Un trigger en PostgreSQL impide borrar o alterar pruebas históricas.</p>
-                                    <p>• <strong>Baja en 1 clic:</strong> Todos los correos incluyen enlace directo que revoca el consentimiento y pone en lista negra en Brevo al instante.</p>
+                                    <p>• <strong>Baja en 1 clic bidireccional:</strong> El 100 % de los correos (incluido el reenvío de PDF y campañas Brevo) permite revocar al instante. Las bajas desde nuestra web bloquean en Brevo y los webhooks de Brevo sincronizan automáticamente <code class="font-mono">REVOKED</code> en Supabase.</p>
                                 </div>
 
                                 <div class="p-4 rounded-xl bg-obsidian-elevated border border-zinc-800 space-y-2">
