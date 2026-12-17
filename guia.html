@@ -838,6 +838,12 @@
                                             <td class="py-2.5 px-3">Pasa a <code class="font-mono">CONFIRMED</code>, da alta en Brevo y entrega Guía PDF + enlace baja 1 clic.</td>
                                         </tr>
                                         <tr>
+                                            <td class="py-2.5 px-3 font-semibold text-white">2b. Historia de Marca (Día +2)</td>
+                                            <td class="py-2.5 px-3 font-mono text-emerald-300">Resend / n8n</td>
+                                            <td class="py-2.5 px-3">Cron cada 1h tras ≥48h desde confirmación DOI</td>
+                                            <td class="py-2.5 px-3">Envía el relato de Pulso Cotidiano con firma unificada y baja 1 clic (solo 1 vez por email, verificando Brevo).</td>
+                                        </tr>
+                                        <tr>
                                             <td class="py-2.5 px-3 font-semibold text-white">3. Lanzamiento de Drop Multi-Prenda</td>
                                             <td class="py-2.5 px-3 font-mono text-sky-300">Brevo</td>
                                             <td class="py-2.5 px-3">Desde Pestaña 1 (<em>Publicar + Enviar</em>)</td>
@@ -891,7 +897,7 @@
                                 <div class="mt-2.5 pt-2.5 border-t border-zinc-800 text-xs text-zinc-400 space-y-1.5">
                                     <p>• <strong>Subflujo maestro Resend:</strong> <code class="font-mono text-zinc-200">Enviar Email con Resend (eyhzmUxLUecH8W8o)</code> enviando como <code class="font-mono text-zinc-200">VirMarket &lt;contacto@virmarsolutions.com&gt;</code> con <code class="font-mono text-zinc-200">appendAttribution: false</code> (100% marca blanca, sin pie de n8n).</p>
                                     <p>• <strong>Doble Opt-In y Baja Bidireccional:</strong> Gestionados por <code class="font-mono text-zinc-200">Confirmar DOI y Baja RGPD VirMarket (Zo3msiFAgp00hJVh)</code>: rama web <code class="font-mono text-zinc-200">GET /webhook/virmarket-baja</code> y webhook receptor de Brevo <code class="font-mono text-zinc-200">POST /webhook/virmarket-brevo-unsub</code> (sincroniza eventos <code class="font-mono text-zinc-200">unsubscribed</code> / <code class="font-mono text-zinc-200">spam</code> hacia Supabase). El reenvío de PDF en <code class="font-mono text-zinc-200">DMMbOtjyfFe8lAvo</code> incluye también token directo de baja 1 clic.</p>
-                                    <p>• <strong>Segmentación en Brevo:</strong> Lista 3 (<code class="font-mono text-zinc-200">VirMarket - Club VIP Drops</code>) para QR/escaparate y lista separada <code class="font-mono text-zinc-200">Pulso Cotidiano - Revista</code> para lectores editoriales.</p>
+                                    <p>• <strong>Segmentación y Plantillas en Brevo:</strong> Lista 3 (<code class="font-mono text-zinc-200">VirMarket - Club VIP Drops</code>) para QR/escaparate y Lista 6 (<code class="font-mono text-zinc-200">Pulso Cotidiano - Revista</code>) para lectores editoriales, con plantilla editorial reutilizable (<code class="font-mono text-zinc-200">ID: 12</code>) y firma unificada en campañas Drop (<code class="font-mono text-zinc-200">AjGd1oCMKMwcrIJf</code>). La secuencia Día +2 corre en <code class="font-mono text-zinc-200">Pulso Cotidiano - Secuencia Historia de Marca (sNYUvzY9IhKWiTRz)</code> apoyada en <code class="font-mono text-zinc-200">virmarket_claim_story_emails</code>.</p>
                                 </div>
                             </details>
                         </article>
