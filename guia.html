@@ -283,7 +283,7 @@
                             Guía de Usuario 360º
                         </span>
                         <span id="guideLastUpdated" class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-acid/10 border border-acid/30 text-acid font-mono text-[10px] font-bold">
-                            Actualizada: 2026-12-15
+                            Actualizada: 2026-12-18
                         </span>
                     </div>
                     <p class="font-mono text-[10px] text-zinc-400 truncate">
@@ -373,7 +373,7 @@
                             <span class="px-2.5 py-0.5 rounded-md bg-acid/10 border border-acid/30 text-acid font-mono text-[10px] font-bold uppercase tracking-wider">
                                 Manual Vivo 360º
                             </span>
-                            <span class="font-mono text-[11px] text-zinc-400 sm:hidden">Actualizada: 2026-12-15</span>
+                            <span class="font-mono text-[11px] text-zinc-400 sm:hidden">Actualizada: 2026-12-18</span>
                         </div>
                         <h1 class="font-display text-2xl sm:text-3xl font-bold text-white tracking-tight uppercase">
                             Cómo funciona VirMarket de principio a fin
@@ -778,6 +778,37 @@
                                     </details>
                                 </div>
                             </details>
+
+                            <!-- Pestaña 7: Clientes -->
+                            <details class="acc-item group rounded-2xl bg-obsidian-card border border-obsidian-border overflow-hidden">
+                                <summary class="p-4 sm:p-5 flex items-center justify-between gap-3 hover:bg-obsidian-elevated/60 transition-colors">
+                                    <div class="flex items-center gap-3">
+                                        <span class="text-xl">👥</span>
+                                        <div>
+                                            <h3 class="font-display text-base font-bold text-white uppercase">Pestaña 7 · Control de Clientes, Funnel Email y Bajas RGPD</h3>
+                                            <p class="text-xs text-zinc-400">Separa usuarios reales de pruebas, revisa entregas/aperturas/clics de Resend y Brevo y gestiona bajas.</p>
+                                        </div>
+                                    </div>
+                                    <i aria-hidden="true" data-lucide="chevron-down" class="w-4 h-4 text-zinc-400 acc-chevron transition-transform shrink-0"></i>
+                                </summary>
+                                <div class="px-5 pb-5 pt-2 border-t border-obsidian-border space-y-3 text-xs text-zinc-300 leading-relaxed">
+                                    <ul class="space-y-1.5">
+                                        <li>• <strong>Real vs Prueba (<code class="font-mono">isTest</code>):</strong> La tabla arranca filtrada en <strong>Solo Reales</strong> (con filtros rápidos a <em>Todos</em>, <em>Solo Pruebas</em> y <em>Solo Bajas</em>). Los nuevos registros que coincidan con el patrón editable <code class="font-mono">testEmailsPattern</code> (ej. <code class="font-mono">virmarket.oficial*@gmail.com</code>, <code class="font-mono">*@virmarsolutions.com</code>, <code class="font-mono">*+test*@*</code>) se marcan automáticamente como Prueba y <strong>no envían alertas a Telegram</strong>. Puedes reclasificar cualquier fila en 1 clic con el botón <em>Prueba / Real</em>.</li>
+                                        <li>• <strong>Alertas instantáneas de usuarios reales:</strong> Cuando un usuario real se registra (<code class="font-mono">PENDING</code>), confirma DOI (<code class="font-mono">CONFIRMED</code>), se da de baja (<code class="font-mono">REVOKED</code>) o envía un motivo tras su baja, n8n te avisa al instante por Telegram.</li>
+                                        <li>• <strong>Línea de tiempo por cliente (Resend + Brevo):</strong> Pulsa <strong>Ver Timeline</strong> para inspeccionar hitos RGPD (IPs y fechas) y la secuencia cronológica de eventos de email (<em>Enviado, Entregado, Abierto, Clic, Rebote, Baja, Spam</em>) con etapa de funnel y URL clicada.</li>
+                                        <li>• <strong>Encuesta post-baja y Subsanación:</strong> La baja sigue siendo inmediata en 1 clic y muestra una encuesta opcional rápida. En esta pestaña puedes registrar si la incidencia quedó <code class="font-mono">PENDIENTE</code>, <code class="font-mono">CONTACTADO</code>, <code class="font-mono">SUBSANADO</code> o <code class="font-mono">DESCARTADO</code> junto con notas internas.</li>
+                                    </ul>
+                                    <details class="tech-details rounded-xl bg-obsidian-elevated border border-zinc-800 p-3">
+                                        <summary class="flex items-center justify-between text-xs font-mono font-bold text-zinc-300">
+                                            <span>⚙️ Detalle técnico</span>
+                                            <i aria-hidden="true" data-lucide="chevron-down" class="w-3.5 h-3.5 tech-chevron transition-transform"></i>
+                                        </summary>
+                                        <p class="mt-2 pt-2 border-t border-zinc-800 text-zinc-400">
+                                            Acciones admin <code class="font-mono text-zinc-200">list_clients</code>, <code class="font-mono text-zinc-200">get_client_timeline</code> y <code class="font-mono text-zinc-200">update_client_control</code> en <code class="font-mono text-zinc-200">AjGd1oCMKMwcrIJf</code>. Tabla <code class="font-mono text-zinc-200">virmarket_email_events</code> (RLS <code class="font-mono">service_role</code>) alimentada por <code class="font-mono text-zinc-200">YlHoc8zGHSf023UP</code> (webhook Resend) y <code class="font-mono text-zinc-200">Zo3msiFAgp00hJVh</code> (eventos Brevo + encuesta <code class="font-mono text-zinc-200">POST /webhook/virmarket-baja-motivo</code>).
+                                        </p>
+                                    </details>
+                                </div>
+                            </details>
                         </article>
                     </section>
 
@@ -880,10 +911,10 @@
                                             <td class="py-2.5 px-3">Te avisa a ti (email + Telegram) cuando vence un Drop o falla un flujo.</td>
                                         </tr>
                                         <tr>
-                                            <td class="py-2.5 px-3 font-semibold text-white">9. Confirmación de Baja RGPD (Bidireccional)</td>
+                                            <td class="py-2.5 px-3 font-semibold text-white">9. Confirmación de Baja RGPD + Encuesta Opcional</td>
                                             <td class="py-2.5 px-3 font-mono text-emerald-300">Resend / Brevo / Web</td>
                                             <td class="py-2.5 px-3">Al pulsar baja 1 clic en cualquier email (o en campañas Brevo)</td>
-                                            <td class="py-2.5 px-3">Marca <code class="font-mono">REVOKED</code> en Supabase y bloquea (<code class="font-mono">emailBlacklisted</code>) en Brevo de forma sincronizada.</td>
+                                            <td class="py-2.5 px-3">Marca <code class="font-mono">REVOKED</code> de inmediato, bloquea en Brevo y ofrece encuesta opcional (motivo + comentario → alerta admin si es real).</td>
                                         </tr>
                                     </tbody>
                                 </table>
@@ -891,12 +922,12 @@
 
                             <details class="tech-details rounded-xl bg-obsidian-elevated border border-zinc-800 p-3.5">
                                 <summary class="flex items-center justify-between text-xs font-mono font-bold text-zinc-300">
-                                    <span>⚙️ Detalle técnico (subflujo de envío, marca blanca y remitente)</span>
+                                    <span>⚙️ Detalle técnico (subflujo API Resend, tracking de eventos y baja con encuesta)</span>
                                     <i aria-hidden="true" data-lucide="chevron-down" class="w-4 h-4 tech-chevron transition-transform"></i>
                                 </summary>
                                 <div class="mt-2.5 pt-2.5 border-t border-zinc-800 text-xs text-zinc-400 space-y-1.5">
-                                    <p>• <strong>Subflujo maestro Resend:</strong> <code class="font-mono text-zinc-200">Enviar Email con Resend (eyhzmUxLUecH8W8o)</code> enviando como <code class="font-mono text-zinc-200">VirMarket &lt;contacto@virmarsolutions.com&gt;</code> con <code class="font-mono text-zinc-200">appendAttribution: false</code> (100% marca blanca, sin pie de n8n).</p>
-                                    <p>• <strong>Doble Opt-In y Baja Bidireccional:</strong> Gestionados por <code class="font-mono text-zinc-200">Confirmar DOI y Baja RGPD VirMarket (Zo3msiFAgp00hJVh)</code>: rama web <code class="font-mono text-zinc-200">GET /webhook/virmarket-baja</code> y webhook receptor de Brevo <code class="font-mono text-zinc-200">POST /webhook/virmarket-brevo-unsub</code> (sincroniza eventos <code class="font-mono text-zinc-200">unsubscribed</code> / <code class="font-mono text-zinc-200">spam</code> hacia Supabase). El reenvío de PDF en <code class="font-mono text-zinc-200">DMMbOtjyfFe8lAvo</code> incluye también token directo de baja 1 clic.</p>
+                                    <p>• <strong>Subflujo maestro Resend con tracking:</strong> <code class="font-mono text-zinc-200">Enviar Email con Resend (eyhzmUxLUecH8W8o)</code> envía por la API HTTPS de Resend con etiqueta <code class="font-mono text-zinc-200">funnel_step</code> (con respaldo SMTP automático), open/click tracking activo en <code class="font-mono text-zinc-200">virmarsolutions.com</code> y recepción de webhooks en <code class="font-mono text-zinc-200">VirMarket - Tracking Eventos Email (YlHoc8zGHSf023UP)</code> → <code class="font-mono text-zinc-200">virmarket_email_events</code>.</p>
+                                    <p>• <strong>Doble Opt-In, Eventos Brevo y Baja + Encuesta:</strong> Gestionados por <code class="font-mono text-zinc-200">Confirmar DOI y Baja RGPD VirMarket (Zo3msiFAgp00hJVh)</code>: rama web <code class="font-mono text-zinc-200">GET /webhook/virmarket-baja</code> (devuelve confirmación HTML inmediata + encuesta opcional hacia <code class="font-mono text-zinc-200">POST /webhook/virmarket-baja-motivo</code>) y webhook receptor de Brevo <code class="font-mono text-zinc-200">POST /webhook/virmarket-brevo-unsub</code> (registra eventos de entrega, apertura, clic, rebote, baja y spam en <code class="font-mono text-zinc-200">virmarket_email_events</code> además de sincronizar bajas hacia Supabase).</p>
                                     <p>• <strong>Segmentación y Plantillas en Brevo:</strong> Lista 3 (<code class="font-mono text-zinc-200">VirMarket - Club VIP Drops</code>) para QR/escaparate y Lista 6 (<code class="font-mono text-zinc-200">Pulso Cotidiano - Revista</code>) para lectores editoriales, con plantilla editorial reutilizable (<code class="font-mono text-zinc-200">ID: 12</code>) y firma unificada en campañas Drop (<code class="font-mono text-zinc-200">AjGd1oCMKMwcrIJf</code>). La secuencia Día +2 corre en <code class="font-mono text-zinc-200">Pulso Cotidiano - Secuencia Historia de Marca (sNYUvzY9IhKWiTRz)</code> apoyada en <code class="font-mono text-zinc-200">virmarket_claim_story_emails</code>.</p>
                                 </div>
                             </details>
@@ -970,15 +1001,17 @@
                                         <p>• <code class="font-mono text-zinc-200">Vigilante Fin de Drop 24h</code> (<code class="font-mono">7vzoUVj8Ar3mFD6y</code>, cada 15 min, máx 2 avisos)</p>
                                         <p>• <code class="font-mono text-zinc-200">Notificador Central de Errores</code> (<code class="font-mono">uLMdWFNCxneNHpih</code>)</p>
                                         <p>• <code class="font-mono text-zinc-200">Enviar Email con Resend</code> (<code class="font-mono">eyhzmUxLUecH8W8o</code>)</p>
+                                        <p>• <code class="font-mono text-zinc-200">VirMarket - Tracking Eventos Email</code> (<code class="font-mono">YlHoc8zGHSf023UP</code>)</p>
                                     </div>
                                     <div class="space-y-1">
                                         <p class="font-bold text-zinc-200 uppercase font-mono text-[11px]">Tablas y RPCs en Supabase:</p>
-                                        <p>• <code class="font-mono text-zinc-200">virmarket_config</code>: reglas descuento, Drop activo, hash admin, metadata CRM y sync.</p>
+                                        <p>• <code class="font-mono text-zinc-200">virmarket_config</code>: reglas descuento, Drop activo, hash admin, patrón <code class="font-mono">testEmailsPattern</code>, metadata CRM y sync.</p>
                                         <p>• <code class="font-mono text-zinc-200">virmarket_prendas</code>: inventario, estados, fotos, colas y datos financieros.</p>
-                                        <p>• <code class="font-mono text-zinc-200">virmarket_consents</code>: registro probatorio RGPD inmutable.</p>
+                                        <p>• <code class="font-mono text-zinc-200">virmarket_consents</code>: registro probatorio RGPD inmutable (<code class="font-mono">isTest</code>, motivo/detalle baja y subsanación).</p>
+                                        <p>• <code class="font-mono text-zinc-200">virmarket_email_events</code>: eventos de tracking Resend/Brevo (<code class="font-mono">sent/delivered/opened/clicked/bounced/unsubscribed/spam</code>).</p>
                                         <p>• <code class="font-mono text-zinc-200">virmarket_logs</code> y <code class="font-mono text-zinc-200">virmarket_versions</code>: auditoría y releases.</p>
                                         <p>• <code class="font-mono text-zinc-200">pulso_farmasi_products</code>, <code class="font-mono text-zinc-200">pulso_showcase_config</code> y <code class="font-mono text-zinc-200">pulso_guides</code>: escaparate y CMS de Pulso Cotidiano.</p>
-                                        <p>• RPCs atómicas: <code class="font-mono text-zinc-200">virmarket_lock_reservation</code>, <code class="font-mono text-zinc-200">virmarket_append_waitlist</code>, <code class="font-mono text-zinc-200">virmarket_allocate_import_slot</code>, <code class="font-mono text-zinc-200">virmarket_upsert_version</code>.</p>
+                                        <p>• RPCs atómicas: <code class="font-mono text-zinc-200">virmarket_lock_reservation</code>, <code class="font-mono text-zinc-200">virmarket_append_waitlist</code>, <code class="font-mono text-zinc-200">virmarket_record_email_event</code>, <code class="font-mono text-zinc-200">virmarket_save_unsubscribe_reason</code>, <code class="font-mono text-zinc-200">virmarket_admin_*</code>.</p>
                                     </div>
                                 </div>
                             </details>
@@ -1063,9 +1096,9 @@
                                         <i aria-hidden="true" data-lucide="shield-check" class="w-4 h-4 text-emerald-300"></i>
                                         Blindaje Supabase &amp; RGPD Inmutable
                                     </h3>
-                                    <p>• <strong>RLS activo en todas las tablas:</strong> El rol anónimo (<code class="font-mono">anon</code>) tiene acceso bloqueado; solo n8n opera con <code class="font-mono">service_role</code>.</p>
-                                    <p>• <strong>Registro probatorio (<code class="font-mono">virmarket_consents</code>):</strong> Guarda IP, hora UTC, versión de política y texto aceptado en estados <code class="font-mono">PENDING → CONFIRMED → REVOKED</code>. Un trigger en PostgreSQL impide borrar o alterar pruebas históricas.</p>
-                                    <p>• <strong>Baja en 1 clic bidireccional:</strong> El 100 % de los correos (incluido el reenvío de PDF y campañas Brevo) permite revocar al instante. Las bajas desde nuestra web bloquean en Brevo y los webhooks de Brevo sincronizan automáticamente <code class="font-mono">REVOKED</code> en Supabase.</p>
+                                    <p>• <strong>RLS activo en todas las tablas:</strong> El rol anónimo (<code class="font-mono">anon</code>) tiene acceso bloqueado (incluyendo <code class="font-mono">virmarket_email_events</code> y todas las RPCs de administración de clientes); solo n8n opera con <code class="font-mono">service_role</code>.</p>
+                                    <p>• <strong>Registro probatorio (<code class="font-mono">virmarket_consents</code>):</strong> Guarda IP, hora UTC, versión de política y texto aceptado en estados <code class="font-mono">PENDING → CONFIRMED → REVOKED</code>. Un trigger en PostgreSQL impide borrar o alterar pruebas históricas, permitiendo solo clasificar <code class="font-mono">isTest</code> y registrar el seguimiento de subsanación.</p>
+                                    <p>• <strong>Baja en 1 clic bidireccional + Encuesta opcional:</strong> El 100 % de los correos permite revocar al instante sin barreras; tras confirmar la baja se ofrece una encuesta opcional (motivo + comentario), se alerta por Telegram si es un usuario real y se sincronizan en <code class="font-mono">virmarket_email_events</code> las bajas/spam reportadas por Brevo y Resend.</p>
                                 </div>
 
                                 <div class="p-4 rounded-xl bg-obsidian-elevated border border-zinc-800 space-y-2">

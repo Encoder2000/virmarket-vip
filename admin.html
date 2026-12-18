@@ -1034,6 +1034,10 @@
                     <button type="button" data-tab="web" class="tab-btn flex-1 min-w-[85px] sm:min-w-[95px] py-2.5 sm:py-3 px-1.5 sm:px-3 rounded-xl font-display font-bold text-xs sm:text-sm uppercase tracking-wide transition-colors text-zinc-300 hover:text-white">
                         🌐 6. Web
                     </button>
+                    <button type="button" data-tab="clientes" class="tab-btn flex-1 min-w-[95px] py-2.5 sm:py-3 px-1.5 sm:px-3 rounded-xl font-display font-bold text-xs sm:text-sm uppercase tracking-wide transition-colors text-zinc-300 hover:text-white relative">
+                        <span class="inline-flex items-center gap-1">👥 7. Clientes</span>
+                        <span id="clientesUnsubPendingBadge" class="hidden ml-1 px-1.5 py-0.2 rounded-full text-[10px] font-mono font-bold bg-rose-500 text-white">0</span>
+                    </button>
                 </div>
 
                 <!-- =============================================================== -->
@@ -3032,6 +3036,108 @@
                 </div>
             </section>
         </div>
+
+        <!-- =============================================================== -->
+        <!-- PESTAÑA 7: CLIENTES (CONTROL RGPD, PRUEBA/REAL Y TRACKING)      -->
+        <!-- =============================================================== -->
+        <div id="tab-clientes" class="hidden space-y-5 sm:space-y-6">
+            <section class="rounded-2xl bg-obsidian-card border border-obsidian-border p-4 sm:p-6 space-y-5">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <span data-vm-tip="Módulo unificado de consentimientos RGPD (Supabase) y seguimiento de correos enviados por Resend y Brevo." class="cursor-help px-2.5 py-0.5 rounded-md bg-acid/10 border border-acid/30 text-acid font-mono text-[10px] font-bold uppercase tracking-wider">
+                                RGPD · Resend &amp; Brevo Tracking
+                            </span>
+                        </div>
+                        <h2 class="font-display text-lg sm:text-xl font-bold text-white uppercase mt-1 flex items-center gap-2">
+                            <i aria-hidden="true" data-lucide="users-round" class="w-5 h-5 text-acid"></i>
+                            Control de Suscriptores, Correos de Prueba y Bajas
+                        </h2>
+                        <p class="text-xs text-zinc-400">
+                            Supervisa los registros de <code class="font-mono">virmarket_consents</code>, distingue usuarios reales de pruebas internas, sigue entregas/aperturas/clics y gestiona la subsanación de bajas.
+                        </p>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0 flex-wrap">
+                        <button type="button" id="refreshClientsControlBtn" class="px-3.5 py-2 rounded-xl bg-acid hover:bg-acid-hover text-obsidian font-display font-bold text-xs uppercase tracking-wider inline-flex items-center gap-1.5 transition-colors cursor-pointer">
+                            <i aria-hidden="true" data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                            Actualizar
+                        </button>
+                    </div>
+                </div>
+
+                <!-- KPIs principales -->
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                    <div class="p-3.5 rounded-xl bg-obsidian-elevated border border-zinc-800 space-y-1">
+                        <span class="font-mono text-[10px] uppercase tracking-wider text-zinc-400 block">Reales Confirmados</span>
+                        <div id="ccKpiRealConfirmed" class="font-display text-2xl font-bold text-emerald-300">0</div>
+                        <span class="text-[11px] text-zinc-400 block">Base activa para Drops/Revista</span>
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-obsidian-elevated border border-zinc-800 space-y-1">
+                        <span class="font-mono text-[10px] uppercase tracking-wider text-zinc-400 block">Pendientes DOI (Reales)</span>
+                        <div id="ccKpiRealPending" class="font-display text-2xl font-bold text-amber-300">0</div>
+                        <span class="text-[11px] text-zinc-400 block">Esperando clic de confirmación</span>
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-obsidian-elevated border border-zinc-800 space-y-1">
+                        <span class="font-mono text-[10px] uppercase tracking-wider text-zinc-400 block">Bajas RGPD (Reales)</span>
+                        <div id="ccKpiRealRevoked" class="font-display text-2xl font-bold text-rose-300">0</div>
+                        <span id="ccKpiRealRevokedSub" class="text-[11px] text-zinc-400 block">0 pendientes de subsanar</span>
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-obsidian-elevated border border-zinc-800 space-y-1">
+                        <span class="font-mono text-[10px] uppercase tracking-wider text-zinc-400 block">Registros de Prueba (isTest)</span>
+                        <div id="ccKpiTestCount" class="font-display text-2xl font-bold text-sky-300">0</div>
+                        <span class="text-[11px] text-zinc-400 block">Excluidos de alertas Telegram</span>
+                    </div>
+                </div>
+
+                <!-- Patrón automático de correos de prueba -->
+                <div class="p-4 rounded-xl bg-obsidian-elevated border border-zinc-800 space-y-2">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <label for="ccTestPatternInput" class="font-mono text-[11px] font-bold uppercase tracking-wider text-zinc-300">
+                            Patrón automático de correos de prueba (<code class="text-acid">testEmailsPattern</code>)
+                        </label>
+                        <span class="text-[11px] text-zinc-400">
+                            Comodines <code class="font-mono">*</code> separados por coma; solo aplica a nuevos registros (los existentes usan el botón Prueba/Real).
+                        </span>
+                    </div>
+                    <div class="flex flex-col sm:flex-row gap-2">
+                        <input id="ccTestPatternInput" type="text" placeholder="virmarket.oficial*@gmail.com, *@virmarsolutions.com, *+test*@*, *+audit*@*" class="flex-1 px-3 py-2 rounded-xl bg-obsidian border border-zinc-700 font-mono text-xs text-white focus:outline-none focus:border-acid">
+                        <button type="button" id="ccSavePatternBtn" class="px-4 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-xs font-mono font-bold uppercase text-white transition-colors shrink-0 cursor-pointer">
+                            Guardar Patrón
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Filtros y búsqueda -->
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                    <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Filtrar suscriptores">
+                        <button type="button" data-cc-filter="real" aria-pressed="true" data-vm-tip="Muestra solo usuarios reales (isTest = false), ocultando registros internos y de prueba." class="cc-filter-btn px-3 py-1.5 rounded-xl text-xs font-mono font-bold uppercase bg-acid text-obsidian transition-colors cursor-pointer">
+                            Solo Reales
+                        </button>
+                        <button type="button" data-cc-filter="all" aria-pressed="false" data-vm-tip="Muestra todos los suscriptores registrados en virmarket_consents, incluidos los de prueba." class="cc-filter-btn px-3 py-1.5 rounded-xl text-xs font-mono font-bold uppercase bg-obsidian-elevated border border-zinc-700 text-zinc-300 hover:text-white transition-colors cursor-pointer">
+                            Todos
+                        </button>
+                        <button type="button" data-cc-filter="test" aria-pressed="false" data-vm-tip="Muestra únicamente los registros clasificados como Prueba (isTest = true)." class="cc-filter-btn px-3 py-1.5 rounded-xl text-xs font-mono font-bold uppercase bg-obsidian-elevated border border-zinc-700 text-zinc-300 hover:text-white transition-colors cursor-pointer">
+                            Solo Pruebas
+                        </button>
+                        <button type="button" data-cc-filter="revoked" aria-pressed="false" data-vm-tip="Muestra solo usuarios en estado REVOKED (bajas RGPD) para revisar motivos y subsanación." class="cc-filter-btn px-3 py-1.5 rounded-xl text-xs font-mono font-bold uppercase bg-obsidian-elevated border border-zinc-700 text-zinc-300 hover:text-white transition-colors cursor-pointer">
+                            Solo Bajas
+                        </button>
+                    </div>
+                    <div class="flex items-center gap-2 flex-1 lg:max-w-md">
+                        <label for="ccSearchInput" class="sr-only">Buscar cliente por correo, origen o motivo</label>
+                        <input id="ccSearchInput" type="search" placeholder="Buscar email, origen, motivo o nota..." class="w-full px-3.5 py-2 rounded-xl bg-obsidian-elevated border border-zinc-700 text-xs text-white focus:outline-none focus:border-acid">
+                        <span id="ccShowingSummary" class="font-mono text-[11px] text-zinc-400 whitespace-nowrap shrink-0">0 clientes</span>
+                    </div>
+                </div>
+
+                <!-- Contenedor del listado -->
+                <div id="ccClientsListContainer" class="space-y-3">
+                    <div class="p-6 rounded-xl bg-obsidian-elevated border border-zinc-800 text-center text-xs text-zinc-400">
+                        Pulsa «Actualizar» o abre esta pestaña para cargar los clientes y eventos de email...
+                    </div>
+                </div>
+            </section>
+        </div>
     </main>
 
     <!-- Modal de Difusión en Redes Sociales y Telegram -->
@@ -3826,6 +3932,109 @@
         </div>
     </div>
 
+    <!-- Modal Timeline Completo y Control RGPD del Cliente (Pestaña 7) -->
+    <div id="clientControlTimelineModal" role="dialog" aria-modal="true" aria-labelledby="ccTimelineModalTitle" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/85 backdrop-blur-md overflow-y-auto">
+        <div class="relative w-full max-w-3xl my-auto rounded-3xl bg-obsidian-card border border-acid/50 p-5 sm:p-6 shadow-2xl space-y-4">
+            <div class="flex items-start justify-between gap-3 border-b border-zinc-800 pb-3">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div id="ccModalAvatar" class="w-11 h-11 rounded-2xl bg-acid/15 border border-acid/40 flex items-center justify-center text-acid font-display font-bold text-base shrink-0">
+                        @
+                    </div>
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <span id="ccModalStatusBadge" class="font-mono text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-zinc-800 text-zinc-200 font-bold">CONFIRMED</span>
+                            <button type="button" id="ccModalTestToggleBtn" class="font-mono text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full border font-bold cursor-pointer transition-colors">
+                                Real
+                            </button>
+                        </div>
+                        <h3 id="ccTimelineModalTitle" class="font-display text-base sm:text-lg font-bold text-white truncate mt-0.5">cliente@ejemplo.com</h3>
+                        <p id="ccModalMetaSubtitle" class="text-[11px] text-zinc-400 truncate"></p>
+                    </div>
+                </div>
+                <button type="button" id="closeCcTimelineModalBtn" aria-label="Cerrar línea de tiempo del cliente" class="p-2 rounded-xl text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors cursor-pointer shrink-0">✕</button>
+            </div>
+
+            <!-- Contadores del funnel de emails -->
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+                <div class="p-2.5 rounded-xl bg-obsidian-elevated border border-zinc-800 text-center">
+                    <span class="font-mono text-[10px] uppercase text-zinc-400 block">Enviados</span>
+                    <div id="ccModalCntSent" class="font-display text-lg font-bold text-white">0</div>
+                </div>
+                <div class="p-2.5 rounded-xl bg-obsidian-elevated border border-zinc-800 text-center">
+                    <span class="font-mono text-[10px] uppercase text-zinc-400 block">Entregados</span>
+                    <div id="ccModalCntDelivered" class="font-display text-lg font-bold text-emerald-300">0</div>
+                </div>
+                <div class="p-2.5 rounded-xl bg-obsidian-elevated border border-zinc-800 text-center">
+                    <span class="font-mono text-[10px] uppercase text-zinc-400 block">Abiertos</span>
+                    <div id="ccModalCntOpened" class="font-display text-lg font-bold text-sky-300">0</div>
+                </div>
+                <div class="p-2.5 rounded-xl bg-obsidian-elevated border border-zinc-800 text-center">
+                    <span class="font-mono text-[10px] uppercase text-zinc-400 block">Clics</span>
+                    <div id="ccModalCntClicked" class="font-display text-lg font-bold text-acid">0</div>
+                </div>
+                <div class="p-2.5 rounded-xl bg-obsidian-elevated border border-zinc-800 text-center col-span-2 sm:col-span-1">
+                    <span class="font-mono text-[10px] uppercase text-zinc-400 block">Rebote / Spam</span>
+                    <div id="ccModalCntBad" class="font-display text-lg font-bold text-rose-300">0</div>
+                </div>
+            </div>
+
+            <!-- Encuesta de baja y subsanación -->
+            <div class="p-3.5 rounded-xl bg-obsidian-elevated border border-zinc-800 space-y-3">
+                <div id="ccModalUnsubBanner" class="hidden p-3 rounded-xl bg-rose-500/10 border border-rose-500/35 text-xs space-y-1">
+                    <div class="font-mono text-[11px] font-bold uppercase text-rose-300">Motivo de Baja Registrado</div>
+                    <div id="ccModalUnsubReasonText" class="text-white font-semibold"></div>
+                    <div id="ccModalUnsubDetailText" class="text-zinc-300 italic"></div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-start">
+                    <div>
+                        <label for="ccModalRemediationSelect" class="block font-mono text-[10px] font-bold uppercase text-zinc-400 mb-1">
+                            Estado de Subsanación
+                        </label>
+                        <select id="ccModalRemediationSelect" data-vm-tip="Estado de seguimiento/subsanación de incidencias o bajas: PENDIENTE, CONTACTADO, SUBSANADO o DESCARTADO." class="w-full px-3 py-2 rounded-xl bg-obsidian border border-zinc-700 text-xs text-white focus:outline-none focus:border-acid">
+                            <option value="PENDIENTE">PENDIENTE</option>
+                            <option value="CONTACTADO">CONTACTADO</option>
+                            <option value="SUBSANADO">SUBSANADO</option>
+                            <option value="DESCARTADO">DESCARTADO</option>
+                        </select>
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label for="ccModalNotesTextarea" class="block font-mono text-[10px] font-bold uppercase text-zinc-400 mb-1">
+                            Notas de Seguimiento / Subsanación (Admin)
+                        </label>
+                        <textarea id="ccModalNotesTextarea" rows="2" placeholder="Ej: Contactado por Instagram para confirmar preferencias..." class="w-full px-3 py-2 rounded-xl bg-obsidian border border-zinc-700 text-xs text-white focus:outline-none focus:border-acid"></textarea>
+                    </div>
+                </div>
+                <div class="flex justify-end">
+                    <button type="button" id="ccModalSaveControlBtn" class="px-3.5 py-1.5 rounded-xl bg-acid hover:bg-acid-hover text-obsidian font-mono text-[11px] font-bold uppercase transition-colors cursor-pointer">
+                        Guardar Subsanación y Notas
+                    </button>
+                </div>
+            </div>
+
+            <!-- Hitos RGPD -->
+            <div class="space-y-1.5">
+                <span class="font-mono text-[10px] uppercase tracking-wider text-zinc-400 font-bold block">
+                    Historial Probatorio RGPD (<code class="font-mono">virmarket_consents</code>):
+                </span>
+                <div id="ccModalConsentsList" class="max-h-36 overflow-y-auto space-y-1.5 pr-1"></div>
+            </div>
+
+            <!-- Línea de tiempo de emails -->
+            <div class="space-y-1.5">
+                <span class="font-mono text-[10px] uppercase tracking-wider text-zinc-400 font-bold block">
+                    Línea de Tiempo Cronológica de Emails (Resend + Brevo):
+                </span>
+                <div id="ccModalEventsList" class="max-h-64 overflow-y-auto space-y-2 pr-1"></div>
+            </div>
+
+            <div class="flex items-center justify-end pt-2 border-t border-zinc-800">
+                <button type="button" id="closeCcTimelineFooterBtn" class="px-4 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-semibold text-zinc-300 transition-colors cursor-pointer">
+                    Cerrar Timeline
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- Modal Bandeja de Conciliación y Sincronización Inbound de Correos de Vinted -->
     <div id="vintedSyncModal" role="dialog" aria-modal="true" aria-labelledby="vintedSyncModalTitle" class="hidden fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-5 bg-black/85 backdrop-blur-md overflow-y-auto">
         <div class="relative w-full max-w-4xl my-auto rounded-3xl bg-obsidian-card border border-emerald-500/45 p-4 sm:p-6 shadow-2xl shadow-emerald-950/60 space-y-4">
@@ -4263,11 +4472,12 @@
         }
 
         function getStoredTab() {
+            const validTabs = ['drops', 'vinted', 'registro', 'settings', 'logs', 'web', 'clientes'];
             const hash = (window.location.hash || '').replace('#', '').trim().toLowerCase();
-            if (['drops', 'vinted', 'registro', 'settings', 'logs'].includes(hash)) return hash;
+            if (validTabs.includes(hash)) return hash;
             try {
                 const saved = localStorage.getItem('vm_admin_active_tab');
-                if (['drops', 'vinted', 'registro', 'settings', 'logs'].includes(saved)) return saved;
+                if (validTabs.includes(saved)) return saved;
             } catch (e) {}
             if (editRef) return 'drops';
             return (deepLinkLote || deepLinkRef) ? 'vinted' : 'drops';
@@ -4391,6 +4601,7 @@
                 activeDropTitle: '',
                 activeDropEndsAt: '',
                 defaultExtraExpenseEur: 0,
+                testEmailsPattern: '',
                 crmClientsMeta: {},
                 vintedSyncConfig: {
                     autoApplyExactMatches: false,
@@ -4400,6 +4611,73 @@
             },
             garments: []
         };
+
+        const clientsControlState = {
+            loaded: false,
+            loading: false,
+            clients: [],
+            testEmailsPattern: '',
+            filter: 'real', // 'real' | 'all' | 'test' | 'revoked'
+            search: '',
+            activeModalEmail: '',
+            lastFocusEl: null
+        };
+
+        const CC_FUNNEL_LABELS = {
+            doi_verification: '1. Verificación DOI',
+            welcome_pdf: '2. Bienvenida + PDF',
+            brand_story_d2: '3. Historia Día +2',
+            drop_campaign: '4. Campaña Drop',
+            reservation: '5. Reserva / Vinted',
+            newsletter: 'Newsletter',
+            other: 'Otros'
+        };
+
+        const CC_EVENT_LABELS = {
+            sent: 'Enviado',
+            delivered: 'Entregado',
+            opened: 'Abierto',
+            clicked: 'Clic',
+            bounced: 'Rebotado',
+            unsubscribed: 'Baja',
+            spam: 'Spam / Queja'
+        };
+
+        const CC_STATUS_TIPS = {
+            CONFIRMED: 'Doble Opt-In confirmado: el usuario validó su correo y tiene consentimiento RGPD activo para recibir comunicaciones.',
+            PENDING: 'Pendiente de Doble Opt-In: solicitó el alta pero aún no ha pulsado el enlace de confirmación en su correo.',
+            REVOKED: 'Baja RGPD tramitada: consentimiento revocado y contacto bloqueado en Brevo para no recibir más envíos.'
+        };
+
+        const CC_FUNNEL_TIPS = {
+            doi_verification: 'Paso 1: Correo transaccional enviado para que el usuario confirme su dirección (Doble Opt-In RGPD).',
+            welcome_pdf: 'Paso 2: Correo de bienvenida tras confirmar DOI con el enlace al Manual Práctico PDF y ventajas VIP.',
+            brand_story_d2: 'Paso 3: Correo editorial automático enviado 48h después presentando el proyecto Pulso Cotidiano.',
+            drop_campaign: 'Paso 4: Campaña de Brevo anunciando un Drop VIP 24h o recordatorio de últimas horas.',
+            reservation: 'Paso 5: Correo transaccional de reserva bloqueada, aviso a suplente en cola o enlace listo en Vinted.',
+            newsletter: 'Correo editorial o newsletter enviada desde Brevo / Pulso Cotidiano.',
+            other: 'Otro correo transaccional o notificación del sistema.'
+        };
+
+        const CC_EVENT_TIPS = {
+            sent: 'Correo emitido y aceptado por la pasarela de envío (Resend o Brevo).',
+            delivered: 'Correo entregado correctamente en el servidor de correo del destinatario.',
+            opened: 'El destinatario abrió el correo (registrado por el tracking de aperturas).',
+            clicked: 'El destinatario hizo clic en un enlace dentro del correo.',
+            bounced: 'Correo rebotado o bloqueado: la dirección falló o rechazó la entrega.',
+            unsubscribed: 'El usuario solicitó la baja de comunicaciones comerciales.',
+            spam: 'El destinatario marcó el correo como spam o queja; contacto bloqueado.'
+        };
+
+        function ccSourceTip(source) {
+            const s = String(source || 'web').trim();
+            const low = s.toLowerCase();
+            if (low === 'tarjeta_qr') return 'Origen Tarjeta QR: usuario captado escaneando la tarjeta física/QR del Club Privado VIP.';
+            if (low === 'revista_guia') return 'Origen Revista Guía: suscriptor captado al descargar el Manual Práctico PDF desde Pulso Cotidiano.';
+            if (low.startsWith('revista')) return `Origen Revista Pulso Cotidiano: suscriptor captado desde un artículo o formulario editorial (${s}).`;
+            if (['landing_vip', 'escaparate_vip', 'web'].includes(low)) return 'Origen Web VirMarket: usuario registrado desde la landing o escaparate VIP.';
+            return `Canal de captación registrado al darse de alta (${s}).`;
+        }
 
         function toast(msg, isError = false, options = {}) {
             const el = document.getElementById('adminToast');
@@ -5543,6 +5821,173 @@
                     }
                     return { ok: true, message: 'Versión guardada correctamente.' };
                 }
+                if (action === 'list_clients' || action === 'get_client_timeline' || action === 'update_client_control') {
+                    if (!window._mockClientsControlState) {
+                        const nowMs = Date.now();
+                        window._mockClientsControlState = {
+                            testEmailsPattern: adminState.config?.testEmailsPattern || 'virmarket.oficial*@gmail.com, *@virmarsolutions.com, *+test*@*, *+audit*@*',
+                            clients: [
+                                {
+                                    id: 101,
+                                    email: 'laura.vintage88@gmail.com',
+                                    status: 'CONFIRMED',
+                                    source: 'tarjeta_qr',
+                                    landingUrl: 'https://virmarket.virmarsolutions.com/tarjeta_qr.html',
+                                    policyVersion: '2026-04-rgpd-v1',
+                                    requestedAt: new Date(nowMs - 4 * 86400000).toISOString(),
+                                    confirmedAt: new Date(nowMs - 4 * 86400000 + 180000).toISOString(),
+                                    revokedAt: null,
+                                    revokedReason: '',
+                                    revokedDetail: '',
+                                    remediationStatus: 'PENDIENTE',
+                                    adminNotes: 'Cliente VIP recurrente.',
+                                    isTest: false,
+                                    storyEmailSentAt: new Date(nowMs - 2 * 86400000).toISOString(),
+                                    brevoSyncedAt: new Date(nowMs - 4 * 86400000).toISOString(),
+                                    updatedAt: new Date(nowMs - 3600000).toISOString(),
+                                    consentCount: 1,
+                                    eventsCount: 5,
+                                    sentCount: 2,
+                                    deliveredCount: 2,
+                                    openedCount: 1,
+                                    clickedCount: 1,
+                                    bouncedCount: 0,
+                                    unsubscribedCount: 0,
+                                    spamCount: 0,
+                                    lastEventAt: new Date(nowMs - 3600000).toISOString(),
+                                    lastEventType: 'clicked',
+                                    lastFunnelStep: 'drop_campaign',
+                                    lastSubject: 'Nuevo Drop VIP Streetwear',
+                                    funnelSteps: ['doi_verification', 'welcome_pdf', 'drop_campaign']
+                                },
+                                {
+                                    id: 102,
+                                    email: 'carlos.urbano@gmail.com',
+                                    status: 'REVOKED',
+                                    source: 'revista_guia',
+                                    landingUrl: 'https://pulsocotidiano.virmarsolutions.com/guia',
+                                    policyVersion: 'v1.0-2026-11-pulso',
+                                    requestedAt: new Date(nowMs - 6 * 86400000).toISOString(),
+                                    confirmedAt: new Date(nowMs - 6 * 86400000 + 90000).toISOString(),
+                                    revokedAt: new Date(nowMs - 5 * 3600000).toISOString(),
+                                    revokedReason: 'Demasiados correos',
+                                    revokedDetail: 'Prefiero avisos solo una vez al mes.',
+                                    remediationStatus: 'PENDIENTE',
+                                    adminNotes: '',
+                                    isTest: false,
+                                    storyEmailSentAt: new Date(nowMs - 3 * 86400000).toISOString(),
+                                    brevoSyncedAt: new Date(nowMs - 6 * 86400000).toISOString(),
+                                    updatedAt: new Date(nowMs - 5 * 3600000).toISOString(),
+                                    consentCount: 1,
+                                    eventsCount: 4,
+                                    sentCount: 2,
+                                    deliveredCount: 2,
+                                    openedCount: 1,
+                                    clickedCount: 0,
+                                    bouncedCount: 0,
+                                    unsubscribedCount: 1,
+                                    spamCount: 0,
+                                    lastEventAt: new Date(nowMs - 5 * 3600000).toISOString(),
+                                    lastEventType: 'unsubscribed',
+                                    lastFunnelStep: 'brand_story_d2',
+                                    lastSubject: 'Por qué empezamos Pulso Cotidiano',
+                                    funnelSteps: ['doi_verification', 'welcome_pdf', 'brand_story_d2']
+                                },
+                                {
+                                    id: 103,
+                                    email: 'virmarket.oficial+audit@gmail.com',
+                                    status: 'CONFIRMED',
+                                    source: 'tarjeta_qr',
+                                    landingUrl: 'https://virmarket.virmarsolutions.com/tarjeta_qr.html',
+                                    policyVersion: '2026-04-rgpd-v1',
+                                    requestedAt: new Date(nowMs - 1 * 86400000).toISOString(),
+                                    confirmedAt: new Date(nowMs - 1 * 86400000 + 60000).toISOString(),
+                                    revokedAt: null,
+                                    revokedReason: '',
+                                    revokedDetail: '',
+                                    remediationStatus: 'PENDIENTE',
+                                    adminNotes: '',
+                                    isTest: true,
+                                    storyEmailSentAt: null,
+                                    brevoSyncedAt: new Date(nowMs - 1 * 86400000).toISOString(),
+                                    updatedAt: new Date(nowMs - 1 * 86400000).toISOString(),
+                                    consentCount: 1,
+                                    eventsCount: 2,
+                                    sentCount: 1,
+                                    deliveredCount: 1,
+                                    openedCount: 0,
+                                    clickedCount: 0,
+                                    bouncedCount: 0,
+                                    unsubscribedCount: 0,
+                                    spamCount: 0,
+                                    lastEventAt: new Date(nowMs - 20 * 3600000).toISOString(),
+                                    lastEventType: 'delivered',
+                                    lastFunnelStep: 'welcome_pdf',
+                                    lastSubject: 'Acceso VIP activado + Manual PDF',
+                                    funnelSteps: ['doi_verification', 'welcome_pdf']
+                                }
+                            ]
+                        };
+                    }
+                    const st = window._mockClientsControlState;
+                    if (action === 'list_clients') {
+                        return { ok: true, clients: JSON.parse(JSON.stringify(st.clients)), testEmailsPattern: st.testEmailsPattern };
+                    }
+                    if (action === 'update_client_control') {
+                        const targetEmail = String(extraPayload.email || '').trim().toLowerCase();
+                        let updatedRows = 0;
+                        if (extraPayload.testEmailsPattern !== undefined) {
+                            st.testEmailsPattern = String(extraPayload.testEmailsPattern);
+                            adminState.config.testEmailsPattern = st.testEmailsPattern;
+                        }
+                        if (targetEmail) {
+                            st.clients.forEach(c => {
+                                if (c.email === targetEmail) {
+                                    if (typeof extraPayload.isTest === 'boolean') c.isTest = extraPayload.isTest;
+                                    if (extraPayload.remediationStatus !== undefined) c.remediationStatus = String(extraPayload.remediationStatus);
+                                    if (extraPayload.adminNotes !== undefined) c.adminNotes = String(extraPayload.adminNotes);
+                                    updatedRows += 1;
+                                }
+                            });
+                        }
+                        return { ok: true, email: targetEmail || null, updatedRows, testEmailsPattern: st.testEmailsPattern, message: 'Control de cliente actualizado.' };
+                    }
+                    if (action === 'get_client_timeline') {
+                        const targetEmail = String(extraPayload.email || '').trim().toLowerCase();
+                        const cl = st.clients.find(c => c.email === targetEmail);
+                        const nowMs = Date.now();
+                        return {
+                            ok: true,
+                            email: targetEmail,
+                            consents: cl ? [{
+                                id: cl.id,
+                                status: cl.status,
+                                source: cl.source,
+                                landingUrl: cl.landingUrl,
+                                policyVersion: cl.policyVersion,
+                                requestedIp: '83.45.12.10',
+                                confirmedIp: '83.45.12.10',
+                                revokedIp: cl.revokedAt ? '83.45.12.10' : '',
+                                requestedAt: cl.requestedAt,
+                                confirmedAt: cl.confirmedAt,
+                                revokedAt: cl.revokedAt,
+                                revokedReason: cl.revokedReason,
+                                revokedDetail: cl.revokedDetail,
+                                remediationStatus: cl.remediationStatus,
+                                adminNotes: cl.adminNotes,
+                                isTest: cl.isTest,
+                                storyEmailSentAt: cl.storyEmailSentAt,
+                                brevoSyncedAt: cl.brevoSyncedAt,
+                                updatedAt: cl.updatedAt
+                            }] : [],
+                            events: [
+                                { id: 1, email: targetEmail, provider: 'resend', providerMessageId: 're_mock_1', funnelStep: 'doi_verification', subject: 'Confirma tu correo para recibir tu Manual PDF', eventType: 'delivered', eventUrl: '', metadataJson: {}, occurredAt: new Date(nowMs - 4 * 86400000).toISOString() },
+                                { id: 2, email: targetEmail, provider: 'resend', providerMessageId: 're_mock_2', funnelStep: 'welcome_pdf', subject: 'Acceso VIP activado + Manual PDF', eventType: 'opened', eventUrl: '', metadataJson: {}, occurredAt: new Date(nowMs - 3 * 86400000).toISOString() },
+                                { id: 3, email: targetEmail, provider: 'brevo', providerMessageId: 'br_mock_3', funnelStep: 'drop_campaign', subject: 'Nuevo Drop VIP Streetwear', eventType: 'clicked', eventUrl: 'https://virmarket.virmarsolutions.com/?drop=mock', metadataJson: {}, occurredAt: new Date(nowMs - 3600000).toISOString() }
+                            ]
+                        };
+                    }
+                }
                 if (action !== 'get_dashboard' && action !== 'get_logs' && action !== 'create_log' && action !== 'get_versions') {
                     const mockEntry = buildAuditEntryForOperation(action, extraPayload, { ok: true }, 42, null);
                     if (mockEntry) recordAuditLog(mockEntry);
@@ -6037,7 +6482,8 @@
         let autoPollingInterval = null;
 
         function setActiveTab(tabName) {
-            if (!['drops', 'vinted', 'registro', 'settings', 'logs', 'web'].includes(tabName)) tabName = 'drops';
+            const validTabs = ['drops', 'vinted', 'registro', 'settings', 'logs', 'web', 'clientes'];
+            if (!validTabs.includes(tabName)) tabName = 'drops';
             adminState.activeTab = tabName;
             try {
                 localStorage.setItem('vm_admin_active_tab', tabName);
@@ -6045,7 +6491,7 @@
                     window.history.replaceState(null, '', `#${tabName}`);
                 }
             } catch (e) {}
-            ['drops', 'vinted', 'registro', 'settings', 'logs', 'web'].forEach(t => {
+            validTabs.forEach(t => {
                 const tabEl = document.getElementById(`tab-${t}`);
                 if (tabEl) tabEl.classList.toggle('hidden', t !== tabName);
             });
@@ -6069,13 +6515,15 @@
                 }
             } else if (tabName === 'web' && typeof loadWebPulsoState === 'function') {
                 loadWebPulsoState(false);
+            } else if (tabName === 'clientes' && typeof loadClientsControl === 'function') {
+                loadClientsControl(false);
             }
             lucide.createIcons();
         }
 
         window.addEventListener('hashchange', () => {
             const hash = (window.location.hash || '').replace('#', '').trim().toLowerCase();
-            if (['drops', 'vinted', 'registro', 'settings', 'logs', 'web'].includes(hash) && hash !== adminState.activeTab) {
+            if (['drops', 'vinted', 'registro', 'settings', 'logs', 'web', 'clientes'].includes(hash) && hash !== adminState.activeTab) {
                 setActiveTab(hash);
             }
         });
@@ -6363,6 +6811,10 @@
             const defExpenseIn = document.getElementById('cfgDefaultExtraExpense');
             if (defExpenseIn) defExpenseIn.value = cfg.defaultExtraExpenseEur ?? 0;
             document.getElementById('cfgVintedFooter').value = cfg.vintedFooterTemplate || '';
+            const ccPatIn = document.getElementById('ccTestPatternInput');
+            if (ccPatIn && cfg.testEmailsPattern !== undefined) {
+                ccPatIn.value = cfg.testEmailsPattern || '';
+            }
 
             renderDropChipsAndSelect();
             renderCurrentDropList();
@@ -15588,7 +16040,12 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
             wgInsertProductBtn: 'Inserta en el punto actual del texto la tarjeta del producto Farmasi seleccionado.',
             wgCancelBtn: 'Descarta los cambios no guardados y cierra el editor de guías.',
             wgSaveBtn: 'Guarda la guía (como borrador o publicada) en Supabase.',
-            closeWebPinterestModalBtn: 'Cierra el generador de Kit Pinterest & SEO.'
+            closeWebPinterestModalBtn: 'Cierra el generador de Kit Pinterest & SEO.',
+            refreshClientsControlBtn: 'Recarga el listado de suscriptores RGPD, su clasificación Real/Prueba y los eventos de entrega de Resend y Brevo.',
+            ccSavePatternBtn: 'Guarda los patrones con comodín (*) que clasifican automáticamente como Prueba a los nuevos registros.',
+            ccModalSaveControlBtn: 'Guarda el estado de subsanación y las notas administrativas de este cliente en Supabase.',
+            closeCcTimelineModalBtn: 'Cierra la línea de tiempo del cliente.',
+            closeCcTimelineFooterBtn: 'Cierra esta ventana.'
         };
 
         function resolveDynamicButtonTooltip(el) {
@@ -15601,6 +16058,9 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
 
             if (el.id && VM_TOOLTIP_BY_ID[el.id]) return VM_TOOLTIP_BY_ID[el.id];
 
+            if (el.hasAttribute('data-cc-toggle-test')) return 'Alterna manualmente entre usuario Real y registro de Prueba sin alterar la auditoría RGPD.';
+            if (el.hasAttribute('data-cc-open-timeline')) return 'Abre la línea de tiempo completa con hitos RGPD, eventos de Resend/Brevo y control de subsanación.';
+
             // Pestañas principales y sub-vistas
             const tab = el.getAttribute('data-tab');
             if (tab) {
@@ -15610,7 +16070,8 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
                     registro: 'ERP contable: facturación, gastos de pacas, conciliación Gmail/Vinted, inventario, CRM y analítica.',
                     settings: 'Configuración general del negocio, regla de descuento, gastos por defecto y accesos al ecosistema.',
                     logs: 'Auditoría técnica de errores del sistema, bots e historial de versiones publicadas.',
-                    web: 'Gestor editorial de Pulso Cotidiano: escaparates, productos Farmasi, guías SEO y publicación web.'
+                    web: 'Gestor editorial de Pulso Cotidiano: escaparates, productos Farmasi, guías SEO y publicación web.',
+                    clientes: 'Control de suscriptores reales vs pruebas, tracking de emails (Resend y Brevo), motivos de baja RGPD y subsanación.'
                 };
                 return tabTips[tab] || '';
             }
@@ -15896,9 +16357,15 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
         }
 
         function initGlobalTooltipEngine() {
-            const tipEl = document.getElementById('vmGlobalTooltip');
+            let tipEl = document.getElementById('vmGlobalTooltip');
+            if (!tipEl) {
+                tipEl = document.createElement('div');
+                tipEl.id = 'vmGlobalTooltip';
+                tipEl.setAttribute('role', 'tooltip');
+                tipEl.className = 'vm-global-tooltip';
+                document.body.appendChild(tipEl);
+            }
             const toggleBtn = document.getElementById('tooltipToggleBtn');
-            if (!tipEl) return;
 
             let tooltipsEnabled = true;
             try {
@@ -16193,7 +16660,7 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
                 ];
                 adminState.password = 'mock';
                 const initialTab = (window.location.hash || '').replace('#', '').trim().toLowerCase() || 'registro';
-                setActiveTab(['drops', 'vinted', 'registro', 'settings', 'logs'].includes(initialTab) ? initialTab : 'registro');
+                setActiveTab(['drops', 'vinted', 'registro', 'settings', 'logs', 'web', 'clientes'].includes(initialTab) ? initialTab : 'registro');
                 return;
             }
 
@@ -19069,6 +19536,427 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
                 toast('Copiado al portapapeles.');
             });
         }
+
+        // =========================================================================
+        // PESTAÑA 7: CLIENTES (CONTROL RGPD, PRUEBA/REAL, BAJAS Y TRACKING EMAIL)
+        // =========================================================================
+        function ccFmtDateTime(iso) {
+            if (!iso) return '—';
+            const d = new Date(iso);
+            if (Number.isNaN(d.getTime())) return String(iso);
+            return d.toLocaleString('es-ES', {
+                day: '2-digit', month: '2-digit', year: 'numeric',
+                hour: '2-digit', minute: '2-digit'
+            });
+        }
+
+        function ccStatusBadgeHtml(status) {
+            const st = String(status || '').toUpperCase();
+            const tip = escapeHtml(CC_STATUS_TIPS[st] || CC_STATUS_TIPS.PENDING);
+            if (st === 'CONFIRMED') return `<span data-vm-tip="${tip}" class="cursor-help px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-500/15 border border-emerald-500/40 text-emerald-300">CONFIRMED</span>`;
+            if (st === 'REVOKED') return `<span data-vm-tip="${tip}" class="cursor-help px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-rose-500/15 border border-rose-500/40 text-rose-300">REVOKED</span>`;
+            return `<span data-vm-tip="${tip}" class="cursor-help px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-amber-500/15 border border-amber-500/40 text-amber-300">PENDING</span>`;
+        }
+
+        function ccEventBadgeHtml(evType) {
+            const t = String(evType || '').toLowerCase();
+            const label = CC_EVENT_LABELS[t] || t || 'evento';
+            const tip = escapeHtml(CC_EVENT_TIPS[t] || 'Evento registrado por el proveedor de correo.');
+            if (t === 'clicked') return `<span data-vm-tip="${tip}" class="cursor-help px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-acid/15 border border-acid/40 text-acid">${escapeHtml(label)}</span>`;
+            if (t === 'opened') return `<span data-vm-tip="${tip}" class="cursor-help px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-sky-500/15 border border-sky-500/40 text-sky-300">${escapeHtml(label)}</span>`;
+            if (t === 'delivered') return `<span data-vm-tip="${tip}" class="cursor-help px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-500/15 border border-emerald-500/40 text-emerald-300">${escapeHtml(label)}</span>`;
+            if (t === 'bounced' || t === 'spam' || t === 'unsubscribed') return `<span data-vm-tip="${tip}" class="cursor-help px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-rose-500/15 border border-rose-500/40 text-rose-300">${escapeHtml(label)}</span>`;
+            return `<span data-vm-tip="${tip}" class="cursor-help px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-zinc-800 border border-zinc-700 text-zinc-200">${escapeHtml(label)}</span>`;
+        }
+
+        function updateClientsKpis() {
+            const list = clientsControlState.clients || [];
+            const realConfirmed = list.filter(c => !c.isTest && c.status === 'CONFIRMED').length;
+            const realPending = list.filter(c => !c.isTest && c.status === 'PENDING').length;
+            const realRevokedList = list.filter(c => !c.isTest && c.status === 'REVOKED');
+            const pendingRemediation = realRevokedList.filter(c => String(c.remediationStatus || 'PENDIENTE').toUpperCase() === 'PENDIENTE').length;
+            const testCount = list.filter(c => c.isTest === true).length;
+
+            const elConf = document.getElementById('ccKpiRealConfirmed');
+            const elPend = document.getElementById('ccKpiRealPending');
+            const elRev = document.getElementById('ccKpiRealRevoked');
+            const elRevSub = document.getElementById('ccKpiRealRevokedSub');
+            const elTest = document.getElementById('ccKpiTestCount');
+            const navBadge = document.getElementById('clientesUnsubPendingBadge');
+
+            if (elConf) elConf.textContent = String(realConfirmed);
+            if (elPend) elPend.textContent = String(realPending);
+            if (elRev) elRev.textContent = String(realRevokedList.length);
+            if (elRevSub) elRevSub.textContent = `${pendingRemediation} pendiente${pendingRemediation === 1 ? '' : 's'} de subsanar`;
+            if (elTest) elTest.textContent = String(testCount);
+            if (navBadge) {
+                navBadge.textContent = String(pendingRemediation);
+                navBadge.classList.toggle('hidden', pendingRemediation === 0);
+            }
+        }
+
+        function renderClientsControl() {
+            updateClientsKpis();
+            document.querySelectorAll('.cc-filter-btn').forEach(btn => {
+                const f = btn.getAttribute('data-cc-filter');
+                const active = f === clientsControlState.filter;
+                btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+                btn.className = active
+                    ? 'cc-filter-btn px-3 py-1.5 rounded-xl text-xs font-mono font-bold uppercase bg-acid text-obsidian transition-colors cursor-pointer'
+                    : 'cc-filter-btn px-3 py-1.5 rounded-xl text-xs font-mono font-bold uppercase bg-obsidian-elevated border border-zinc-700 text-zinc-300 hover:text-white transition-colors cursor-pointer';
+            });
+
+            const q = String(clientsControlState.search || '').trim().toLowerCase();
+            const filtered = (clientsControlState.clients || []).filter(c => {
+                if (clientsControlState.filter === 'real' && c.isTest) return false;
+                if (clientsControlState.filter === 'test' && !c.isTest) return false;
+                if (clientsControlState.filter === 'revoked' && c.status !== 'REVOKED') return false;
+                if (q) {
+                    const hay = [
+                        c.email, c.source, c.status, c.revokedReason,
+                        c.revokedDetail, c.adminNotes, c.lastSubject
+                    ].map(x => String(x || '').toLowerCase()).join(' ');
+                    if (!hay.includes(q)) return false;
+                }
+                return true;
+            });
+
+            const sumEl = document.getElementById('ccShowingSummary');
+            if (sumEl) sumEl.textContent = `${filtered.length} cliente${filtered.length === 1 ? '' : 's'}`;
+
+            const container = document.getElementById('ccClientsListContainer');
+            if (!container) return;
+            if (filtered.length === 0) {
+                container.innerHTML = `<div class="p-6 rounded-xl bg-obsidian-elevated border border-zinc-800 text-center text-xs text-zinc-400">No hay registros que coincidan con el filtro «${escapeHtml(clientsControlState.filter)}»${q ? ' y la búsqueda actual' : ''}.</div>`;
+                return;
+            }
+
+            container.innerHTML = filtered.map(c => {
+                const emailEsc = escapeHtml(c.email);
+                const stepsHtml = (Array.isArray(c.funnelSteps) && c.funnelSteps.length > 0)
+                    ? c.funnelSteps.map(s => `<span data-vm-tip="${escapeHtml(CC_FUNNEL_TIPS[s] || 'Etapa del recorrido de emails del usuario.')}" class="cursor-help px-1.5 py-0.5 rounded bg-zinc-800 border border-zinc-700 font-mono text-[10px] text-zinc-300">${escapeHtml(CC_FUNNEL_LABELS[s] || s)}</span>`).join(' ')
+                    : '<span class="text-[11px] text-zinc-400">Sin eventos registrados</span>';
+
+                const testBtnClass = c.isTest
+                    ? 'bg-sky-500/15 border-sky-500/40 text-sky-300 hover:bg-sky-500/25'
+                    : 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/25';
+                const testLabel = c.isTest ? 'Prueba' : 'Real';
+                const testTip = c.isTest
+                    ? 'Registro de Prueba interno: excluido de alertas Telegram y del filtro Solo Reales. Haz clic para pasarlo a Real.'
+                    : 'Usuario Real: genera alertas en Telegram y cuenta en métricas reales. Haz clic para marcarlo como Prueba.';
+
+                const remStatus = String(c.remediationStatus || 'PENDIENTE').toUpperCase();
+                const remOptions = ['PENDIENTE', 'CONTACTADO', 'SUBSANADO', 'DESCARTADO']
+                    .map(opt => `<option value="${opt}" ${opt === remStatus ? 'selected' : ''}>${opt}</option>`)
+                    .join('');
+
+                const hasBad = Number(c.bouncedCount || 0) > 0 || Number(c.spamCount || 0) > 0;
+                const badBadge = hasBad
+                    ? `<span data-vm-tip="Incidencias de entregabilidad detectadas (rebotes o spam). Abre el Timeline para revisar el detalle." class="cursor-help px-1.5 py-0.5 rounded bg-rose-500/15 border border-rose-500/40 text-rose-300 font-mono text-[10px] font-bold">Rebote/Spam: ${Number(c.bouncedCount || 0) + Number(c.spamCount || 0)}</span>`
+                    : '';
+
+                const unsubBlock = (c.status === 'REVOKED' || c.revokedReason || c.revokedDetail)
+                    ? `<div class="mt-2 p-2.5 rounded-lg bg-rose-500/10 border border-rose-500/30 text-[11px] space-y-0.5">
+                        <div class="font-semibold text-rose-300">Motivo baja: ${escapeHtml(c.revokedReason || 'Sin motivo especificado')}</div>
+                        ${c.revokedDetail ? `<div class="text-zinc-300 italic">«${escapeHtml(c.revokedDetail)}»</div>` : ''}
+                    </div>`
+                    : '';
+
+                return `
+                    <article class="p-4 rounded-xl bg-obsidian-elevated border border-zinc-800 space-y-3">
+                        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                            <div class="space-y-1 min-w-0">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span class="font-mono text-sm font-bold text-white break-all">${emailEsc}</span>
+                                    ${ccStatusBadgeHtml(c.status)}
+                                    <button type="button" data-cc-toggle-test="${emailEsc}" data-vm-tip="${escapeHtml(testTip)}" aria-label="Cambiar clasificación Prueba o Real para ${emailEsc}" class="px-2 py-0.5 rounded-full border text-[10px] font-mono font-bold uppercase cursor-pointer transition-colors ${testBtnClass}">
+                                        ${testLabel}
+                                    </button>
+                                    <span data-vm-tip="${escapeHtml(ccSourceTip(c.source || 'web'))}" class="cursor-help px-2 py-0.5 rounded bg-zinc-800 font-mono text-[10px] text-zinc-300">${escapeHtml(c.source || 'web')}</span>
+                                    ${badBadge}
+                                </div>
+                                <div class="text-[11px] text-zinc-400 flex flex-wrap gap-x-3 gap-y-0.5">
+                                    <span>Solicitado: ${escapeHtml(ccFmtDateTime(c.requestedAt))}</span>
+                                    <span>Confirmado: ${escapeHtml(ccFmtDateTime(c.confirmedAt))}</span>
+                                    ${c.revokedAt ? `<span>Baja: ${escapeHtml(ccFmtDateTime(c.revokedAt))}</span>` : ''}
+                                </div>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2 shrink-0">
+                                <select data-cc-rem-select="${emailEsc}" data-vm-tip="Estado de seguimiento/subsanación: PENDIENTE, CONTACTADO, SUBSANADO o DESCARTADO." aria-label="Estado de subsanación para ${emailEsc}" class="px-2.5 py-1.5 rounded-lg bg-obsidian border border-zinc-700 font-mono text-[11px] text-white focus:outline-none focus:border-acid">
+                                    ${remOptions}
+                                </select>
+                                <button type="button" data-cc-open-timeline="${emailEsc}" class="px-3 py-1.5 rounded-lg bg-acid hover:bg-acid-hover text-obsidian font-mono text-[11px] font-bold uppercase inline-flex items-center gap-1 transition-colors cursor-pointer">
+                                    <i aria-hidden="true" data-lucide="history" class="w-3.5 h-3.5"></i>
+                                    Ver Timeline (${Number(c.eventsCount || 0)})
+                                </button>
+                            </div>
+                        </div>
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-2 border-t border-zinc-800/80 text-xs">
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <span class="font-mono text-[10px] uppercase text-zinc-400 mr-1">Etapas:</span>
+                                ${stepsHtml}
+                            </div>
+                            <div class="flex items-center gap-2 font-mono text-[11px] text-zinc-300 shrink-0">
+                                <span class="cursor-help" data-vm-tip="Enviados: total de correos emitidos hacia este destinatario por Resend o Brevo.">Env: <strong class="text-white">${Number(c.sentCount || 0)}</strong></span>
+                                <span class="text-zinc-600">·</span>
+                                <span class="cursor-help" data-vm-tip="Entregados: correos aceptados correctamente por el servidor de correo del destinatario.">Ent: <strong class="text-emerald-300">${Number(c.deliveredCount || 0)}</strong></span>
+                                <span class="text-zinc-600">·</span>
+                                <span class="cursor-help" data-vm-tip="Abiertos: número de aperturas registradas mediante el tracking de Resend y Brevo.">Ab: <strong class="text-sky-300">${Number(c.openedCount || 0)}</strong></span>
+                                <span class="text-zinc-600">·</span>
+                                <span class="cursor-help" data-vm-tip="Clics: número de veces que el usuario pulsó un enlace dentro de los correos.">Clic: <strong class="text-acid">${Number(c.clickedCount || 0)}</strong></span>
+                            </div>
+                        </div>
+                        ${unsubBlock}
+                    </article>
+                `;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        async function loadClientsControl(forceToast = false) {
+            if (clientsControlState.loading) return;
+            clientsControlState.loading = true;
+            try {
+                const res = await callAdminApi('list_clients', {});
+                clientsControlState.clients = Array.isArray(res.clients) ? res.clients : [];
+                clientsControlState.testEmailsPattern = String(res.testEmailsPattern ?? adminState.config?.testEmailsPattern ?? '');
+                clientsControlState.loaded = true;
+                const patInput = document.getElementById('ccTestPatternInput');
+                if (patInput) patInput.value = clientsControlState.testEmailsPattern;
+                renderClientsControl();
+                if (forceToast) toast('Listado de clientes y eventos actualizado.');
+            } catch (err) {
+                toast(err.message || 'No se pudo cargar el control de clientes.', 'error');
+            } finally {
+                clientsControlState.loading = false;
+            }
+        }
+
+        async function toggleClientIsTest(email) {
+            const client = clientsControlState.clients.find(c => c.email === email);
+            if (!client) return;
+            const nextIsTest = !client.isTest;
+            try {
+                await callAdminApi('update_client_control', { email, isTest: nextIsTest });
+                client.isTest = nextIsTest;
+                renderClientsControl();
+                if (clientsControlState.activeModalEmail === email) {
+                    syncModalTestToggleBtn(client);
+                }
+                toast(`${email} marcado como ${nextIsTest ? 'Prueba' : 'Usuario Real'}.`);
+            } catch (err) {
+                toast(err.message || 'Error al cambiar clasificación Prueba/Real.', 'error');
+            }
+        }
+
+        function syncModalTestToggleBtn(client) {
+            const btn = document.getElementById('ccModalTestToggleBtn');
+            if (!btn || !client) return;
+            btn.textContent = client.isTest ? 'Prueba' : 'Real';
+            btn.setAttribute('data-vm-tip', client.isTest
+                ? 'Registro de Prueba interno: excluido de alertas Telegram y del filtro Solo Reales. Haz clic para pasarlo a Real.'
+                : 'Usuario Real: genera alertas en Telegram y cuenta en métricas reales. Haz clic para marcarlo como Prueba.');
+            btn.className = client.isTest
+                ? 'font-mono text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full border font-bold cursor-pointer transition-colors bg-sky-500/15 border-sky-500/40 text-sky-300'
+                : 'font-mono text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full border font-bold cursor-pointer transition-colors bg-emerald-500/15 border-emerald-500/40 text-emerald-300';
+        }
+
+        async function openClientControlTimeline(email) {
+            const client = clientsControlState.clients.find(c => c.email === email);
+            clientsControlState.lastFocusEl = document.activeElement;
+            clientsControlState.activeModalEmail = email;
+
+            const modal = document.getElementById('clientControlTimelineModal');
+            if (!modal) return;
+            document.getElementById('ccModalAvatar').textContent = (email[0] || '@').toUpperCase();
+            document.getElementById('ccTimelineModalTitle').textContent = email;
+            document.getElementById('ccModalStatusBadge').outerHTML = `<span id="ccModalStatusBadge" class="cursor-help font-mono text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full font-bold">${escapeHtml(client?.status || 'PENDING')}</span>`;
+            const stEl = document.getElementById('ccModalStatusBadge');
+            const st = String(client?.status || 'PENDING').toUpperCase();
+            stEl.setAttribute('data-vm-tip', CC_STATUS_TIPS[st] || CC_STATUS_TIPS.PENDING);
+            stEl.className = st === 'CONFIRMED'
+                ? 'cursor-help font-mono text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full font-bold bg-emerald-500/15 border border-emerald-500/40 text-emerald-300'
+                : (st === 'REVOKED'
+                    ? 'cursor-help font-mono text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full font-bold bg-rose-500/15 border border-rose-500/40 text-rose-300'
+                    : 'cursor-help font-mono text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full font-bold bg-amber-500/15 border border-amber-500/40 text-amber-300');
+
+            syncModalTestToggleBtn(client || { isTest: false });
+            document.getElementById('ccModalMetaSubtitle').textContent = `Origen: ${client?.source || 'web'} · Política: ${client?.policyVersion || '—'}`;
+            document.getElementById('ccModalCntSent').textContent = String(client?.sentCount || 0);
+            document.getElementById('ccModalCntDelivered').textContent = String(client?.deliveredCount || 0);
+            document.getElementById('ccModalCntOpened').textContent = String(client?.openedCount || 0);
+            document.getElementById('ccModalCntClicked').textContent = String(client?.clickedCount || 0);
+            document.getElementById('ccModalCntBad').textContent = String((client?.bouncedCount || 0) + (client?.spamCount || 0));
+
+            const unsubBanner = document.getElementById('ccModalUnsubBanner');
+            if (client?.status === 'REVOKED' || client?.revokedReason || client?.revokedDetail) {
+                unsubBanner.classList.remove('hidden');
+                document.getElementById('ccModalUnsubReasonText').textContent = client?.revokedReason || 'Baja sin motivo especificado';
+                document.getElementById('ccModalUnsubDetailText').textContent = client?.revokedDetail || 'El usuario no añadió comentarios adicionales.';
+            } else {
+                unsubBanner.classList.add('hidden');
+            }
+            document.getElementById('ccModalRemediationSelect').value = String(client?.remediationStatus || 'PENDIENTE').toUpperCase();
+            document.getElementById('ccModalNotesTextarea').value = client?.adminNotes || '';
+            document.getElementById('ccModalConsentsList').innerHTML = '<div class="text-xs text-zinc-400">Cargando hitos RGPD...</div>';
+            document.getElementById('ccModalEventsList').innerHTML = '<div class="text-xs text-zinc-400">Cargando eventos de email...</div>';
+
+            modal.classList.remove('hidden');
+            document.getElementById('closeCcTimelineModalBtn')?.focus();
+
+            try {
+                const res = await callAdminApi('get_client_timeline', { email });
+                const consents = Array.isArray(res.consents) ? res.consents : [];
+                const events = Array.isArray(res.events) ? res.events : [];
+
+                document.getElementById('ccModalConsentsList').innerHTML = consents.length === 0
+                    ? '<div class="text-xs text-zinc-400">Sin filas en virmarket_consents.</div>'
+                    : consents.map(c => `
+                        <div class="p-2.5 rounded-lg bg-obsidian border border-zinc-800 text-[11px] text-zinc-300 space-y-0.5">
+                            <div class="flex items-center justify-between gap-2 flex-wrap">
+                                <span class="font-mono font-bold text-white">#${escapeHtml(c.id)} · ${escapeHtml(c.status)} (${escapeHtml(c.source || 'web')})</span>
+                                <span class="font-mono text-[10px] text-zinc-400">IP: ${escapeHtml(c.confirmedIp || c.requestedIp || '—')}</span>
+                            </div>
+                            <div class="text-zinc-400">
+                                Sol: ${escapeHtml(ccFmtDateTime(c.requestedAt))} · DOI: ${escapeHtml(ccFmtDateTime(c.confirmedAt))}${c.revokedAt ? ` · Baja: ${escapeHtml(ccFmtDateTime(c.revokedAt))}` : ''}
+                            </div>
+                        </div>
+                    `).join('');
+
+                document.getElementById('ccModalEventsList').innerHTML = events.length === 0
+                    ? '<div class="p-4 rounded-xl bg-obsidian border border-zinc-800 text-center text-xs text-zinc-400">Aún no hay eventos de email registrados en Resend o Brevo para este correo.</div>'
+                    : events.map(ev => {
+                        const prov = String(ev.provider || '').toLowerCase() === 'brevo' ? 'Brevo' : 'Resend';
+                        const provTip = prov === 'Brevo'
+                            ? 'Proveedor de marketing y CRM Brevo (campañas de Drop y newsletters).'
+                            : 'Proveedor transaccional Resend (DOI, bienvenida, historia +2d y reservas).';
+                        const stepName = CC_FUNNEL_LABELS[ev.funnelStep] || ev.funnelStep || 'Otros';
+                        const stepTip = CC_FUNNEL_TIPS[ev.funnelStep] || 'Etapa del recorrido de emails del usuario.';
+                        const bounceMsg = ev.metadataJson?.bounceMessage ? `<div class="text-[11px] text-rose-300 mt-1">Motivo rebote: ${escapeHtml(ev.metadataJson.bounceMessage)}</div>` : '';
+                        const urlHtml = ev.eventUrl ? `<div class="text-[11px] text-sky-300 break-all mt-0.5">URL clicada: ${escapeHtml(ev.eventUrl)}</div>` : '';
+                        return `
+                            <div class="p-3 rounded-xl bg-obsidian border border-zinc-800 space-y-1 text-xs">
+                                <div class="flex items-center justify-between gap-2 flex-wrap">
+                                    <div class="flex items-center gap-1.5 flex-wrap">
+                                        ${ccEventBadgeHtml(ev.eventType)}
+                                        <span data-vm-tip="${escapeHtml(provTip)}" class="cursor-help px-2 py-0.5 rounded bg-zinc-800 font-mono text-[10px] text-zinc-200">${escapeHtml(prov)}</span>
+                                        <span data-vm-tip="${escapeHtml(stepTip)}" class="cursor-help px-2 py-0.5 rounded bg-zinc-800/80 font-mono text-[10px] text-zinc-300">${escapeHtml(stepName)}</span>
+                                    </div>
+                                    <span class="font-mono text-[10px] text-zinc-400">${escapeHtml(ccFmtDateTime(ev.occurredAt))}</span>
+                                </div>
+                                ${ev.subject ? `<div class="text-zinc-200 font-medium">${escapeHtml(ev.subject)}</div>` : ''}
+                                ${urlHtml}
+                                ${bounceMsg}
+                            </div>
+                        `;
+                    }).join('');
+            } catch (err) {
+                document.getElementById('ccModalEventsList').innerHTML = `<div class="p-3 rounded-xl bg-rose-500/10 border border-rose-500/35 text-xs text-rose-300">${escapeHtml(err.message || 'Error al cargar el timeline.')}</div>`;
+            }
+        }
+
+        function closeClientControlTimeline() {
+            const modal = document.getElementById('clientControlTimelineModal');
+            if (modal) modal.classList.add('hidden');
+            clientsControlState.activeModalEmail = '';
+            if (clientsControlState.lastFocusEl && typeof clientsControlState.lastFocusEl.focus === 'function') {
+                clientsControlState.lastFocusEl.focus();
+            }
+        }
+
+        (function initClientsControlModule() {
+            document.getElementById('refreshClientsControlBtn')?.addEventListener('click', () => loadClientsControl(true));
+
+            document.getElementById('ccSavePatternBtn')?.addEventListener('click', async () => {
+                const pat = String(document.getElementById('ccTestPatternInput')?.value || '').trim();
+                try {
+                    const res = await callAdminApi('update_client_control', { testEmailsPattern: pat });
+                    clientsControlState.testEmailsPattern = res.testEmailsPattern ?? pat;
+                    if (adminState.config) adminState.config.testEmailsPattern = clientsControlState.testEmailsPattern;
+                    toast('Patrón de correos de prueba guardado.');
+                } catch (err) {
+                    toast(err.message || 'No se pudo guardar el patrón.', 'error');
+                }
+            });
+
+            document.querySelectorAll('.cc-filter-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    clientsControlState.filter = btn.getAttribute('data-cc-filter') || 'real';
+                    renderClientsControl();
+                });
+            });
+
+            document.getElementById('ccSearchInput')?.addEventListener('input', (e) => {
+                clientsControlState.search = e.target.value || '';
+                renderClientsControl();
+            });
+
+            const listEl = document.getElementById('ccClientsListContainer');
+            listEl?.addEventListener('click', (e) => {
+                const toggleBtn = e.target.closest('[data-cc-toggle-test]');
+                if (toggleBtn) {
+                    toggleClientIsTest(toggleBtn.getAttribute('data-cc-toggle-test'));
+                    return;
+                }
+                const tlBtn = e.target.closest('[data-cc-open-timeline]');
+                if (tlBtn) {
+                    openClientControlTimeline(tlBtn.getAttribute('data-cc-open-timeline'));
+                }
+            });
+
+            listEl?.addEventListener('change', async (e) => {
+                const sel = e.target.closest('[data-cc-rem-select]');
+                if (!sel) return;
+                const email = sel.getAttribute('data-cc-rem-select');
+                const nextStatus = sel.value;
+                try {
+                    await callAdminApi('update_client_control', { email, remediationStatus: nextStatus });
+                    const client = clientsControlState.clients.find(c => c.email === email);
+                    if (client) client.remediationStatus = nextStatus;
+                    updateClientsKpis();
+                    toast(`Subsanación de ${email}: ${nextStatus}`);
+                } catch (err) {
+                    toast(err.message || 'Error al actualizar estado de subsanación.', 'error');
+                }
+            });
+
+            document.getElementById('ccModalTestToggleBtn')?.addEventListener('click', () => {
+                if (clientsControlState.activeModalEmail) {
+                    toggleClientIsTest(clientsControlState.activeModalEmail);
+                }
+            });
+
+            document.getElementById('ccModalSaveControlBtn')?.addEventListener('click', async () => {
+                const email = clientsControlState.activeModalEmail;
+                if (!email) return;
+                const remediationStatus = document.getElementById('ccModalRemediationSelect')?.value || 'PENDIENTE';
+                const adminNotes = document.getElementById('ccModalNotesTextarea')?.value ?? '';
+                try {
+                    await callAdminApi('update_client_control', { email, remediationStatus, adminNotes });
+                    const client = clientsControlState.clients.find(c => c.email === email);
+                    if (client) {
+                        client.remediationStatus = remediationStatus;
+                        client.adminNotes = adminNotes;
+                    }
+                    renderClientsControl();
+                    toast('Estado de subsanación y notas guardados.');
+                } catch (err) {
+                    toast(err.message || 'Error al guardar subsanación y notas.', 'error');
+                }
+            });
+
+            document.getElementById('closeCcTimelineModalBtn')?.addEventListener('click', closeClientControlTimeline);
+            document.getElementById('closeCcTimelineFooterBtn')?.addEventListener('click', closeClientControlTimeline);
+            document.getElementById('clientControlTimelineModal')?.addEventListener('click', (e) => {
+                if (e.target.id === 'clientControlTimelineModal') closeClientControlTimeline();
+            });
+            document.addEventListener('keydown', (e) => {
+                const modal = document.getElementById('clientControlTimelineModal');
+                if (e.key === 'Escape' && modal && !modal.classList.contains('hidden')) {
+                    closeClientControlTimeline();
+                }
+            });
+        })();
     
     </script>
     <!-- Modal de Detalle Técnico de Log / Auditoría -->
@@ -19579,9 +20467,6 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
             <div id="webPinterestBody"></div>
         </div>
     </div>
-
-    <!-- Contenedor global de etiquetas emergentes explicativas -->
-    <div id="vmGlobalTooltip" role="tooltip" class="vm-global-tooltip"></div>
 
 </body>
 </html>
