@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
     <meta name="theme-color" id="metaThemeColor" content="#09090B">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
     <script>
         (function() {
             try {
@@ -82,7 +83,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
-    <script src="https://unpkg.com/lucide@latest"></script>
+    <script defer src="https://unpkg.com/lucide@1.94.0/dist/umd/lucide.min.js" integrity="sha384-79V7K2ABx1XIcmhJL1nqxIhJIS15boHtocvm5iUGC1xZ+f/rBP81SSy2YJm/k6OG" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
     <style>
         body {
             background-color: #09090B;
@@ -4496,7 +4497,10 @@
     <div id="adminToast" role="status" aria-live="polite" class="hidden fixed bottom-5 right-5 z-50 max-w-sm px-4 py-3 rounded-xl bg-obsidian-elevated border border-acid text-xs font-semibold text-white shadow-2xl"></div>
 
     <script>
-        lucide.createIcons();
+        if (window.lucide && typeof lucide.createIcons === 'function') lucide.createIcons();
+        document.addEventListener('DOMContentLoaded', () => {
+            if (window.lucide && typeof lucide.createIcons === 'function') lucide.createIcons();
+        });
 
         const WEBHOOK_ADMIN_AUTH_URL = 'https://virmarsolutions-n8n.lxoozt.easypanel.host/webhook/virmarket-admin-auth';
         const WEBHOOK_ADMIN_URL = 'https://virmarsolutions-n8n.lxoozt.easypanel.host/webhook/virmarket-admin';
@@ -4816,7 +4820,7 @@
         function toast(msg, isError = false, options = {}) {
             const el = document.getElementById('adminToast');
             if (!el) return;
-            el.innerHTML = '';
+            el.replaceChildren();
             const hasAction = Boolean(options && options.actionText && typeof options.onAction === 'function');
             if (hasAction) {
                 const wrap = document.createElement('div');
@@ -7105,7 +7109,7 @@
                     });
                 }
             } else {
-                chipsEl.innerHTML = '';
+                chipsEl.replaceChildren();
             }
 
             const sel = document.getElementById('filterDropSelect');
@@ -7175,7 +7179,7 @@
             const grid = document.getElementById('photoPreviewsGrid');
             document.getElementById('photoCounterLabel').textContent = `${adminState.formPhotos.length} / 4 fotos`;
             if (adminState.formPhotos.length === 0) {
-                grid.innerHTML = '';
+                grid.replaceChildren();
                 return;
             }
             grid.innerHTML = adminState.formPhotos.map((p, idx) => {

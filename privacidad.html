@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
     <meta name="theme-color" id="metaThemeColor" content="#09090B">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
     <script>
         (function() {
             try {
@@ -65,7 +66,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <script src="https://unpkg.com/lucide@latest"></script>
+    <script defer src="https://unpkg.com/lucide@1.94.0/dist/umd/lucide.min.js" integrity="sha384-79V7K2ABx1XIcmhJL1nqxIhJIS15boHtocvm5iUGC1xZ+f/rBP81SSy2YJm/k6OG" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
     <style>
         body {
             background-color: #0B0C0E;
@@ -268,7 +269,10 @@
     </footer>
 
     <script>
-        lucide.createIcons();
+        if (window.lucide && typeof lucide.createIcons === 'function') lucide.createIcons();
+        document.addEventListener('DOMContentLoaded', () => {
+            if (window.lucide && typeof lucide.createIcons === 'function') lucide.createIcons();
+        });
         const themeBtn = document.getElementById('themeToggleBtn');
         const themeIcon = document.getElementById('themeToggleIcon');
         const themeLabel = document.getElementById('themeToggleLabel');
@@ -278,7 +282,7 @@
             if (themeIcon) themeIcon.setAttribute('data-lucide', isLight ? 'moon' : 'sun');
             const metaTheme = document.getElementById('metaThemeColor');
             if (metaTheme) metaTheme.setAttribute('content', isLight ? '#FAF8F5' : '#0B0C0E');
-            lucide.createIcons();
+            if (window.lucide && typeof lucide.createIcons === 'function') lucide.createIcons();
         }
         syncThemeBtn();
         if (themeBtn) {

@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
     <meta name="theme-color" id="metaThemeColor" content="#09090B">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
     <script>
         (function() {
             try {
@@ -551,7 +552,7 @@
         const tpl = document.getElementById('cardTemplate');
 
         function renderCards(count) {
-            sheet.innerHTML = '';
+            sheet.replaceChildren();
             for (let i = 0; i < count; i++) {
                 sheet.appendChild(tpl.content.cloneNode(true));
             }
