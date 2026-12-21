@@ -4479,10 +4479,13 @@
     <div id="adminToast" role="status" aria-live="polite" class="hidden fixed bottom-5 right-5 z-50 max-w-sm px-4 py-3 rounded-xl bg-obsidian-elevated border border-acid text-xs font-semibold text-white shadow-2xl"></div>
 
     <script>
-        if (window.lucide && typeof lucide.createIcons === 'function') lucide.createIcons();
-        document.addEventListener('DOMContentLoaded', () => {
-            if (window.lucide && typeof lucide.createIcons === 'function') lucide.createIcons();
-        });
+        function safeCreateIcons() {
+            if (window.lucide && typeof lucide.createIcons === 'function') {
+                lucide.createIcons();
+            }
+        }
+        safeCreateIcons();
+        document.addEventListener('DOMContentLoaded', safeCreateIcons);
 
         const WEBHOOK_ADMIN_AUTH_URL = 'https://virmarsolutions-n8n.lxoozt.easypanel.host/webhook/virmarket-admin-auth';
         const WEBHOOK_ADMIN_URL = 'https://virmarsolutions-n8n.lxoozt.easypanel.host/webhook/virmarket-admin';
@@ -4899,7 +4902,7 @@
             okBtn.textContent = confirmText;
             cancelBtn.textContent = cancelText;
 
-            lucide.createIcons();
+            safeCreateIcons();
             modal.classList.remove('hidden');
 
             return new Promise((resolve) => {
@@ -5016,7 +5019,7 @@
                 inputEl.classList.toggle('pr-9', Boolean(suffix));
             }
 
-            lucide.createIcons();
+            safeCreateIcons();
             modal.classList.remove('hidden');
 
             return new Promise((resolve) => {
@@ -6499,7 +6502,7 @@
             } finally {
                 btn.disabled = false;
                 btn.innerHTML = '<i aria-hidden="true" data-lucide="mail" class="w-4 h-4"></i><span>Reenviar Código de 6 Dígitos a mi Gmail</span>';
-                lucide.createIcons();
+                safeCreateIcons();
             }
         });
 
@@ -6657,7 +6660,7 @@
             } else if (tabName === 'clientes' && typeof loadClientsControl === 'function') {
                 loadClientsControl(false);
             }
-            lucide.createIcons();
+            safeCreateIcons();
         }
 
         window.addEventListener('hashchange', () => {
@@ -6963,7 +6966,7 @@
             lastSyncTimestamp = Date.now();
             updateLiveSyncIndicator();
             setActiveTab(adminState.activeTab);
-            lucide.createIcons();
+            safeCreateIcons();
 
             // Si viene con ?editRef=... en nueva pestaña, cargar la prenda directamente en el formulario de edición
             if (!window.__admEditRefHandled && editRef) {
@@ -7802,7 +7805,7 @@
             } finally {
                 btn.disabled = false;
                 btn.innerHTML = `<i aria-hidden="true" data-lucide="square" class="w-3 h-3 text-rose-400"></i><span>Finalizar Drop Activo</span>`;
-                lucide.createIcons();
+                safeCreateIcons();
             }
         });
 
@@ -9832,7 +9835,7 @@
                 }
             }
 
-            lucide.createIcons();
+            safeCreateIcons();
         }
 
         // ======================== SUB-VISTA 2: INVENTARIO MAESTRO ========================
@@ -10028,7 +10031,7 @@
                 }
             }
 
-            lucide.createIcons();
+            safeCreateIcons();
             updateBulkToolbar();
         }
 
@@ -10596,7 +10599,7 @@ Solo se permite porque la prenda no tiene ventas, reservas ni trazabilidad previ
             if (notice) notice.textContent = 'Modifica cualquier dato y pulsa Guardar Cambios.';
 
             document.getElementById('garment360Modal')?.classList.remove('hidden');
-            lucide.createIcons();
+            safeCreateIcons();
         }
 
         function closeGarment360Modal() {
@@ -10880,7 +10883,7 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
                 if (saveBtn) {
                     saveBtn.disabled = false;
                     saveBtn.innerHTML = '<i aria-hidden="true" data-lucide="save" class="w-4 h-4"></i><span>✓ Guardar Cambios</span>';
-                    lucide.createIcons();
+                    safeCreateIcons();
                 }
             }
         }
@@ -11324,7 +11327,7 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
                 }
             }
 
-            lucide.createIcons();
+            safeCreateIcons();
         }
 
         // ======================== SUB-VISTA 4: RENDIMIENTO DROPS ========================
@@ -11426,7 +11429,7 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
                 });
             });
 
-            lucide.createIcons();
+            safeCreateIcons();
         }
 
         // ======================== SUB-VISTA 5: REGISTRO DE LOTES ========================
@@ -11546,7 +11549,7 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
                 });
             });
 
-            lucide.createIcons();
+            safeCreateIcons();
         }
 
         // ======================== MOTOR DE RENDER Y EVENTOS DE REGISTRO ========================
@@ -11571,7 +11574,7 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
             });
 
             renderActiveSubView();
-            lucide.createIcons();
+            safeCreateIcons();
         }
 
         function renderActiveSubView() {
@@ -13758,7 +13761,7 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
                     </div>`;
                 }).join('');
 
-                lucide.createIcons();
+                safeCreateIcons();
 
                 listEl.querySelectorAll('[data-cleanup-check]').forEach(chk => {
                     chk.addEventListener('change', async () => {
@@ -13835,7 +13838,7 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
                 toast(err.message, true);
                 btn.disabled = false;
                 btn.innerHTML = `<i aria-hidden="true" data-lucide="check-circle-2" class="w-4 h-4"></i><span>🔒 Cerrar Lote como VENDIDO</span>`;
-                lucide.createIcons();
+                safeCreateIcons();
             }
         });
 
@@ -13847,7 +13850,7 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
             input.type = isPwd ? 'text' : 'password';
             const icon = document.querySelector('#toggleLoginPwdBtn i');
             if (icon) icon.setAttribute('data-lucide', isPwd ? 'eye-off' : 'eye');
-            lucide.createIcons();
+            safeCreateIcons();
         });
 
         document.getElementById('toggleNewPwdBtn')?.addEventListener('click', () => {
@@ -13857,7 +13860,7 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
             input.type = isPwd ? 'text' : 'password';
             const icon = document.querySelector('#toggleNewPwdBtn i');
             if (icon) icon.setAttribute('data-lucide', isPwd ? 'eye-off' : 'eye');
-            lucide.createIcons();
+            safeCreateIcons();
         });
 
         // ======================== SINCRONIZACIÓN INBOUND CORREOS VINTED ========================
@@ -14449,7 +14452,7 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
                 } else {
                     listEl.innerHTML = ignoredCards + legacyBlock;
                 }
-                lucide.createIcons();
+                safeCreateIcons();
 
                 listEl.querySelectorAll('[data-sync-restore]').forEach(btn => {
                     btn.addEventListener('click', async () => {
@@ -14471,7 +14474,7 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
                         <p class="text-sm font-display font-bold text-white uppercase">Sin elementos pendientes en esta vista</p>
                         <p class="text-xs text-zinc-400">Pulsa «Escanear Correos Ahora» para comprobar si han entrado nuevas ventas o liquidaciones en virmarket.oficial@gmail.com.</p>
                     </div>`;
-                lucide.createIcons();
+                safeCreateIcons();
                 return;
             }
 
@@ -14666,7 +14669,7 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
             listEl.innerHTML = (highlightUnpaidOn || activeFilter === 'EXPIRED')
                 ? (expiredCards + eventCards)
                 : (eventCards + expiredCards);
-            lucide.createIcons();
+            safeCreateIcons();
 
             listEl.querySelectorAll('[data-sync-select]').forEach(chk => {
                 chk.addEventListener('change', () => {
@@ -15201,7 +15204,7 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
             adminState.payoutsHistoryModal.year = adminState.financeYear || 'ALL';
             renderPayoutsHistoryModal();
             modal.classList.remove('hidden');
-            lucide.createIcons();
+            safeCreateIcons();
         }
 
         function closePayoutsHistoryModal() {
@@ -15320,7 +15323,7 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
             adminState.invoicesHistoryModal.year = adminState.financeYear || 'ALL';
             renderInvoicesHistoryModal();
             modal.classList.remove('hidden');
-            lucide.createIcons();
+            safeCreateIcons();
         }
 
         function closeInvoicesHistoryModal() {
@@ -15797,7 +15800,7 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
                 dInput.value = new Date().toISOString().slice(0, 10);
             }
             renderGlobalExpensesTable();
-            lucide.createIcons();
+            safeCreateIcons();
         }
 
         function closeGlobalExpensesModal() {
@@ -15907,7 +15910,7 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
                 });
             });
 
-            lucide.createIcons();
+            safeCreateIcons();
         }
 
         document.getElementById('cancelEditExpenseBtn')?.addEventListener('click', () => {
@@ -16059,7 +16062,7 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
             } finally {
                 btn.disabled = false;
                 btn.innerHTML = '<i aria-hidden="true" data-lucide="clock" class="w-3 h-3 text-sky-400"></i><span>⏳ Recordatorio Últimas Horas</span>';
-                lucide.createIcons();
+                safeCreateIcons();
             }
         });
 
@@ -17222,7 +17225,7 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
 
             if (filtered.length === 0) {
                 tbody.innerHTML = `<tr><td colspan="10" class="py-10 text-center text-zinc-500 font-mono text-xs">No se han encontrado registros con los filtros actuales.<br><button type="button" onclick="resetLogsFilters()" class="mt-2 text-acid underline hover:text-white">Restablecer filtros</button></td></tr>`;
-                lucide.createIcons();
+                safeCreateIcons();
                 return;
             }
 
@@ -17315,7 +17318,7 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
                 `;
             }).join('');
 
-            lucide.createIcons();
+            safeCreateIcons();
         }
 
         window.openLogDetail = function(logId) {
@@ -17414,7 +17417,7 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
             }
 
             if (modal) modal.classList.remove('hidden');
-            lucide.createIcons();
+            safeCreateIcons();
         };
 
         window.toggleLogResolvedState = async function(logId, newResolved) {
@@ -17853,10 +17856,10 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
                     try {
                         await navigator.clipboard.writeText(text);
                         copyTraceBtn.innerHTML = '<i aria-hidden="true" data-lucide="check" class="w-3 h-3 text-emerald-400"></i><span>Copiado</span>';
-                        lucide.createIcons();
+                        safeCreateIcons();
                         setTimeout(() => {
                             copyTraceBtn.innerHTML = '<i aria-hidden="true" data-lucide="copy" class="w-3 h-3"></i><span>Copiar Traza</span>';
-                            lucide.createIcons();
+                            safeCreateIcons();
                         }, 2000);
                     } catch (e) {}
                 });
@@ -17869,10 +17872,10 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
                     try {
                         await navigator.clipboard.writeText(text);
                         copyPayloadBtn.innerHTML = '<i aria-hidden="true" data-lucide="check" class="w-3 h-3 text-emerald-400"></i><span>Copiado</span>';
-                        lucide.createIcons();
+                        safeCreateIcons();
                         setTimeout(() => {
                             copyPayloadBtn.innerHTML = '<i aria-hidden="true" data-lucide="copy" class="w-3 h-3"></i><span>Copiar JSON</span>';
-                            lucide.createIcons();
+                            safeCreateIcons();
                         }, 2000);
                     } catch (e) {}
                 });
@@ -17936,7 +17939,7 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
             } else {
                 loadAndRenderLogs(false);
             }
-            lucide.createIcons();
+            safeCreateIcons();
         }
         window.switchLogsSubTab = switchLogsSubTab;
 
@@ -18119,7 +18122,7 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
                 });
             });
 
-            lucide.createIcons();
+            safeCreateIcons();
         }
 
         function openVersionNoteModal(versionStr = '') {
@@ -18167,7 +18170,7 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
             }
 
             modal.classList.remove('hidden');
-            lucide.createIcons();
+            safeCreateIcons();
         }
 
         async function saveVersionNoteFromModal() {
@@ -18231,7 +18234,7 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
                 if (btn) {
                     btn.disabled = false;
                     btn.innerHTML = prevHtml;
-                    lucide.createIcons();
+                    safeCreateIcons();
                 }
             }
         }
@@ -19952,7 +19955,7 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
                     </article>
                 `;
             }).join('');
-            lucide.createIcons();
+            safeCreateIcons();
         }
 
         async function loadClientsControl(forceToast = false) {

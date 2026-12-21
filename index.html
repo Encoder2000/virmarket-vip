@@ -1535,7 +1535,7 @@
                 captureEl.classList.remove('hidden');
                 document.getElementById('stickyLotBar').classList.add('hidden');
             }
-            lucide.createIcons();
+            refreshLucideIcons();
         }
 
         // Cuenta atrás en vivo 24h
@@ -1568,7 +1568,7 @@
                         statusTextEl.innerHTML = '<span class="text-rose-400 font-semibold">Ventana VIP de 24h cerrada:</span> Si aún queda alguna prenda disponible, puedes reservarla antes de que salga en abierto a Vinted.';
                     }
                     clearInterval(state.countdownTimer);
-                    lucide.createIcons();
+                    refreshLucideIcons();
                     return;
                 }
                 const h = Math.floor(diff / 3600000);
@@ -1793,7 +1793,7 @@
 
             bindCardEvents();
             updateStickyBar();
-            lucide.createIcons();
+            refreshLucideIcons();
         }
 
         function bindCardEvents() {
@@ -2209,7 +2209,7 @@
                 document.getElementById('checkoutSuccessMsg').textContent =
                     `Hemos bloqueado ${refs.join(', ')}${priceInfo} para @${vintedUser}. Te hemos enviado un correo con el desglose y, en cuanto activemos tu precio VIP y la reservemos a tu usuario en Vinted, recibirás un segundo email con el enlace directo para completar la compra en 1 clic.`;
                 document.getElementById('checkoutSuccessBox').classList.remove('hidden');
-                lucide.createIcons();
+                refreshLucideIcons();
                 fetchCatalog(true);
             } catch (err) {
                 errBox.textContent = err.message || 'Error de conexión. Inténtalo de nuevo en unos segundos.';
@@ -2217,7 +2217,7 @@
             } finally {
                 btn.disabled = false;
                 btn.innerHTML = '<span>Confirmar Reserva Exclusiva</span><i aria-hidden="true" data-lucide="lock" class="w-4 h-4"></i>';
-                lucide.createIcons();
+                refreshLucideIcons();
             }
         });
 
