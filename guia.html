@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
     <meta name="theme-color" id="metaThemeColor" content="#09090B">
+    <meta name="color-scheme" id="metaColorScheme" content="light dark">
     <meta name="referrer" content="strict-origin-when-cross-origin">
     <meta name="robots" content="noindex, nofollow">
     <script>
@@ -29,6 +30,10 @@
                 if (metaTheme) {
                     metaTheme.setAttribute('content', isLight ? '#F8FAFC' : '#09090B');
                 }
+                const metaScheme = document.getElementById('metaColorScheme') || document.querySelector('meta[name="color-scheme"]');
+                if (metaScheme) {
+                    metaScheme.setAttribute('content', isLight ? 'light' : 'dark');
+                }
             } catch (e) {}
         })();
     </script>
@@ -43,6 +48,9 @@
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
     <script defer src="https://unpkg.com/lucide@1.94.0/dist/umd/lucide.min.js" integrity="sha384-79V7K2ABx1XIcmhJL1nqxIhJIS15boHtocvm5iUGC1xZ+f/rBP81SSy2YJm/k6OG" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
     <style>
+        :root { color-scheme: light dark; }
+        :root:has(> head > meta[name="color-scheme"][content="dark"]) { color-scheme: dark; }
+        :root:has(> head > meta[name="color-scheme"][content="light"]) { color-scheme: light; }
         body {
             background-color: #09090B;
             background-image:
@@ -1240,12 +1248,14 @@
         function initThemeEngine() {
             const btn = document.getElementById('themeToggleBtn');
             const metaTheme = document.getElementById('metaThemeColor') || document.querySelector('meta[name="theme-color"]');
+            const metaScheme = document.getElementById('metaColorScheme') || document.querySelector('meta[name="color-scheme"]');
 
             function applyTheme(mode) {
                 if (mode === 'light') {
                     document.documentElement.classList.add('theme-light');
                     document.documentElement.classList.remove('dark');
                     if (metaTheme) metaTheme.setAttribute('content', '#F8FAFC');
+                    if (metaScheme) metaScheme.setAttribute('content', 'light');
                     if (btn) {
                         btn.setAttribute('title', 'Cambiar a modo oscuro');
                         btn.setAttribute('aria-label', 'Cambiar a modo oscuro');
@@ -1255,6 +1265,7 @@
                     document.documentElement.classList.remove('theme-light');
                     document.documentElement.classList.add('dark');
                     if (metaTheme) metaTheme.setAttribute('content', '#09090B');
+                    if (metaScheme) metaScheme.setAttribute('content', 'dark');
                     if (btn) {
                         btn.setAttribute('title', 'Cambiar a modo claro');
                         btn.setAttribute('aria-label', 'Cambiar a modo claro');
@@ -1274,6 +1285,11 @@
                     applyTheme(next);
                 });
             }
+            window.addEventListener('storage', (e) => {
+                if (e.key === 'vm_theme') {
+                    applyTheme(e.newValue === 'light' ? 'light' : 'dark');
+                }
+            });
         }
 
         function setGuideAuthFeedback(msg, isError = true) {

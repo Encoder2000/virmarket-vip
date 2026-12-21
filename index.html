@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
     <meta name="theme-color" id="metaThemeColor" content="#FAF8F5">
+    <meta name="color-scheme" id="metaColorScheme" content="light dark">
     <meta name="referrer" content="strict-origin-when-cross-origin">
     <script>
         (function() {
@@ -27,6 +28,10 @@
                 const metaTheme = document.getElementById('metaThemeColor') || document.querySelector('meta[name="theme-color"]');
                 if (metaTheme) {
                     metaTheme.setAttribute('content', isLight ? '#FAF8F5' : '#0B0C0E');
+                }
+                const metaScheme = document.getElementById('metaColorScheme') || document.querySelector('meta[name="color-scheme"]');
+                if (metaScheme) {
+                    metaScheme.setAttribute('content', isLight ? 'light' : 'dark');
                 }
             } catch (e) {}
         })();
@@ -62,6 +67,7 @@
     <script defer src="https://stats.virmarsolutions.com/script.js" data-website-id="c3ff5fa2-af13-40d1-b7e0-fb0ad8dab1c8"></script>
     <style>
         :root {
+            color-scheme: light dark;
             --tw-acid: 250 248 245;
             --tw-acid-hover: 237 232 223;
             --vm-bg: #0B0C0E;
@@ -92,6 +98,9 @@
             --vm-book-line: rgba(44, 53, 45, 0.40);
             --vm-sticky-bg: rgba(16, 18, 22, 0.90);
         }
+
+        :root:has(> head > meta[name="color-scheme"][content="dark"]) { color-scheme: dark; }
+        :root:has(> head > meta[name="color-scheme"][content="light"]) { color-scheme: light; }
 
         body {
             background-color: #0B0C0E;
@@ -550,10 +559,59 @@
             border-top: 1px solid rgba(44, 53, 45, 0.16) !important;
             box-shadow: 0 -10px 25px -5px rgba(44, 53, 45, 0.08), 0 -4px 10px -4px rgba(44, 53, 45, 0.04) !important;
         }
-        /* Modales */
-        html.theme-light #checkoutModal,
-        html.theme-light #waitlistModal {
-            background-color: rgba(15, 23, 42, 0.6) !important;
+        /* Modales nativos <dialog> */
+        dialog.vm-dialog {
+            padding: 0;
+            border: 0;
+            background: transparent;
+            color: inherit;
+            max-width: none;
+            max-height: none;
+            margin: 0;
+            overflow: visible;
+        }
+        dialog.vm-dialog:modal {
+            overscroll-behavior: contain;
+        }
+        dialog.vm-dialog::backdrop {
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(4px);
+            overflow: hidden;
+            overscroll-behavior: contain;
+        }
+        html.theme-light #checkoutModal::backdrop,
+        html.theme-light #waitlistModal::backdrop {
+            background: rgba(15, 23, 42, 0.6);
+        }
+        dialog.vm-dialog--sheet[open] {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            padding: 0;
+        }
+        @media (min-width: 640px) {
+            dialog.vm-dialog--sheet[open] {
+                align-items: center;
+                padding: 1rem;
+            }
+        }
+        dialog.vm-dialog--lightbox[open] {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+        dialog.vm-dialog--lightbox::backdrop {
+            background: rgba(0, 0, 0, 0.95);
         }
         /* Toasts */
         html.theme-light #toastNotice {
@@ -1148,7 +1206,7 @@
     <!-- ========================================================================= -->
     <!-- MODAL CHECKOUT: CONFIRMAR RESERVA INDIVIDUAL O LOTE VIP -->
     <!-- ========================================================================= -->
-    <div id="checkoutModal" role="dialog" aria-modal="true" aria-labelledby="checkoutModalTitle" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <dialog id="checkoutModal" closedby="any" aria-labelledby="checkoutModalTitle" class="vm-dialog vm-dialog--sheet">
         <div class="w-full max-w-lg vm-card bg-obsidian-card rounded-t-2xl sm:rounded-2xl max-h-[92vh] overflow-y-auto p-5 sm:p-6">
             <div class="flex items-center justify-between pb-3.5 border-b border-obsidian-border">
                 <div>
@@ -1251,12 +1309,12 @@
                 </div>
             </div>
         </div>
-    </div>
+    </dialog>
 
     <!-- ========================================================================= -->
     <!-- MODAL LISTA DE ESPERA («APUNTARME EN COLA») -->
     <!-- ========================================================================= -->
-    <div id="waitlistModal" role="dialog" aria-modal="true" aria-labelledby="waitlistModalTitle" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <dialog id="waitlistModal" closedby="any" aria-labelledby="waitlistModalTitle" class="vm-dialog vm-dialog--sheet">
         <div class="w-full max-w-md bg-obsidian-card border border-obsidian-border rounded-t-2xl sm:rounded-2xl p-5 sm:p-6 shadow-2xl">
             <div class="flex items-center justify-between pb-3 border-b border-zinc-800">
                 <div>
@@ -1317,12 +1375,12 @@
                 </button>
             </form>
         </div>
-    </div>
+    </dialog>
 
     <!-- ========================================================================= -->
     <!-- VISOR AMPLIADO DE FOTOS (LIGHTBOX MÓVIL / PC) -->
     <!-- ========================================================================= -->
-    <div id="lightboxModal" role="dialog" aria-modal="true" aria-label="Visor ampliado de fotos" class="hidden fixed inset-0 z-50 bg-black/95 flex flex-col items-center justify-center p-4">
+    <dialog id="lightboxModal" closedby="any" aria-label="Visor ampliado de fotos" class="vm-dialog vm-dialog--lightbox">
         <button id="closeLightboxBtn" type="button" aria-label="Cerrar visor de fotos" class="absolute top-4 right-4 p-2.5 rounded-full bg-zinc-900 border border-zinc-700 text-white hover:border-acid keep-text-white">
             <i aria-hidden="true" data-lucide="x" class="w-5 h-5"></i>
         </button>
@@ -1332,7 +1390,7 @@
             <span id="lightboxCounter" class="font-mono text-xs text-zinc-400 keep-text-white">1 / 1</span>
             <button id="lightboxNextBtn" type="button" aria-label="Foto siguiente" class="px-4 py-2 rounded-lg bg-zinc-900 border border-zinc-700 text-xs font-mono text-white hover:border-acid keep-text-white">Siguiente →</button>
         </div>
-    </div>
+    </dialog>
 
     <!-- Toast rápido -->
     <div id="toastNotice" role="status" aria-live="polite" class="hidden fixed top-20 right-4 z-50 max-w-xs px-4 py-3 rounded-xl bg-obsidian-elevated border border-acid/60 text-xs text-white shadow-2xl"></div>
@@ -1834,37 +1892,23 @@
             });
         }
 
-        // Gestión accesible de modales (foco y retorno)
-        let lastFocusedTrigger = null;
-        function focusModalFirstElement(modalEl) {
-            if (!modalEl) return;
-            lastFocusedTrigger = document.activeElement;
-            const target = modalEl.querySelector('button, [href], input:not([type="hidden"]), select, textarea, [tabindex]:not([tabindex="-1"])');
-            if (target && typeof target.focus === 'function') {
-                setTimeout(() => target.focus(), 20);
-            }
-        }
-        function closeAllModalsAndRestoreFocus() {
+        // Gestión de modales nativos <dialog> (top-layer, Esc y retorno de foco automáticos)
+        function closeAllModals() {
             ['checkoutModal', 'waitlistModal', 'lightboxModal'].forEach((id) => {
-                document.getElementById(id)?.classList.add('hidden');
+                const el = document.getElementById(id);
+                if (el && el.open) el.close();
             });
-            if (lastFocusedTrigger && typeof lastFocusedTrigger.focus === 'function') {
-                lastFocusedTrigger.focus();
-                lastFocusedTrigger = null;
-            }
         }
 
         // Lightbox con soporte táctil, teclado y backdrop
         function openLightbox() {
             const modal = document.getElementById('lightboxModal');
-            const wasHidden = modal.classList.contains('hidden');
             document.getElementById('lightboxImg').src = state.lightboxPhotos[state.lightboxIndex];
             document.getElementById('lightboxCounter').textContent = `${state.lightboxIndex + 1} / ${state.lightboxPhotos.length}`;
-            modal.classList.remove('hidden');
-            if (wasHidden) focusModalFirstElement(modal);
+            if (modal && !modal.open) modal.showModal();
         }
         document.getElementById('closeLightboxBtn').addEventListener('click', () => {
-            closeAllModalsAndRestoreFocus();
+            closeAllModals();
         });
         document.getElementById('lightboxPrevBtn').addEventListener('click', () => {
             if (!state.lightboxPhotos.length) return;
@@ -1893,25 +1937,30 @@
             }
         }, { passive: true });
 
-        // Cierre de modales al hacer clic en el backdrop
-        [document.getElementById('checkoutModal'), document.getElementById('waitlistModal'), document.getElementById('lightboxModal')].forEach(modal => {
-            if (modal) {
-                modal.addEventListener('click', (e) => {
-                    if (e.target === modal) closeAllModalsAndRestoreFocus();
+        // Fallback de light-dismiss para navegadores sin closedby (Safari)
+        if (!('closedBy' in HTMLDialogElement.prototype)) {
+            document.querySelectorAll('dialog[closedby="any"]').forEach((dialog) => {
+                let pressedOnBackdrop = false;
+                dialog.addEventListener('pointerdown', (e) => {
+                    pressedOnBackdrop = e.target === dialog;
                 });
-            }
-        });
+                dialog.addEventListener('pointerup', (e) => {
+                    if (pressedOnBackdrop && e.target === dialog && dialog.open) {
+                        dialog.close();
+                    }
+                    pressedOnBackdrop = false;
+                });
+            });
+        }
 
-        // Cierre con Escape y navegación con flechas en teclado
+        // Navegación con flechas en teclado dentro del Lightbox (Esc lo gestiona <dialog>)
         document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape') {
-                closeAllModalsAndRestoreFocus();
-            } else if (e.key === 'ArrowLeft') {
+            if (e.key === 'ArrowLeft') {
                 const lb = document.getElementById('lightboxModal');
-                if (lb && !lb.classList.contains('hidden')) document.getElementById('lightboxPrevBtn')?.click();
+                if (lb && lb.open) document.getElementById('lightboxPrevBtn')?.click();
             } else if (e.key === 'ArrowRight') {
                 const lb = document.getElementById('lightboxModal');
-                if (lb && !lb.classList.contains('hidden')) document.getElementById('lightboxNextBtn')?.click();
+                if (lb && lb.open) document.getElementById('lightboxNextBtn')?.click();
             }
         });
 
@@ -1998,9 +2047,8 @@
             if (memberEmail && !emailIn.value) emailIn.value = memberEmail;
 
             renderCheckoutModalContents();
-            modal.classList.remove('hidden');
+            if (modal && !modal.open) modal.showModal();
             refreshLucideIcons();
-            focusModalFirstElement(modal);
         }
 
         function renderCheckoutModalContents() {
@@ -2019,7 +2067,8 @@
             mathBox.classList.remove('hidden');
             const math = computeCartTotals();
             if (math.count === 0) {
-                document.getElementById('checkoutModal').classList.add('hidden');
+                const m = document.getElementById('checkoutModal');
+                if (m && m.open) m.close();
                 updateStickyBar();
                 return;
             }
@@ -2068,10 +2117,10 @@
         document.getElementById('openCheckoutBtn').addEventListener('click', openCheckoutModal);
         document.getElementById('legacyOpenCheckoutBtn').addEventListener('click', openCheckoutModal);
         document.getElementById('closeCheckoutBtn').addEventListener('click', () => {
-            closeAllModalsAndRestoreFocus();
+            closeAllModals();
         });
         document.getElementById('checkoutDoneBtn').addEventListener('click', () => {
-            closeAllModalsAndRestoreFocus();
+            closeAllModals();
         });
 
         // Revalidar elegibilidad de bienvenida al introducir correo en el checkout
@@ -2180,12 +2229,12 @@
             document.getElementById('waitlistSubmitBtn').classList.remove('hidden');
             if (memberVinted) document.getElementById('waitlistVintedUser').value = memberVinted;
             if (memberEmail) document.getElementById('waitlistEmail').value = memberEmail;
-            document.getElementById('waitlistModal').classList.remove('hidden');
-            focusModalFirstElement(document.getElementById('waitlistModal'));
+            const wm = document.getElementById('waitlistModal');
+            if (wm && !wm.open) wm.showModal();
         }
 
         document.getElementById('closeWaitlistBtn').addEventListener('click', () => {
-            closeAllModalsAndRestoreFocus();
+            closeAllModals();
         });
 
         document.getElementById('waitlistForm').addEventListener('submit', async (e) => {
@@ -2399,6 +2448,7 @@
         function initThemeEngine() {
             const btn = document.getElementById('themeToggleBtn');
             const metaTheme = document.querySelector('meta[name="theme-color"]');
+            const metaScheme = document.getElementById('metaColorScheme') || document.querySelector('meta[name="color-scheme"]');
             const metaStatus = document.getElementById('metaAppleStatus') || document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');
 
             function applyTheme(theme) {
@@ -2407,6 +2457,7 @@
                     document.documentElement.classList.add('theme-light');
                     document.documentElement.classList.remove('dark');
                     if (metaTheme) metaTheme.setAttribute('content', '#FAF8F5');
+                    if (metaScheme) metaScheme.setAttribute('content', 'light');
                     if (metaStatus) metaStatus.setAttribute('content', 'default');
                     if (btn) {
                         btn.setAttribute('title', 'Cambiar a modo oscuro');
@@ -2417,6 +2468,7 @@
                     document.documentElement.classList.remove('theme-light');
                     document.documentElement.classList.add('dark');
                     if (metaTheme) metaTheme.setAttribute('content', '#0B0C0E');
+                    if (metaScheme) metaScheme.setAttribute('content', 'dark');
                     if (metaStatus) metaStatus.setAttribute('content', 'black-translucent');
                     if (btn) {
                         btn.setAttribute('title', 'Cambiar a modo claro');
@@ -2441,6 +2493,11 @@
                     applyTheme(nextTheme);
                 };
             }
+            window.addEventListener('storage', (e) => {
+                if (e.key === 'vm_theme') {
+                    applyTheme(e.newValue === 'dark' ? 'dark' : 'light');
+                }
+            });
         }
 
         // Cloudflare Turnstile (CAPTCHA invisible opcional)

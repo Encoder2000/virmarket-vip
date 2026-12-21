@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
     <meta name="theme-color" id="metaThemeColor" content="#09090B">
+    <meta name="color-scheme" id="metaColorScheme" content="light dark">
     <meta name="referrer" content="strict-origin-when-cross-origin">
     <script>
         (function() {
@@ -28,6 +29,10 @@
                 if (metaTheme) {
                     metaTheme.setAttribute('content', isLight ? '#FAF8F5' : '#0B0C0E');
                 }
+                const metaScheme = document.getElementById('metaColorScheme') || document.querySelector('meta[name="color-scheme"]');
+                if (metaScheme) {
+                    metaScheme.setAttribute('content', isLight ? 'light' : 'dark');
+                }
             } catch (e) {}
         })();
     </script>
@@ -43,9 +48,12 @@
     <script defer src="https://unpkg.com/lucide@1.94.0/dist/umd/lucide.min.js" integrity="sha384-79V7K2ABx1XIcmhJL1nqxIhJIS15boHtocvm5iUGC1xZ+f/rBP81SSy2YJm/k6OG" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
     <style>
         :root {
+            color-scheme: light dark;
             --tw-acid: 226 168 120;
             --tw-acid-hover: 235 185 143;
         }
+        :root:has(> head > meta[name="color-scheme"][content="dark"]) { color-scheme: dark; }
+        :root:has(> head > meta[name="color-scheme"][content="light"]) { color-scheme: light; }
         body {
             background-color: #0B0C0E;
             background-image:
@@ -260,6 +268,8 @@
             if (themeIcon) themeIcon.setAttribute('data-lucide', isLight ? 'moon' : 'sun');
             const metaTheme = document.getElementById('metaThemeColor');
             if (metaTheme) metaTheme.setAttribute('content', isLight ? '#FAF8F5' : '#0B0C0E');
+            const metaScheme = document.getElementById('metaColorScheme') || document.querySelector('meta[name="color-scheme"]');
+            if (metaScheme) metaScheme.setAttribute('content', isLight ? 'light' : 'dark');
             if (window.lucide && typeof lucide.createIcons === 'function') lucide.createIcons();
         }
         syncThemeBtn();
@@ -272,6 +282,14 @@
                 syncThemeBtn();
             });
         }
+        window.addEventListener('storage', (e) => {
+            if (e.key === 'vm_theme') {
+                const nextLight = e.newValue !== 'dark';
+                document.documentElement.classList.toggle('theme-light', nextLight);
+                document.documentElement.classList.toggle('dark', !nextLight);
+                syncThemeBtn();
+            }
+        });
     </script>
 </body>
 </html>
