@@ -4195,9 +4195,14 @@
                 </button>
             </div>
 
-            <!-- Formulario Rápido de Nuevo Gasto -->
+            <!-- Formulario Rápido de Nuevo / Editar Gasto -->
             <form id="addGlobalExpenseForm" class="p-3.5 rounded-2xl bg-obsidian-elevated border border-zinc-800 space-y-3">
-                <div class="font-display text-xs font-bold uppercase tracking-wider text-amber-300">Añadir Nuevo Gasto o Paca</div>
+                <div class="flex items-center justify-between gap-2">
+                    <div id="expenseFormHeading" class="font-display text-xs font-bold uppercase tracking-wider text-amber-300">Añadir Nuevo Gasto o Paca</div>
+                    <button type="button" id="cancelEditExpenseBtn" class="hidden px-2 py-0.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-[10px] font-mono text-zinc-300 hover:text-white transition-colors">
+                        Cancelar edición
+                    </button>
+                </div>
                 <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
                     <div>
                         <label class="block font-mono text-[10px] text-zinc-400 mb-1">Fecha</label>
@@ -15621,6 +15626,36 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
 
         
         // ======================== LIBRO DE PACAS & GASTOS GLOBALES ========================
+        let editingGlobalExpenseId = null;
+
+        function resetGlobalExpenseForm() {
+            editingGlobalExpenseId = null;
+            const heading = document.getElementById('expenseFormHeading');
+            const submitBtn = document.getElementById('saveExpenseBtn');
+            const cancelBtn = document.getElementById('cancelEditExpenseBtn');
+            if (heading) {
+                heading.textContent = 'Añadir Nuevo Gasto o Paca';
+                heading.classList.remove('text-sky-300');
+                heading.classList.add('text-amber-300');
+            }
+            if (submitBtn) {
+                submitBtn.textContent = '+ Apuntar Gasto';
+                submitBtn.classList.remove('bg-sky-400', 'hover:bg-sky-300');
+                submitBtn.classList.add('bg-amber-400', 'hover:bg-amber-300');
+            }
+            if (cancelBtn) cancelBtn.classList.add('hidden');
+            const dInput = document.getElementById('expenseDateInput');
+            if (dInput) dInput.value = new Date().toISOString().slice(0, 10);
+            const cInput = document.getElementById('expenseConceptInput');
+            if (cInput) cInput.value = '';
+            const catInput = document.getElementById('expenseCategoryInput');
+            if (catInput) catInput.value = 'PACA';
+            const aInput = document.getElementById('expenseAmountInput');
+            if (aInput) aInput.value = '';
+            const nInput = document.getElementById('expenseNotesInput');
+            if (nInput) nInput.value = '';
+        }
+
         function openGlobalExpensesModal() {
             const modal = document.getElementById('globalExpensesModal');
             if (!modal) return;
@@ -15634,6 +15669,7 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
         }
 
         function closeGlobalExpensesModal() {
+            resetGlobalExpenseForm();
             document.getElementById('globalExpensesModal')?.classList.add('hidden');
         }
 
@@ -15663,8 +15699,9 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
                 else if (x.category === 'DEVOLUCION_VINTED') catBadge = '<span class="px-1.5 py-0.5 rounded font-mono text-[9px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/30">DEVOLUCIÓN</span>';
                 else if (x.category === 'OTROS') catBadge = '<span class="px-1.5 py-0.5 rounded font-mono text-[9px] font-bold bg-zinc-800 text-zinc-400">OTROS</span>';
 
+                const isEditingRow = x.id === editingGlobalExpenseId;
                 return `
-                <tr class="hover:bg-obsidian-elevated/60 transition-colors border-b border-zinc-800/60">
+                <tr class="${isEditingRow ? 'bg-sky-500/10 ring-1 ring-inset ring-sky-400/40' : 'hover:bg-obsidian-elevated/60'} transition-colors border-b border-zinc-800/60">
                     <td class="py-2.5 px-3 font-mono text-[11px] text-zinc-300 whitespace-nowrap">${escapeHtml(x.date || '-')}</td>
                     <td class="py-2.5 px-3 whitespace-nowrap">${catBadge}</td>
                     <td class="py-2.5 px-3 min-w-[160px]">
@@ -15673,12 +15710,52 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
                     </td>
                     <td class="py-2.5 px-3 text-right font-mono tabular-nums font-bold text-amber-300 whitespace-nowrap">${fmtEur(x.amountEur)}</td>
                     <td class="py-2.5 px-3 text-center whitespace-nowrap">
-                        <button type="button" data-delete-expense="${escapeHtml(x.id)}" class="p-1 rounded bg-rose-500/10 hover:bg-rose-500/25 text-rose-400 transition-colors" title="Eliminar apunte de gasto">
-                            <i aria-hidden="true" data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                        </button>
+                        <div class="inline-flex items-center gap-1">
+                            <button type="button" data-edit-expense="${escapeHtml(x.id)}" class="p-1 rounded bg-sky-500/10 hover:bg-sky-500/25 text-sky-400 transition-colors" title="Editar apunte de gasto" aria-label="Editar apunte de gasto">
+                                <i aria-hidden="true" data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                            </button>
+                            <button type="button" data-delete-expense="${escapeHtml(x.id)}" class="p-1 rounded bg-rose-500/10 hover:bg-rose-500/25 text-rose-400 transition-colors" title="Eliminar apunte de gasto" aria-label="Eliminar apunte de gasto">
+                                <i aria-hidden="true" data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
                     </td>
                 </tr>`;
             }).join('');
+
+            tableBody.querySelectorAll('[data-edit-expense]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const id = btn.getAttribute('data-edit-expense');
+                    const item = (adminState.config.globalExpenses || []).find(x => x.id === id);
+                    if (!item) return;
+                    editingGlobalExpenseId = item.id;
+                    const dInput = document.getElementById('expenseDateInput');
+                    const cInput = document.getElementById('expenseConceptInput');
+                    const catInput = document.getElementById('expenseCategoryInput');
+                    const aInput = document.getElementById('expenseAmountInput');
+                    const nInput = document.getElementById('expenseNotesInput');
+                    if (dInput) dInput.value = item.date || '';
+                    if (cInput) cInput.value = item.concept || '';
+                    if (catInput) catInput.value = item.category || 'PACA';
+                    if (aInput) aInput.value = item.amountEur !== undefined ? String(item.amountEur) : '';
+                    if (nInput) nInput.value = item.notes || '';
+                    const heading = document.getElementById('expenseFormHeading');
+                    const submitBtn = document.getElementById('saveExpenseBtn');
+                    const cancelBtn = document.getElementById('cancelEditExpenseBtn');
+                    if (heading) {
+                        heading.textContent = 'Editando Gasto / Paca';
+                        heading.classList.remove('text-amber-300');
+                        heading.classList.add('text-sky-300');
+                    }
+                    if (submitBtn) {
+                        submitBtn.textContent = 'Guardar Cambios';
+                        submitBtn.classList.remove('bg-amber-400', 'hover:bg-amber-300');
+                        submitBtn.classList.add('bg-sky-400', 'hover:bg-sky-300');
+                    }
+                    if (cancelBtn) cancelBtn.classList.remove('hidden');
+                    renderGlobalExpensesTable();
+                    cInput?.focus();
+                });
+            });
 
             tableBody.querySelectorAll('[data-delete-expense]').forEach(btn => {
                 btn.addEventListener('click', async () => {
@@ -15688,6 +15765,7 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
                         toast('Eliminando apunte...');
                         await callAdminApi('save_config', { onlyExpenses: true, globalExpenses: updated });
                         adminState.config.globalExpenses = updated;
+                        if (id === editingGlobalExpenseId) resetGlobalExpenseForm();
                         renderGlobalExpensesTable();
                         renderRegistroWorkspace();
                         toast('✓ Apunte eliminado.');
@@ -15699,6 +15777,11 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
 
             lucide.createIcons();
         }
+
+        document.getElementById('cancelEditExpenseBtn')?.addEventListener('click', () => {
+            resetGlobalExpenseForm();
+            renderGlobalExpensesTable();
+        });
 
         document.getElementById('addGlobalExpenseForm')?.addEventListener('submit', async (e) => {
             e.preventDefault();
@@ -15713,18 +15796,21 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
                 return;
             }
 
-            const newEntry = {
-                id: 'EXP-' + Date.now().toString(36).toUpperCase(),
-                date,
-                concept,
-                category,
-                amountEur: round2(amountEur),
-                notes,
-                createdAt: new Date().toISOString()
-            };
-
             const current = Array.isArray(adminState.config.globalExpenses) ? adminState.config.globalExpenses : [];
-            const updated = [newEntry, ...current];
+            const isEditing = Boolean(editingGlobalExpenseId);
+            const updated = isEditing
+                ? current.map(x => x.id === editingGlobalExpenseId
+                    ? { ...x, date, concept, category, amountEur: round2(amountEur), notes, updatedAt: new Date().toISOString() }
+                    : x)
+                : [{
+                    id: 'EXP-' + Date.now().toString(36).toUpperCase(),
+                    date,
+                    concept,
+                    category,
+                    amountEur: round2(amountEur),
+                    notes,
+                    createdAt: new Date().toISOString()
+                }, ...current];
 
             const submitBtn = document.getElementById('saveExpenseBtn');
             if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Guardando...'; }
@@ -15732,16 +15818,17 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
             try {
                 await callAdminApi('save_config', { onlyExpenses: true, globalExpenses: updated });
                 adminState.config.globalExpenses = updated;
-                document.getElementById('expenseConceptInput').value = '';
-                document.getElementById('expenseAmountInput').value = '';
-                document.getElementById('expenseNotesInput').value = '';
+                resetGlobalExpenseForm();
                 renderGlobalExpensesTable();
                 renderRegistroWorkspace();
-                toast('✓ Gasto / Paca registrada con éxito.');
+                toast(isEditing ? '✓ Gasto / Paca actualizado con éxito.' : '✓ Gasto / Paca registrada con éxito.');
             } catch (err) {
                 toast(err.message, true);
             } finally {
-                if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = '+ Apuntar Gasto'; }
+                if (submitBtn) {
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = editingGlobalExpenseId ? 'Guardar Cambios' : '+ Apuntar Gasto';
+                }
             }
         });
 
