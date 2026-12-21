@@ -1490,6 +1490,14 @@
                                 <select id="financeYearSelect" aria-label="Ejercicio fiscal de Finanzas y DAC7" class="px-2.5 py-1.5 rounded-xl bg-obsidian-elevated border border-zinc-700 hover:border-acid font-mono text-xs font-bold text-acid focus:outline-none focus:border-acid cursor-pointer">
                                     <option value="2026">Año 2026</option>
                                 </select>
+                                <button type="button" id="openVintedZipImportBtn" class="px-3 py-1.5 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/40 text-xs font-mono font-bold text-emerald-300 flex items-center gap-1.5 transition-colors" title="Importar exportación .zip de Vinted desde PC, móvil o tablet (coste 0 €)">
+                                    <i aria-hidden="true" data-lucide="file-archive" class="w-3.5 h-3.5 text-emerald-400"></i>
+                                    <span>Importar ZIP</span>
+                                </button>
+                                <button type="button" id="openFiscalReportBtn" class="px-3 py-1.5 rounded-xl bg-sky-500/10 hover:bg-sky-500/20 border border-sky-500/40 text-xs font-mono font-bold text-sky-300 flex items-center gap-1.5 transition-colors" title="Emitir Dossier Fiscal para Asesor (Borrador Parcial YTD o Definitivo Año Cerrado)">
+                                    <i aria-hidden="true" data-lucide="file-spreadsheet" class="w-3.5 h-3.5 text-sky-400"></i>
+                                    <span>Informe Fiscal</span>
+                                </button>
                                 <button type="button" id="toggleMonthlyChartBtn" class="px-3 py-1.5 rounded-xl bg-obsidian-elevated hover:bg-zinc-800 border border-zinc-700 hover:border-acid text-xs font-mono text-zinc-200 flex items-center gap-1.5 transition-colors">
                                     <i aria-hidden="true" data-lucide="bar-chart-3" class="w-3.5 h-3.5 text-acid"></i>
                                     <span id="toggleMonthlyChartLabel">Ver Evolución Mensual</span>
@@ -1526,7 +1534,7 @@
                                     <span class="text-xs text-zinc-400">Transferido a banco</span>
                                     <span id="payoutsTotalEur" class="font-display text-lg font-bold text-white tabular-nums">0,00 €</span>
                                 </div>
-                                <p id="walletBalanceSub" class="text-[10px] text-zinc-400 font-mono">Saldo Vinted (21/11): —</p>
+                                <p id="walletBalanceSub" class="text-[10px] text-zinc-400 font-mono">Saldo Vinted: —</p>
                                 <div class="flex items-center justify-between gap-2 pt-1 border-t border-zinc-800/80">
                                     <button type="button" id="openPayoutsHistoryBtn" class="px-2 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-[10px] font-mono text-zinc-300 hover:text-white flex items-center gap-1 transition-colors">
                                         <i aria-hidden="true" data-lucide="landmark" class="w-3 h-3 text-emerald-400"></i>
@@ -11783,7 +11791,9 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
                 const blkChip = wallet.blockedReturnEur > 0 ? ` • ⚠️ ${fmtEur(wallet.blockedReturnEur)} incid./dev.` : '';
                 if (payBadgeEl) payBadgeEl.textContent = `${payCount} retiro${payCount === 1 ? '' : 's'}`;
                 if (payTotalEl) payTotalEl.textContent = fmtEur(payTotal);
-                if (walletSubEl) walletSubEl.textContent = `Saldo est. hoy: ${fmtEur(wallet.availableEur)} disp. + ${fmtEur(wallet.pendingEur)} pdte.${relChip}${blkChip} • Últ.${isAllYears ? '' : ' (' + selYear + ')'}: ${latestDate}${latestSrc}`;
+                const insGenRaw = String(ins?.generatedAt || '').slice(0, 10);
+                const insGenLabel = insGenRaw ? ` • Export: ${insGenRaw.split('-').reverse().join('/')}` : '';
+                if (walletSubEl) walletSubEl.textContent = `Saldo est. hoy: ${fmtEur(wallet.availableEur)} disp. + ${fmtEur(wallet.pendingEur)} pdte.${relChip}${blkChip} • Últ.${isAllYears ? '' : ' (' + selYear + ')'}: ${latestDate}${latestSrc}${insGenLabel}`;
             }
 
             // Facturas y Servicios Pagados
@@ -20467,6 +20477,902 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
             <div id="webPinterestBody"></div>
         </div>
     </div>
+
+    <!-- Modal Importador Web ZIP Vinted (Coste 0 € - PC / Móvil / Tablet) -->
+    <div id="vintedZipImportModal" role="dialog" aria-modal="true" aria-labelledby="vintedZipModalTitle" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/85 backdrop-blur-md overflow-y-auto">
+        <div class="relative w-full max-w-2xl my-auto rounded-3xl bg-obsidian-card border border-emerald-500/40 p-5 sm:p-6 shadow-2xl space-y-4">
+            <div class="flex items-start justify-between gap-3 border-b border-zinc-800 pb-3">
+                <div>
+                    <span class="font-mono text-[10px] uppercase tracking-wider text-emerald-400">Sincronización RGPD Local · Coste 0 € API</span>
+                    <h3 id="vintedZipModalTitle" class="font-display text-base sm:text-lg font-bold text-white uppercase">Importar Exportación ZIP de Vinted</h3>
+                </div>
+                <button type="button" id="closeVintedZipModalBtn" aria-label="Cerrar importador ZIP" class="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800 cursor-pointer">
+                    <i aria-hidden="true" data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <div class="rounded-2xl bg-obsidian-elevated border border-zinc-800 p-4 space-y-2.5 text-xs text-zinc-300">
+                <p>Selecciona el archivo <code class="text-emerald-300">.zip</code> descargado de Vinted desde <strong>Descargas, Google Drive o iCloud</strong> (compatible con PC, móvil y tablet).</p>
+                <p class="text-[11px] text-zinc-400">🔒 <strong>Privacidad estricta y lectura por bloques:</strong> el ZIP <strong>no</strong> se sube a ningún servidor ni consume RAM completa. Solo se leen <code class="text-zinc-200">income_reports</code>, <code class="text-zinc-200">orders</code>, <code class="text-zinc-200">listings</code>, <code class="text-zinc-200">deleted_items</code>, <code class="text-zinc-200">payouts</code>, <code class="text-zinc-200">wallet_balance</code>, <code class="text-zinc-200">invoices</code>, <code class="text-zinc-200">alerts_by_other_members</code>, <code class="text-zinc-200">messages</code> y <code class="text-zinc-200">feedback</code>. Jamás se leen datos de contribuyente, direcciones ni contacto.</p>
+                <div class="pt-1 flex flex-wrap items-center gap-2">
+                    <input type="file" id="vintedZipFileInput" accept=".zip,application/zip" class="block w-full text-xs text-zinc-300 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-mono file:font-bold file:bg-emerald-500/20 file:text-emerald-300 hover:file:bg-emerald-500/30 cursor-pointer">
+                </div>
+            </div>
+
+            <div id="vintedZipStatusBox" class="hidden rounded-xl bg-obsidian-elevated border border-zinc-800 p-3 text-xs font-mono text-zinc-300 space-y-2">
+                <div id="vintedZipStatusText">Preparando lectura...</div>
+                <div class="w-full h-2 rounded-full bg-zinc-900 overflow-hidden border border-zinc-800">
+                    <div id="vintedZipProgressBar" class="h-full bg-emerald-400 transition-all duration-200" style="width:0%"></div>
+                </div>
+            </div>
+
+            <div id="vintedZipPreviewBox" class="hidden space-y-3">
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs font-mono" id="vintedZipSummaryGrid"></div>
+                <div id="vintedZipDetailsList" class="max-h-48 overflow-y-auto rounded-xl bg-obsidian border border-zinc-800 p-3 text-[11px] font-mono text-zinc-300 space-y-1"></div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-end gap-2 pt-3 border-t border-zinc-800">
+                <button type="button" id="cancelVintedZipBtn" class="px-4 py-2 rounded-xl bg-obsidian-elevated border border-zinc-700 text-xs font-mono text-zinc-300 hover:text-white cursor-pointer">Cerrar</button>
+                <button type="button" id="applyVintedZipBtn" disabled class="px-5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 disabled:opacity-40 disabled:cursor-not-allowed text-obsidian font-display font-bold text-xs uppercase tracking-wider cursor-pointer">Aplicar en VirMarket</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Dossier Fiscal para Asesor (Parcial YTD / Definitivo Año Cerrado) -->
+    <div id="fiscalReportModal" role="dialog" aria-modal="true" aria-labelledby="fiscalReportModalTitle" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/85 backdrop-blur-md overflow-y-auto">
+        <div class="relative w-full max-w-2xl my-auto rounded-3xl bg-obsidian-card border border-sky-500/40 p-5 sm:p-6 shadow-2xl space-y-4">
+            <div class="flex items-start justify-between gap-3 border-b border-zinc-800 pb-3">
+                <div>
+                    <span class="font-mono text-[10px] uppercase tracking-wider text-sky-400">Hacienda · Asesoría Fiscal · Coste 0 €</span>
+                    <h3 id="fiscalReportModalTitle" class="font-display text-base sm:text-lg font-bold text-white uppercase">Dossier Fiscal para Asesor</h3>
+                </div>
+                <button type="button" id="closeFiscalReportModalBtn" aria-label="Cerrar informe fiscal" class="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800 cursor-pointer">
+                    <i aria-hidden="true" data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-obsidian-elevated border border-zinc-800 p-3.5">
+                <div class="flex items-center gap-2">
+                    <label for="fiscalModalYearSelect" class="text-xs font-mono text-zinc-400">Ejercicio:</label>
+                    <select id="fiscalModalYearSelect" class="px-3 py-1.5 rounded-xl bg-obsidian border border-zinc-700 font-mono text-xs font-bold text-acid focus:outline-none focus:border-acid cursor-pointer"></select>
+                </div>
+                <span id="fiscalModeBadge" class="px-2.5 py-1 rounded-full font-mono text-[11px] font-bold"></span>
+            </div>
+
+            <p id="fiscalModeNote" class="text-[11px] font-mono text-zinc-400"></p>
+
+            <div id="fiscalForceDraftWrap" class="hidden flex items-center gap-2 text-xs text-zinc-300">
+                <input type="checkbox" id="fiscalForceDraftCheck" class="accent-sky-400 cursor-pointer">
+                <label for="fiscalForceDraftCheck" class="cursor-pointer">Emitir como <strong>Borrador Parcial</strong> en lugar de Definitivo</label>
+            </div>
+
+            <div id="fiscalSummaryGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs font-mono"></div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-2 border-t border-zinc-800">
+                <button type="button" id="downloadFiscalPdfBtn" class="px-4 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-obsidian font-display font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 cursor-pointer">
+                    <i aria-hidden="true" data-lucide="printer" class="w-4 h-4"></i>
+                    <span>PDF Ejecutivo</span>
+                </button>
+                <button type="button" id="downloadFiscalSalesCsvBtn" class="px-4 py-2.5 rounded-xl bg-obsidian-elevated hover:bg-zinc-800 border border-zinc-700 hover:border-acid text-xs font-mono font-bold text-zinc-200 flex items-center justify-center gap-1.5 cursor-pointer">
+                    <i aria-hidden="true" data-lucide="table" class="w-4 h-4 text-acid"></i>
+                    <span>CSV Ventas</span>
+                </button>
+                <button type="button" id="downloadFiscalExpensesCsvBtn" class="px-4 py-2.5 rounded-xl bg-obsidian-elevated hover:bg-zinc-800 border border-zinc-700 hover:border-emerald-400 text-xs font-mono font-bold text-zinc-200 flex items-center justify-center gap-1.5 cursor-pointer">
+                    <i aria-hidden="true" data-lucide="wallet" class="w-4 h-4 text-emerald-400"></i>
+                    <span>CSV Gastos/Retiros</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    (() => {
+        const VINTED_ALLOWED_PREFIXES = [
+            'income_reports/', 'orders/', 'orders_completed_manually/',
+            'listings/', 'deleted_items/', 'feedback/', 'messages/',
+            'payouts/', 'wallet_balance/', 'invoices/', 'alerts_by_other_members/'
+        ];
+        const OWN_CDN_MARKERS = ['virmarket.virmarsolutions.com', 'raw.githubusercontent.com/Encoder2000/virmarket-vip/'];
+        const hasOwnCdnUrl = (photos) => Array.isArray(photos) && photos.some(p => OWN_CDN_MARKERS.some(m => String(p || '').includes(m)));
+        const vNorm = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+        const vRound2 = (n) => Math.round((Number(n || 0) + Number.EPSILON) * 100) / 100;
+        const vEsc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+        const vFmtEur = (n) => `${vRound2(n).toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`;
+        const vCsvCell = (v) => {
+            const s = String(v ?? '').replace(/\r?\n/g, ' ');
+            return /[;"]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+        };
+        const vCsvNum = (n) => vRound2(n).toFixed(2).replace('.', ',');
+
+        function downloadCsvEs(filename, rows) {
+            const content = '\uFEFF' + rows.map(r => r.map(vCsvCell).join(';')).join('\r\n');
+            const blob = new Blob([content], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(() => URL.revokeObjectURL(url), 1500);
+        }
+
+        function loadScriptOnce(src) {
+            return new Promise((resolve, reject) => {
+                if (document.querySelector(`script[src="${src}"]`)) return resolve();
+                const s = document.createElement('script');
+                s.src = src;
+                s.async = true;
+                s.onload = () => resolve();
+                s.onerror = () => reject(new Error(`No se pudo cargar ${src}`));
+                document.head.appendChild(s);
+            });
+        }
+
+        async function ensureZipAndPdfLibs() {
+            await loadScriptOnce('https://cdn.jsdelivr.net/npm/@zip.js/zip.js@2.7.53/dist/zip.min.js');
+            await loadScriptOnce('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js');
+            if (window.pdfjsLib && !window.pdfjsLib.GlobalWorkerOptions.workerSrc) {
+                window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+            }
+        }
+
+        async function extractPdfTextFromBlob(blob) {
+            const buf = await blob.arrayBuffer();
+            const pdf = await window.pdfjsLib.getDocument({ data: buf }).promise;
+            let full = '';
+            for (let i = 1; i <= pdf.numPages; i++) {
+                const page = await pdf.getPage(i);
+                const tc = await page.getTextContent();
+                full += tc.items.map(it => it.str).join(' ') + '\n';
+            }
+            return full;
+        }
+
+        function parseOrdersHtml(html) {
+            const out = [];
+            for (const b of html.split('<div class="cell" itemscope>').slice(1)) {
+                const gp = (n) => {
+                    const m = b.match(new RegExp(`itemprop="${n}"[^>]*>([\\s\\S]*?)</span>`));
+                    return m ? m[1].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim() : '';
+                };
+                const pur = gp('order_purchased');
+                const lu = gp('last_updated');
+                const valM = gp('order_value').match(/([\d.,]+)/);
+                const items = [];
+                for (const liM of b.matchAll(/<li itemscope>([\s\S]*?)<\/li>/g)) {
+                    const li = liM[1];
+                    const mt = li.match(/itemprop="item_title"[^>]*>([\s\S]*?)<\/span>/);
+                    const mp = li.match(/itemprop="item_price"[^>]*>([\s\S]*?)<\/span>/);
+                    const pm = mp ? mp[1].match(/([\d.,]+)/) : null;
+                    items.push({
+                        title: mt ? mt[1].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim() : '',
+                        price: pm ? vRound2(parseFloat(pm[1].replace(',', '.'))) : 0
+                    });
+                }
+                const sellerRaw = gp('seller');
+                const buyerRaw = gp('buyer');
+                out.push({
+                    purchasedIso: pur ? pur.slice(0, 19).replace(' ', 'T') + '.000Z' : '',
+                    purchasedMs: pur ? Date.parse(pur.slice(0, 19).replace(' ', 'T') + 'Z') : 0,
+                    lastUpdatedIso: lu ? lu.slice(0, 19).replace(' ', 'T') + '.000Z' : '',
+                    lastUpdatedMs: lu ? Date.parse(lu.slice(0, 19).replace(' ', 'T') + 'Z') : 0,
+                    status: gp('status'),
+                    seller: sellerRaw === 'No hay datos' ? '' : sellerRaw.replace(/^@/, '').trim(),
+                    buyer: buyerRaw === 'No hay datos' ? '' : buyerRaw.replace(/^@/, '').trim(),
+                    value: valM ? vRound2(parseFloat(valM[1].replace(',', '.'))) : 0,
+                    items
+                });
+            }
+            return out;
+        }
+
+        function parseCatalogHtml(html, folderPrefix) {
+            const out = [];
+            for (const b of html.split('<div class="cell" itemscope>').slice(1)) {
+                const gp = (n) => {
+                    const m = b.match(new RegExp(`itemprop="${n}"[^>]*>([\\s\\S]*?)</(?:span|div)>`));
+                    return m ? m[1].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim() : '';
+                };
+                const photos = [...b.matchAll(/src="(photos\/[^"]+)"/g)].map(m => folderPrefix + m[1]);
+                const valM = gp('order_value').match(/([\d.,]+)/);
+                const cr = gp('created_at').slice(0, 19);
+                out.push({
+                    title: gp('title'),
+                    description: gp('description').slice(0, 400),
+                    brand: gp('brand'),
+                    size: gp('size'),
+                    condition: gp('status') || 'Muy bueno',
+                    views: parseInt(gp('views_count') || '0', 10) || 0,
+                    favs: parseInt(gp('favourite_count') || '0', 10) || 0,
+                    createdAt: cr,
+                    createdMs: cr.length >= 16 ? Date.parse(cr.slice(0, 16).replace(' ', 'T') + ':00Z') : 0,
+                    price: valM ? vRound2(parseFloat(valM[1].replace(',', '.'))) : 0,
+                    photos
+                });
+            }
+            return out;
+        }
+
+        function parsePayoutsWalletHtml(payHtml, wbHtml) {
+            const recent = [];
+            if (payHtml) {
+                for (const b of payHtml.split('<div class="cell" itemscope>').slice(1)) {
+                    const st = (b.match(/itemprop="status"[^>]*>([\s\S]*?)<\/span>/) || [])[1]?.trim() || '';
+                    const amt = parseFloat((b.match(/itemprop="amount"[^>]*>([\s\S]*?)<\/span>/) || [])[1]?.trim() || '0') || 0;
+                    const cr = (b.match(/itemprop="created_at"[^>]*>([\s\S]*?)<\/span>/) || [])[1]?.trim() || '';
+                    if (st === 'processed') {
+                        recent.push({ status: st, amountEur: vRound2(amt), createdAt: cr });
+                    }
+                }
+            }
+            recent.sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+            let avail = 0, pend = 0;
+            if (wbHtml) {
+                const txt = wbHtml.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+                const ma = txt.match(/Saldo disponible\s+([\d.,]+)\s*EUR/);
+                const mp = txt.match(/Saldo pendiente\s+([\d.,]+)\s*EUR/);
+                if (ma) avail = vRound2(parseFloat(ma[1].replace(',', '.')));
+                if (mp) pend = vRound2(parseFloat(mp[1].replace(',', '.')));
+            }
+            return {
+                count: recent.length,
+                totalEur: vRound2(recent.reduce((s, x) => s + x.amountEur, 0)),
+                walletAvailableEur: avail,
+                walletPendingEur: pend,
+                lastPayoutAt: recent[0] ? recent[0].createdAt.slice(0, 10) : '',
+                recent
+            };
+        }
+
+        function parseModerationHtml(html) {
+            if (!html) return { total: 0, byReason: {}, recent: [], records: [] };
+            const counts = {};
+            const records = [];
+            for (const b of html.split('<div class="cell" itemscope>').slice(1)) {
+                const dt = (b.match(/itemprop="created_at"[^>]*>([\s\S]*?)<\/div>/) || [])[1]?.trim() || '';
+                const rs = ((b.match(/itemprop="report_reason"[^>]*>([\s\S]*?)<\/span>/) || [])[1] || '').replace(/\s+/g, ' ').trim();
+                if (!rs) continue;
+                counts[rs] = (counts[rs] || 0) + 1;
+                records.push({ date: dt.slice(0, 10), reason: rs });
+            }
+            records.sort((a, b) => b.date.localeCompare(a.date));
+            return { total: records.length, byReason: counts, recent: records.slice(0, 10), records };
+        }
+
+        function matchPdfsToOrdersJs(pdfTxs, sellerOrders) {
+            const used = new Set();
+            const paired = pdfTxs.map(() => null);
+            pdfTxs.forEach((p, idx) => {
+                let best = null;
+                sellerOrders.forEach((o, i) => {
+                    if (used.has(i) || !o.lastUpdatedMs || o.status.toLowerCase().includes('cancelado')) return;
+                    const sec = Math.abs(p.completedMs - o.lastUpdatedMs) / 1000;
+                    if (sec <= 180 && Math.abs(o.value - p.amount) < 0.02) {
+                        if (!best || sec < best.sec) best = { sec, i, o };
+                    }
+                });
+                if (best) { used.add(best.i); paired[idx] = { p, o: best.o }; }
+            });
+            pdfTxs.forEach((p, idx) => {
+                if (paired[idx]) return;
+                const cands = [];
+                sellerOrders.forEach((o, i) => {
+                    if (used.has(i) || !o.purchasedMs || o.status.toLowerCase().includes('cancelado')) return;
+                    const diffD = (p.completedMs - o.purchasedMs) / 86400000;
+                    if (diffD >= -0.5 && diffD <= 45 && Math.abs(o.value - p.amount) < 0.02) cands.push({ d: Math.abs(diffD), i, o });
+                });
+                if (cands.length) {
+                    cands.sort((a, b) => a.d - b.d);
+                    used.add(cands[0].i);
+                    paired[idx] = { p, o: cands[0].o };
+                }
+            });
+            pdfTxs.forEach((p, idx) => {
+                if (paired[idx]) return;
+                let best = null;
+                sellerOrders.forEach((o, i) => {
+                    if (used.has(i) || !o.lastUpdatedMs || !o.status.toLowerCase().includes('completado')) return;
+                    const sec = Math.abs(p.completedMs - o.lastUpdatedMs) / 1000;
+                    if (sec <= 180 && (!best || sec < best.sec)) best = { sec, i, o };
+                });
+                if (best) { used.add(best.i); paired[idx] = { p, o: best.o }; }
+                else paired[idx] = { p, o: null };
+            });
+            return paired;
+        }
+
+        async function compressBlobToThumbBase64(blob) {
+            const url = URL.createObjectURL(blob);
+            try {
+                const img = await new Promise((res, rej) => {
+                    const im = new Image();
+                    im.onload = () => res(im);
+                    im.onerror = rej;
+                    im.src = url;
+                });
+                const maxDim = 280;
+                const ratio = Math.min(1, maxDim / Math.max(img.width || 1, img.height || 1));
+                const w = Math.max(1, Math.round((img.width || 1) * ratio));
+                const h = Math.max(1, Math.round((img.height || 1) * ratio));
+                const canvas = document.createElement('canvas');
+                canvas.width = w; canvas.height = h;
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(img, 0, 0, w, h);
+                let dataUrl = canvas.toDataURL('image/webp', 0.76);
+                if (!dataUrl || !dataUrl.startsWith('data:image/webp')) {
+                    dataUrl = canvas.toDataURL('image/jpeg', 0.8);
+                }
+                return dataUrl;
+            } finally {
+                URL.revokeObjectURL(url);
+            }
+        }
+
+        // Estado temporal del Dry-Run del ZIP
+        let zipPlan = null;
+
+        function setZipStatus(text, pct) {
+            const box = document.getElementById('vintedZipStatusBox');
+            const tx = document.getElementById('vintedZipStatusText');
+            const bar = document.getElementById('vintedZipProgressBar');
+            if (box) box.classList.remove('hidden');
+            if (tx) tx.textContent = text;
+            if (bar && typeof pct === 'number') bar.style.width = `${Math.max(0, Math.min(100, pct))}%`;
+        }
+
+        function openZipModal() {
+            const m = document.getElementById('vintedZipImportModal');
+            if (!m) return;
+            zipPlan = null;
+            document.getElementById('vintedZipFileInput').value = '';
+            document.getElementById('vintedZipStatusBox').classList.add('hidden');
+            document.getElementById('vintedZipPreviewBox').classList.add('hidden');
+            document.getElementById('applyVintedZipBtn').disabled = true;
+            m.classList.remove('hidden');
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function closeZipModal() {
+            document.getElementById('vintedZipImportModal')?.classList.add('hidden');
+        }
+
+        async function analyzeVintedZipFile(file) {
+            try {
+                setZipStatus('Cargando motores de lectura local (zip.js + pdf.js)...', 8);
+                await ensureZipAndPdfLibs();
+
+                setZipStatus(`Abriendo índice de ${file.name} (lectura por rangos, sin subir nada)...`, 18);
+                const reader = new window.zip.ZipReader(new window.zip.BlobReader(file));
+                const entries = await reader.getEntries();
+
+                const entryMap = new Map();
+                let rootPrefix = '';
+                for (const e of entries) {
+                    if (e.directory) continue;
+                    const fn = e.filename.replace(/\\/g, '/');
+                    if (!rootPrefix) {
+                        const m = fn.match(/^(.*?)(?:income_reports|orders|listings)\//);
+                        if (m) rootPrefix = m[1];
+                    }
+                    const rel = rootPrefix && fn.startsWith(rootPrefix) ? fn.slice(rootPrefix.length) : fn;
+                    if (VINTED_ALLOWED_PREFIXES.some(pref => rel.startsWith(pref))) {
+                        entryMap.set(rel, e);
+                    }
+                }
+                const readText = async (rel) => {
+                    const e = entryMap.get(rel);
+                    return e ? e.getData(new window.zip.TextWriter()) : '';
+                };
+                const readBlob = async (rel) => {
+                    const e = entryMap.get(rel);
+                    return e ? e.getData(new window.zip.BlobWriter()) : null;
+                };
+
+                setZipStatus('Extrayendo informes de ingresos PDF...', 32);
+                const annualOfficial = {};
+                const pdfTxs = [];
+                const incKeys = [...entryMap.keys()].filter(k => k.startsWith('income_reports/pdfs/') && k.endsWith('.pdf')).sort();
+                for (const k of incKeys) {
+                    const yr = k.split('/').pop().split('.')[0];
+                    const blob = await readBlob(k);
+                    const txt = await extractPdfTextFromBlob(blob);
+                    const re = /\d+\.\s+Transacción\s+n\.º\s+#(\d+),\s*(\d{2}\/\d{2}\/\d{4}),\s*(\d{2}:\d{2})\s+([\d.,]+)\s*€/g;
+                    let cYr = 0, sYr = 0, m;
+                    while ((m = re.exec(txt)) !== null) {
+                        const [dd, mm, yyyy] = m[2].split('/');
+                        const iso = `${yyyy}-${mm}-${dd}T${m[3]}:00.000Z`;
+                        const amt = vRound2(parseFloat(m[4].replace(',', '.')));
+                        pdfTxs.push({ year: parseInt(yr, 10), txId: m[1], completedAtIso: iso, completedMs: Date.parse(iso), amount: amt });
+                        cYr++; sYr = vRound2(sYr + amt);
+                    }
+                    annualOfficial[yr] = { count: cYr, totalEur: sYr };
+                }
+
+                setZipStatus('Leyendo pedidos, catálogo, pagos y alertas...', 55);
+                const ordersHtml = await readText('orders/index.html');
+                const orders = ordersHtml ? parseOrdersHtml(ordersHtml) : [];
+                const sellerOrders = orders.filter(o => (o.buyer || '').toLowerCase() !== 'fridazahara');
+                const cancelledOrders = sellerOrders.filter(o => o.status.toLowerCase().includes('cancelado'));
+
+                const listingsHtml = await readText('listings/index.html');
+                const deletedHtml = await readText('deleted_items/index.html');
+                const listings = listingsHtml ? parseCatalogHtml(listingsHtml, 'listings/') : [];
+                const deleted = deletedHtml ? parseCatalogHtml(deletedHtml, 'deleted_items/') : [];
+
+                const payHtml = await readText('payouts/index.html');
+                const wbHtml = await readText('wallet_balance/index.html');
+                const payoutsData = parsePayoutsWalletHtml(payHtml, wbHtml);
+
+                const modHtml = await readText('alerts_by_other_members/index.html');
+                const moderationData = parseModerationHtml(modHtml);
+
+                // Facturas PDF (resumen rápido)
+                setZipStatus('Auditando facturas PDF...', 72);
+                const invKeys = [...entryMap.keys()].filter(k => k.startsWith('invoices/pdfs/') && k.endsWith('.pdf')).sort();
+                let vgltCount = 0, vgltEur = 0, frltCount = 0, frltEur = 0, promoEur = 0, retCount = 0, retEur = 0, protCount = 0, protEur = 0, zeroCount = 0;
+                const invRecords = [];
+                const monthsEs = { enero:'01', febrero:'02', marzo:'03', abril:'04', mayo:'05', junio:'06', julio:'07', agosto:'08', septiembre:'09', octubre:'10', noviembre:'11', diciembre:'12' };
+                for (let i = 0; i < invKeys.length; i++) {
+                    const k = invKeys[i];
+                    if (i % 40 === 0) setZipStatus(`Auditando facturas PDF (${i + 1}/${invKeys.length})...`, 72 + Math.round((i / Math.max(1, invKeys.length)) * 18));
+                    const blob = await readBlob(k);
+                    const txt = await extractPdfTextFromBlob(blob);
+                    const mi = txt.match(/Factura:\s*([A-Z]+)\s+(\d+)/);
+                    const code = mi ? mi[1] : (txt.includes('VGLT') ? 'VGLT' : (txt.includes('FRLT') ? 'FRLT' : 'OTRO'));
+                    const num = mi ? mi[2] : k.split('/').pop().replace('.pdf', '');
+                    const md = txt.match(/Emitida:\s*([a-záéíóú]+)\s+(\d{1,2}),\s*(\d{4})/i);
+                    const dateIso = md ? `${md[3]}-${monthsEs[md[1].toLowerCase()] || '01'}-${String(md[2]).padStart(2, '0')}` : '';
+                    const mt = txt.match(/Total:\s*(-?[\d.,]+)\s*€/);
+                    const tot = mt ? vRound2(parseFloat(mt[1].replace(',', '.'))) : 0;
+                    const low = txt.toLowerCase();
+                    let cat = 'OTRO';
+                    if (/destacado|escaparate|showcase|colecciones/.test(low)) { cat = 'PROMO'; promoEur = vRound2(promoEur + tot); }
+                    else if (/devoluci[oó]n/.test(low)) { cat = 'DEVOLUCION'; retCount++; retEur = vRound2(retEur + tot); }
+                    else if (/protecci[oó]n al comprador|tasa de vinted para/.test(low)) { cat = 'PROTECCION'; protCount++; protEur = vRound2(protEur + tot); }
+                    else if (/gastos de env[ií]o/.test(low)) cat = 'ENVIO';
+                    if (Math.abs(tot) < 0.01) zeroCount++;
+                    if (code === 'VGLT') { vgltCount++; vgltEur = vRound2(vgltEur + tot); }
+                    else if (code === 'FRLT') { frltCount++; frltEur = vRound2(frltEur + tot); }
+                    invRecords.push({ id: `${code}-${num}`, code, date: dateIso, category: cat, title: `Factura ${code} ${num}`, totalEur: tot, source: 'EXPORT' });
+                }
+                invRecords.sort((a, b) => (b.date + b.id).localeCompare(a.date + a.id));
+                const invoicesAudit = {
+                    totalCount: vgltCount + frltCount, vgltCount, vgltEur, frltCount, frltEur,
+                    zeroInvoicesCount: zeroCount, extraServicesEur: promoEur,
+                    returnCount: retCount, returnEur: retEur, protectionCount: protCount, protectionEur: protEur,
+                    lastInvoiceAt: invRecords[0]?.date || '', records: invRecords
+                };
+
+                // Catálogo por título normalizado
+                const catMap = new Map();
+                for (const it of [...listings, ...deleted]) {
+                    const tn = vNorm(it.title);
+                    if (!tn) continue;
+                    if (!catMap.has(tn)) catMap.set(tn, []);
+                    catMap.get(tn).push(it);
+                }
+
+                // Emparejar PDFs con pedidos
+                const paired = matchPdfsToOrdersJs(pdfTxs, sellerOrders);
+                const unifiedSales = paired.map(({ p, o }) => {
+                    const items = o?.items || [];
+                    const isLot = items.length > 1;
+                    const catMatches = [];
+                    items.forEach(it => (catMap.get(vNorm(it.title)) || []).forEach(c => catMatches.push(c)));
+                    const firstCat = catMatches[0] || null;
+                    const mainTitle = isLot
+                        ? `Lote de ${items.length} artículos — ${items.slice(0, 2).map(it => it.title.slice(0, 28)).join(', ')}${items.length > 2 ? '...' : ''}`
+                        : (items[0]?.title || `Venta Vinted #${p.txId}`);
+                    const pubPrice = catMatches.length >= items.length && items.length
+                        ? vRound2(catMatches.reduce((s, c) => s + c.price, 0))
+                        : (firstCat && !isLot ? firstCat.price : 0);
+                    const photoEntry = catMatches.find(c => c.photos.length && entryMap.has(c.photos[0]))?.photos[0] || '';
+                    return {
+                        txId: p.txId, year: p.year, completedAt: p.completedAtIso,
+                        soldAt: o?.purchasedIso || p.completedAtIso, soldPriceEur: p.amount,
+                        buyerVinted: o?.buyer || '', title: mainTitle,
+                        brand: firstCat?.brand || '', size: firstCat?.size || '', condition: firstCat?.condition || 'Muy bueno',
+                        publishedPriceEur: pubPrice, listedAt: firstCat?.createdAt || '',
+                        lotItems: isLot ? items : [], isLot, photoEntry
+                    };
+                });
+
+                // Cruce contra adminState.garments
+                const garments = Array.isArray(window.adminState?.garments) ? window.adminState.garments : [];
+                const byTx = new Map();
+                garments.forEach(g => {
+                    const tx = String(g.vintedTxId || '').trim();
+                    if (tx) byTx.set(tx, g);
+                });
+                const salesByTx = new Map(unifiedSales.map(s => [s.txId, s]));
+
+                const updates = [];
+                const details = [];
+                const photosToUpload = [];
+                const patchedRefs = new Set();
+
+                let countNewSales = 0, countEnCaminoFixed = 0, countBuyerOrPriceFixed = 0;
+
+                // 1) EN_CAMINO desfasadas
+                for (const g of garments) {
+                    if (String(g.status || '').toUpperCase() !== 'EN_CAMINO') continue;
+                    const tx = String(g.vintedTxId || '').trim();
+                    const gt = vNorm(g.title);
+                    const buyerApp = vNorm(g.soldToVinted || g.reservedByVinted || '');
+                    const sp = Number(g.soldPriceEur || 0);
+                    if (tx && salesByTx.has(tx)) {
+                        const s = salesByTx.get(tx);
+                        updates.push({ ref: g.ref, status: 'VENDIDA', soldPriceEur: s.soldPriceEur, completedAt: s.completedAt, vintedSaleStage: 'COMPLETED', vintedTxId: s.txId, soldToVinted: g.soldToVinted || s.buyerVinted });
+                        patchedRefs.add(g.ref); countEnCaminoFixed++;
+                        details.push(`✅ [VENDIDA] ${g.ref} — ${g.title.slice(0, 42)} (${vFmtEur(s.soldPriceEur)})`);
+                        continue;
+                    }
+                    const canc = cancelledOrders.find(o => o.items.some(it => vNorm(it.title) === gt) && ((buyerApp && vNorm(o.buyer) === buyerApp) || (!buyerApp && Math.abs(o.value - sp) < 0.02)));
+                    if (canc) {
+                        updates.push({ ref: g.ref, status: 'OCULTA', soldPriceEur: 0, vintedSaleStage: '' });
+                        patchedRefs.add(g.ref); countEnCaminoFixed++;
+                        details.push(`🚫 [OCULTA/CANCELADA] ${g.ref} — ${g.title.slice(0, 42)}`);
+                    }
+                }
+
+                // 2) Ventas nuevas y enriquecimiento de existentes
+                for (const s of unifiedSales) {
+                    if (byTx.has(s.txId)) {
+                        const g = byTx.get(s.txId);
+                        if (patchedRefs.has(g.ref)) continue;
+                        const upd = { ref: g.ref };
+                        let ch = false;
+                        if (s.buyerVinted && vNorm(g.soldToVinted || '') !== vNorm(s.buyerVinted)) { upd.soldToVinted = s.buyerVinted; ch = true; }
+                        if (Number(g.priceEur || 0) <= 0.01) { upd.priceEur = s.publishedPriceEur > 0 ? s.publishedPriceEur : s.soldPriceEur; ch = true; }
+                        if (ch) {
+                            updates.push(upd); patchedRefs.add(g.ref); countBuyerOrPriceFixed++;
+                            details.push(`✏️ [METADATO] ${g.ref} — ${s.title.slice(0, 38)} (${upd.soldToVinted ? 'comprador→' + upd.soldToVinted : 'priceEur→' + upd.priceEur})`);
+                        }
+                    } else {
+                        const newRef = `VTD-${s.txId.slice(-8)}`;
+                        updates.push({
+                            ref: newRef, upsertNew: true, dropId: 'VINTED-DIRECT', status: 'VENDIDA',
+                            title: s.title.slice(0, 240), brand: s.brand.slice(0, 100), size: s.size.slice(0, 80),
+                            priceEur: s.publishedPriceEur > 0 ? s.publishedPriceEur : s.soldPriceEur,
+                            soldPriceEur: s.soldPriceEur, soldAt: s.soldAt, completedAt: s.completedAt,
+                            saleChannel: 'VINTED_DIRECT', soldToVinted: s.buyerVinted, vintedSaleStage: 'COMPLETED', vintedTxId: s.txId
+                        });
+                        if (s.photoEntry) photosToUpload.push({ ref: newRef, entryKey: s.photoEntry });
+                        countNewSales++;
+                        details.push(`➕ [NUEVA VENTA] ${newRef} — ${s.title.slice(0, 38)} (${vFmtEur(s.soldPriceEur)})`);
+                    }
+                }
+
+                // 3) Fotos locales sin CDN propio
+                for (const g of garments) {
+                    if (hasOwnCdnUrl(g.photos)) continue;
+                    const sMatch = g.vintedTxId ? salesByTx.get(String(g.vintedTxId).trim()) : null;
+                    let entryKey = sMatch?.photoEntry || '';
+                    if (!entryKey) {
+                        const cands = [...(catMap.get(vNorm(g.title)) || [])];
+                        if (!cands.length && Array.isArray(g.lotItems)) {
+                            g.lotItems.forEach(it => (catMap.get(vNorm(it.title)) || []).forEach(c => cands.push(c)));
+                        }
+                        entryKey = cands.find(c => c.photos.length && entryMap.has(c.photos[0]))?.photos[0] || '';
+                    }
+                    if (entryKey && !photosToUpload.some(x => x.ref === g.ref)) {
+                        photosToUpload.push({ ref: g.ref, entryKey });
+                    }
+                }
+
+                // Construir insightsPayload preservando claves existentes
+                const prevIns = window.adminState?.config?.vintedInsights || {};
+                const monthlyMap = {};
+                unifiedSales.forEach(s => {
+                    const m = s.completedAt.slice(0, 7);
+                    if (!monthlyMap[m]) monthlyMap[m] = { count: 0, totalEur: 0, lots: 0 };
+                    monthlyMap[m].count++;
+                    monthlyMap[m].totalEur = vRound2(monthlyMap[m].totalEur + s.soldPriceEur);
+                    if (s.isLot) monthlyMap[m].lots++;
+                });
+                const monthlySeries = Object.keys(monthlyMap).sort().map(m => ({
+                    month: m, count: monthlyMap[m].count, totalEur: monthlyMap[m].totalEur,
+                    avgTicketEur: vRound2(monthlyMap[m].totalEur / monthlyMap[m].count), lots: monthlyMap[m].lots
+                }));
+                const cancelledRecords = cancelledOrders.map(o => ({
+                    date: (o.lastUpdatedIso || o.purchasedIso || '').slice(0, 10),
+                    amountEur: o.value, buyer: o.buyer || '',
+                    title: o.items.map(it => it.title).join(' + ').slice(0, 90) || 'Pedido cancelado'
+                })).sort((a, b) => b.date.localeCompare(a.date));
+
+                const insightsPayload = {
+                    ...prevIns,
+                    generatedAt: new Date().toISOString(),
+                    annualOfficial,
+                    monthlySeries,
+                    payouts: payoutsData,
+                    invoicesAudit,
+                    cancelledOrdersStats: {
+                        count: cancelledRecords.length,
+                        totalEur: vRound2(cancelledRecords.reduce((s, x) => s + x.amountEur, 0)),
+                        records: cancelledRecords
+                    },
+                    moderationAlerts: moderationData,
+                    activeListingsCount: listings.length
+                };
+
+                zipPlan = { reader, entryMap, updates, photosToUpload, insightsPayload };
+
+                // Render vista previa Dry-Run
+                setZipStatus('Análisis completado (Dry-Run). Revisa el resumen antes de aplicar.', 100);
+                document.getElementById('vintedZipSummaryGrid').innerHTML = [
+                    ['Ventas PDF', `${pdfTxs.length} (${vFmtEur(pdfTxs.reduce((s,x)=>s+x.amount,0))})`, 'text-white'],
+                    ['Ventas nuevas', `${countNewSales}`, countNewSales ? 'text-emerald-400' : 'text-zinc-300'],
+                    ['EN_CAMINO a sanear', `${countEnCaminoFixed}`, countEnCaminoFixed ? 'text-amber-400' : 'text-zinc-300'],
+                    ['Compradores/0€', `${countBuyerOrPriceFixed}`, countBuyerOrPriceFixed ? 'text-sky-400' : 'text-zinc-300'],
+                    ['Retiros / Saldo', `${payoutsData.count} · ${vFmtEur(payoutsData.walletPendingEur)} pdte.`, 'text-emerald-300'],
+                    ['Fotos a blindar CDN', `${photosToUpload.length}`, photosToUpload.length ? 'text-acid' : 'text-zinc-300']
+                ].map(([k, v, cls]) => `<div class="p-2.5 rounded-xl bg-obsidian border border-zinc-800"><div class="text-[10px] text-zinc-400">${k}</div><div class="font-bold ${cls}">${vEsc(v)}</div></div>`).join('');
+
+                const listEl = document.getElementById('vintedZipDetailsList');
+                listEl.innerHTML = details.length
+                    ? details.slice(0, 60).map(d => `<div>${vEsc(d)}</div>`).join('')
+                    : '<div class="text-emerald-400">Sin discrepancias de ventas/estados. Se actualizarán insights' + (photosToUpload.length ? ` y se subirán ${photosToUpload.length} miniaturas al CDN.` : '.') + '</div>';
+
+                document.getElementById('vintedZipPreviewBox').classList.remove('hidden');
+                document.getElementById('applyVintedZipBtn').disabled = false;
+            } catch (err) {
+                console.error(err);
+                setZipStatus(`Error analizando ZIP: ${err.message || err}`, 0);
+            }
+        }
+
+        async function applyVintedZipPlan() {
+            if (!zipPlan) return;
+            const btn = document.getElementById('applyVintedZipBtn');
+            btn.disabled = true;
+            try {
+                const { reader, entryMap, updates, photosToUpload, insightsPayload } = zipPlan;
+                const photoUrlByRef = {};
+                if (photosToUpload.length > 0) {
+                    for (let i = 0; i < photosToUpload.length; i++) {
+                        const it = photosToUpload[i];
+                        setZipStatus(`Subiendo miniatura al CDN (${i + 1}/${photosToUpload.length}): ${it.ref}...`, Math.round((i / photosToUpload.length) * 55));
+                        const e = entryMap.get(it.entryKey);
+                        if (!e) continue;
+                        const blob = await e.getData(new window.zip.BlobWriter());
+                        const b64 = await compressBlobToThumbBase64(blob);
+                        const up = await callAdminApi('upload_photo', { dropId: 'historico', ref: it.ref, index: 1, base64Data: b64 });
+                        if (up?.photoUrl) photoUrlByRef[it.ref] = up.photoUrl;
+                    }
+                }
+                // Mezclar photoUrl en updates existentes o crear update solo de foto
+                const updatesMap = new Map(updates.map(u => [u.ref, { ...u }]));
+                for (const [ref, pUrl] of Object.entries(photoUrlByRef)) {
+                    const ex = updatesMap.get(ref) || { ref };
+                    ex.photos = [pUrl];
+                    ex.vintedThumbUrl = pUrl;
+                    updatesMap.set(ref, ex);
+                }
+                const finalUpdates = [...updatesMap.values()];
+                const chunkSize = 25;
+                for (let i = 0; i < finalUpdates.length; i += chunkSize) {
+                    const chunk = finalUpdates.slice(i, i + chunkSize);
+                    setZipStatus(`Guardando prendas en Supabase (${Math.min(i + chunkSize, finalUpdates.length)}/${finalUpdates.length})...`, 60 + Math.round((i / Math.max(1, finalUpdates.length)) * 25));
+                    await callAdminApi('bulk_update_garments', { updates: chunk });
+                }
+                setZipStatus('Actualizando __vintedInsights y saldo en VirMarket...', 90);
+                await callAdminApi('save_config', { onlyVintedInsights: true, vintedInsights: insightsPayload });
+                await reader.close();
+                zipPlan = null;
+                setZipStatus('✅ Sincronización completada con éxito. Ya puedes borrar el .zip local si lo tienes en Google Drive.', 100);
+                if (typeof loadDashboard === 'function') await loadDashboard();
+            } catch (err) {
+                console.error(err);
+                setZipStatus(`Error aplicando cambios: ${err.message || err}`, 0);
+                btn.disabled = false;
+            }
+        }
+
+        // ================= DOSSIER FISCAL PARA ASESOR =================
+        function buildFiscalData(yearStr, forceDraft) {
+            const year = parseInt(yearStr, 10) || new Date().getFullYear();
+            const now = new Date();
+            const isYearClosed = now.getFullYear() > year;
+            const ins = window.adminState?.config?.vintedInsights || {};
+            const garments = Array.isArray(window.adminState?.garments) ? window.adminState.garments : [];
+            const globalExpenses = Array.isArray(window.adminState?.config?.globalExpenses) ? window.adminState.config.globalExpenses : [];
+
+            const soldRows = garments.filter(g => {
+                if (String(g.status || '').toUpperCase() !== 'VENDIDA') return false;
+                const d = String(g.completedAt || g.soldAt || '').slice(0, 4);
+                return d === String(year);
+            });
+
+            const incomeVinted = vRound2(soldRows.filter(g => g.vintedTxId || g.saleChannel === 'VINTED_DIRECT' || g.dropId === 'VINTED-DIRECT').reduce((s, g) => s + Number(g.soldPriceEur || 0), 0));
+            const incomeOther = vRound2(soldRows.filter(g => !(g.vintedTxId || g.saleChannel === 'VINTED_DIRECT' || g.dropId === 'VINTED-DIRECT')).reduce((s, g) => s + Number(g.soldPriceEur || 0), 0));
+            const totalIncome = vRound2(incomeVinted + incomeOther);
+
+            const unitCosts = vRound2(soldRows.reduce((s, g) => s + Number(g.costEur || 0), 0));
+            const extraCosts = vRound2(soldRows.reduce((s, g) => s + Number(g.extraExpenseEur || 0), 0));
+            const yearExpenses = globalExpenses.filter(e => String(e.date || '').startsWith(String(year)));
+            const globalExpTotal = vRound2(yearExpenses.reduce((s, e) => s + Number(e.amountEur || 0), 0));
+            const invAll = Array.isArray(ins?.invoicesAudit?.records) ? ins.invoicesAudit.records : [];
+            const yearInvReturns = vRound2(invAll.filter(r => r.category === 'DEVOLUCION' && String(r.date || '').startsWith(String(year))).reduce((s, r) => s + Number(r.totalEur || 0), 0));
+            const yearInvPromos = vRound2(invAll.filter(r => r.category === 'PROMO' && String(r.date || '').startsWith(String(year))).reduce((s, r) => s + Number(r.totalEur || 0), 0));
+            const totalExpenses = vRound2(unitCosts + extraCosts + globalExpTotal + yearInvReturns + yearInvPromos);
+            const netProfit = vRound2(totalIncome - totalExpenses);
+
+            const payAll = Array.isArray(ins?.payouts?.recent) ? ins.payouts.recent : [];
+            const yearPayouts = payAll.filter(p => String(p.createdAt || '').startsWith(String(year)));
+            const payoutsTotal = vRound2(yearPayouts.reduce((s, p) => s + Number(p.amountEur || 0), 0));
+
+            const officialYr = ins?.annualOfficial?.[String(year)] || null;
+            const exportDateStr = String(ins?.generatedAt || '').slice(0, 10);
+            const isReconciled = Boolean(officialYr && Math.abs(Number(officialYr.totalEur || 0) - incomeVinted) < 0.05 && exportDateStr > `${year}-12-31`);
+            const isDefinitive = Boolean(isYearClosed && isReconciled && !forceDraft);
+
+            const monthly = Array.from({ length: 12 }, (_, idx) => {
+                const mm = String(idx + 1).padStart(2, '0');
+                const mRows = soldRows.filter(g => String(g.completedAt || g.soldAt || '').slice(5, 7) === mm);
+                const mInc = vRound2(mRows.reduce((s, g) => s + Number(g.soldPriceEur || 0), 0));
+                const mExp = vRound2(yearExpenses.filter(e => String(e.date || '').slice(5, 7) === mm).reduce((s, e) => s + Number(e.amountEur || 0), 0));
+                return { month: `${year}-${mm}`, count: mRows.length, incomeEur: mInc, expensesEur: mExp };
+            });
+
+            const cutDate = exportDateStr ? exportDateStr.split('-').reverse().join('/') : now.toLocaleDateString('es-ES');
+            const daysLeft = isYearClosed ? 0 : Math.max(0, Math.ceil((new Date(`${year}-12-31T23:59:59`).getTime() - now.getTime()) / 86400000));
+
+            return {
+                year, isYearClosed, isReconciled, isDefinitive, cutDate, daysLeft,
+                soldRows, yearExpenses, yearPayouts, monthly, officialYr,
+                incomeVinted, incomeOther, totalIncome,
+                unitCosts, extraCosts, globalExpTotal, yearInvReturns, yearInvPromos, totalExpenses, netProfit,
+                payoutsTotal, walletAvailable: Number(ins?.payouts?.walletAvailableEur || 0), walletPending: Number(ins?.payouts?.walletPendingEur || 0),
+                dac7Exceeded: soldRows.length >= 30 || totalIncome >= 2000
+            };
+        }
+
+        function refreshFiscalModal() {
+            const sel = document.getElementById('fiscalModalYearSelect');
+            const forceDraft = document.getElementById('fiscalForceDraftCheck').checked;
+            const d = buildFiscalData(sel.value, forceDraft);
+            const badge = document.getElementById('fiscalModeBadge');
+            const note = document.getElementById('fiscalModeNote');
+            const forceWrap = document.getElementById('fiscalForceDraftWrap');
+
+            if (d.isYearClosed && d.isReconciled) {
+                forceWrap.classList.remove('hidden');
+            } else {
+                forceWrap.classList.add('hidden');
+                document.getElementById('fiscalForceDraftCheck').checked = false;
+            }
+
+            if (d.isDefinitive) {
+                badge.className = 'px-2.5 py-1 rounded-full font-mono text-[11px] font-bold bg-emerald-500/20 border border-emerald-400/40 text-emerald-300';
+                badge.textContent = `✓ DEFINITIVO — ${d.year} CERRADO`;
+                note.textContent = `Ejercicio ${d.year} cerrado y conciliado al céntimo contra income_reports/${d.year}.pdf.`;
+            } else {
+                badge.className = 'px-2.5 py-1 rounded-full font-mono text-[11px] font-bold bg-amber-500/20 border border-amber-400/40 text-amber-300';
+                badge.textContent = `⏳ BORRADOR PARCIAL (YTD — Corte ${d.cutDate})`;
+                note.textContent = d.isYearClosed
+                    ? `Año ${d.year} cerrado, pendiente de subir el ZIP final posterior al 31/12/${d.year} para emitir el informe DEFINITIVO.`
+                    : `Año ${d.year} en curso (faltan ${d.daysLeft} días para el cierre del 31/12). Sube el ZIP en enero de ${d.year + 1} para emitir el definitivo.`;
+            }
+
+            document.getElementById('fiscalSummaryGrid').innerHTML = [
+                ['Ingresos Brutos', vFmtEur(d.totalIncome), 'text-white'],
+                ['Gastos Deducibles', vFmtEur(d.totalExpenses), 'text-amber-300'],
+                ['Resultado Neto', vFmtEur(d.netProfit), d.netProfit >= 0 ? 'text-emerald-400' : 'text-rose-400'],
+                ['Banco (Payouts)', `${vFmtEur(d.payoutsTotal)} (${d.yearPayouts.length})`, 'text-sky-300']
+            ].map(([k, v, cls]) => `<div class="p-2.5 rounded-xl bg-obsidian-elevated border border-zinc-800"><div class="text-[10px] text-zinc-400">${k}</div><div class="font-bold ${cls}">${vEsc(v)}</div></div>`).join('');
+        }
+
+        function openFiscalModal() {
+            const m = document.getElementById('fiscalReportModal');
+            const srcSel = document.getElementById('financeYearSelect');
+            const dstSel = document.getElementById('fiscalModalYearSelect');
+            const yrs = new Set([String(new Date().getFullYear()), '2026', '2025']);
+            const insYrs = Object.keys(window.adminState?.config?.vintedInsights?.annualOfficial || {});
+            insYrs.forEach(y => yrs.add(y));
+            dstSel.innerHTML = [...yrs].sort((a, b) => b.localeCompare(a)).map(y => `<option value="${y}">Año ${y}</option>`).join('');
+            if (srcSel && srcSel.value && srcSel.value !== 'ALL') dstSel.value = srcSel.value;
+            document.getElementById('fiscalForceDraftCheck').checked = false;
+            refreshFiscalModal();
+            m.classList.remove('hidden');
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function emitFiscalPdf() {
+            const d = buildFiscalData(document.getElementById('fiscalModalYearSelect').value, document.getElementById('fiscalForceDraftCheck').checked);
+            const sealColor = d.isDefinitive ? '#047857' : '#b45309';
+            const sealText = d.isDefinitive ? `INFORME DEFINITIVO — EJERCICIO ${d.year} CERRADO` : `BORRADOR PARCIAL (YTD — Corte ${d.cutDate})`;
+            const mRowsHtml = d.monthly.map(m => `<tr><td>${m.month}</td><td style="text-align:right">${m.count}</td><td style="text-align:right">${vFmtEur(m.incomeEur)}</td><td style="text-align:right">${vFmtEur(m.expensesEur)}</td></tr>`).join('');
+            const gRowsHtml = d.yearExpenses.length
+                ? d.yearExpenses.map(e => `<tr><td>${vEsc(e.date)}</td><td>${vEsc(e.category)}</td><td>${vEsc(e.concept)}</td><td style="text-align:right">${vFmtEur(e.amountEur)}</td></tr>`).join('')
+                : '<tr><td colspan="4" style="color:#666">Sin gastos globales/pacas registrados en este ejercicio.</td></tr>';
+            const html = `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Dossier Fiscal VirMarket ${d.year}</title>
+                <style>body{font-family:Arial,sans-serif;color:#111;margin:28px;font-size:12px}h1{margin:0 0 4px;font-size:20px}.seal{display:inline-block;padding:6px 12px;border:2px solid ${sealColor};color:${sealColor};font-weight:bold;border-radius:6px;margin:8px 0 16px}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}.card{border:1px solid #ccc;padding:10px;border-radius:6px}.card small{color:#555;display:block;font-size:10px;text-transform:uppercase}.card b{font-size:15px}table{width:100%;border-collapse:collapse;margin:10px 0 18px}th,td{border:1px solid #ddd;padding:6px 8px;text-align:left}th{background:#f3f4f6}.foot{margin-top:24px;border-top:1px solid #ccc;padding-top:8px;color:#555;font-size:10px}@media print{button{display:none}}</style>
+                </head><body>
+                <button onclick="window.print()" style="float:right;padding:8px 14px;cursor:pointer">Imprimir / Guardar PDF</button>
+                <h1>Dossier Fiscal para Asesoría — VirMarket (${d.year})</h1>
+                <div>Ámbito: España · Emitido: ${new Date().toLocaleDateString('es-ES')} · Corte de datos Vinted: ${d.cutDate}</div>
+                <div class="seal">${vEsc(sealText)}</div>
+                <div class="grid">
+                    <div class="card"><small>Ingresos Brutos</small><b>${vFmtEur(d.totalIncome)}</b></div>
+                    <div class="card"><small>Gastos Deducibles</small><b>${vFmtEur(d.totalExpenses)}</b></div>
+                    <div class="card"><small>Resultado Neto</small><b>${vFmtEur(d.netProfit)}</b></div>
+                    <div class="card"><small>Transferido a Banco</small><b>${vFmtEur(d.payoutsTotal)}</b></div>
+                </div>
+                <h3>1. Resumen de Ingresos y Gastos</h3>
+                <table><tr><th>Concepto</th><th style="text-align:right">Importe</th></tr>
+                    <tr><td>Ventas cobradas Vinted (${d.soldRows.length} operaciones totales en el ejercicio)</td><td style="text-align:right">${vFmtEur(d.incomeVinted)}</td></tr>
+                    <tr><td>Ventas otros canales (Drop VIP / Telegram)</td><td style="text-align:right">${vFmtEur(d.incomeOther)}</td></tr>
+                    <tr><td>Costes unitarios de prendas imputados</td><td style="text-align:right">-${vFmtEur(d.unitCosts)}</td></tr>
+                    <tr><td>Gastos operativos extra por pedido</td><td style="text-align:right">-${vFmtEur(d.extraCosts)}</td></tr>
+                    <tr><td>Pacas y gastos globales registrados</td><td style="text-align:right">-${vFmtEur(d.globalExpTotal)}</td></tr>
+                    <tr><td>Devoluciones y promociones facturadas Vinted</td><td style="text-align:right">-${vFmtEur(d.yearInvReturns + d.yearInvPromos)}</td></tr>
+                    <tr><th>Resultado Neto Estimado</th><th style="text-align:right">${vFmtEur(d.netProfit)}</th></tr>
+                </table>
+                <h3>2. Control Informativo DAC7 (Modelo 238) y Conciliación Bancaria</h3>
+                <table><tr><th>Indicador</th><th style="text-align:right">Valor</th></tr>
+                    <tr><td>Umbral DAC7 (30 ventas o 2.000 €/año)</td><td style="text-align:right">${d.soldRows.length} ventas / ${vFmtEur(d.totalIncome)} — <b>${d.dac7Exceeded ? 'SUPERADO (Obligación informativa)' : 'NO SUPERADO'}</b></td></tr>
+                    <tr><td>Retiros transferidos a cuenta bancaria (${d.yearPayouts.length} retiros)</td><td style="text-align:right">${vFmtEur(d.payoutsTotal)}</td></tr>
+                    <tr><td>Saldo monedero Vinted a fecha de corte</td><td style="text-align:right">${vFmtEur(d.walletAvailable)} disp. + ${vFmtEur(d.walletPending)} pdte.</td></tr>
+                </table>
+                <h3>3. Evolución Mensual (${d.year})</h3>
+                <table><tr><th>Mes</th><th style="text-align:right">Ventas</th><th style="text-align:right">Ingresos</th><th style="text-align:right">Gastos Globales</th></tr>${mRowsHtml}</table>
+                <h3>4. Pacas y Gastos Globales del Ejercicio</h3>
+                <table><tr><th>Fecha</th><th>Categoría</th><th>Concepto</th><th style="text-align:right">Importe</th></tr>${gRowsHtml}</table>
+                <div class="foot">Documento generado localmente desde VirMarket Studio (España). Acompañar con los dos archivos CSV adjuntos (Libro de Ventas y Libro de Gastos/Retiros).</div>
+                </body></html>`;
+            const w = window.open('', '_blank', 'width=900,height=720');
+            if (!w) return alert('Permite las ventanas emergentes para abrir el PDF ejecutivo.');
+            w.document.open(); w.document.write(html); w.document.close();
+        }
+
+        function downloadFiscalSalesCsv() {
+            const d = buildFiscalData(document.getElementById('fiscalModalYearSelect').value, document.getElementById('fiscalForceDraftCheck').checked);
+            const mode = d.isDefinitive ? 'definitivo' : 'borrador';
+            const rows = [['Fecha Venta','Fecha Cobro','TxId Vinted','Referencia','Concepto','Marca','Talla','Comprador','Canal','PVP Base EUR','Importe Cobrado EUR','Coste Prenda EUR','Gasto Extra EUR','Beneficio Neto EUR','Verificado PDF']];
+            d.soldRows.forEach(g => {
+                const inc = Number(g.soldPriceEur || 0);
+                const cst = Number(g.costEur || 0);
+                const ext = Number(g.extraExpenseEur || 0);
+                rows.push([
+                    String(g.soldAt || '').slice(0, 10), String(g.completedAt || '').slice(0, 10),
+                    g.vintedTxId || '', g.ref || '', g.title || '', g.brand || '', g.size || '',
+                    g.soldToVinted || '', g.saleChannel || '', vCsvNum(g.priceEur || inc),
+                    vCsvNum(inc), vCsvNum(cst), vCsvNum(ext), vCsvNum(inc - cst - ext), g.vintedTxId ? 'SI' : 'NO'
+                ]);
+            });
+            downloadCsvEs(`virmarket_fiscal_${d.year}_ventas_${mode}.csv`, rows);
+        }
+
+        function downloadFiscalExpensesCsv() {
+            const d = buildFiscalData(document.getElementById('fiscalModalYearSelect').value, document.getElementById('fiscalForceDraftCheck').checked);
+            const mode = d.isDefinitive ? 'definitivo' : 'borrador';
+            const rows = [['TIPO','Fecha','Categoria / Estado','Concepto / Origen','Importe EUR','Notas']];
+            d.yearExpenses.forEach(e => rows.push(['GASTO_PACA', e.date || '', e.category || '', e.concept || '', vCsvNum(e.amountEur || 0), e.notes || '']));
+            d.yearPayouts.forEach(p => rows.push(['RETIRO_BANCO', String(p.createdAt || '').slice(0, 10), p.status || 'processed', p.source || 'EXPORT', vCsvNum(p.amountEur || 0), '']));
+            downloadCsvEs(`virmarket_fiscal_${d.year}_gastos_retiros_${mode}.csv`, rows);
+        }
+
+        // Enlace de eventos
+        document.getElementById('openVintedZipImportBtn')?.addEventListener('click', openZipModal);
+        document.getElementById('closeVintedZipModalBtn')?.addEventListener('click', closeZipModal);
+        document.getElementById('cancelVintedZipBtn')?.addEventListener('click', closeZipModal);
+        document.getElementById('vintedZipFileInput')?.addEventListener('change', (ev) => {
+            const f = ev.target.files?.[0];
+            if (f) analyzeVintedZipFile(f);
+        });
+        document.getElementById('applyVintedZipBtn')?.addEventListener('click', applyVintedZipPlan);
+
+        document.getElementById('openFiscalReportBtn')?.addEventListener('click', openFiscalModal);
+        document.getElementById('closeFiscalReportModalBtn')?.addEventListener('click', () => document.getElementById('fiscalReportModal')?.classList.add('hidden'));
+        document.getElementById('fiscalModalYearSelect')?.addEventListener('change', refreshFiscalModal);
+        document.getElementById('fiscalForceDraftCheck')?.addEventListener('change', refreshFiscalModal);
+        document.getElementById('downloadFiscalPdfBtn')?.addEventListener('click', emitFiscalPdf);
+        document.getElementById('downloadFiscalSalesCsvBtn')?.addEventListener('click', downloadFiscalSalesCsv);
+        document.getElementById('downloadFiscalExpensesCsvBtn')?.addEventListener('click', downloadFiscalExpensesCsv);
+    })();
+    </script>
 
 </body>
 </html>
