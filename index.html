@@ -691,6 +691,11 @@
                             </div>
 
                             <form id="leadForm" class="space-y-4" novalidate>
+                                <div class="sr-only" aria-hidden="true">
+                                    <label for="leadWebsite">No rellenar</label>
+                                    <input type="text" id="leadWebsite" name="website" tabindex="-1" autocomplete="off">
+                                </div>
+                                <div data-turnstile-slot></div>
                                 <div>
                                     <label for="userEmail" class="block text-xs font-semibold uppercase tracking-wider text-zinc-300 mb-2">
                                         Tu correo electrónico
@@ -1209,6 +1214,11 @@
 
             <!-- Formulario Checkout -->
             <form id="checkoutForm" class="mt-4 space-y-3.5" novalidate>
+                <div class="sr-only" aria-hidden="true">
+                    <label for="checkoutWebsite">No rellenar</label>
+                    <input type="text" id="checkoutWebsite" name="website" tabindex="-1" autocomplete="off">
+                </div>
+                <div data-turnstile-slot></div>
                 <div>
                     <label for="checkoutVintedUser" class="block text-xs font-semibold uppercase tracking-wider text-zinc-300 mb-1">
                         Tu nombre de usuario en Vinted <span class="text-acid">*</span>
@@ -1297,6 +1307,11 @@
 
             <form id="waitlistForm" class="mt-4 space-y-3.5" novalidate>
                 <input type="hidden" id="waitlistRefInput">
+                <div class="sr-only" aria-hidden="true">
+                    <label for="waitlistWebsite">No rellenar</label>
+                    <input type="text" id="waitlistWebsite" name="website" tabindex="-1" autocomplete="off">
+                </div>
+                <div data-turnstile-slot></div>
                 <div>
                     <label for="waitlistVintedUser" class="block text-xs font-semibold uppercase tracking-wider text-zinc-300 mb-1">
                         Tu usuario en Vinted <span class="text-acid">*</span>
@@ -2136,6 +2151,8 @@
             btn.innerHTML = '<span>Bloqueando tu reserva...</span>';
 
             try {
+                const checkoutWebsite = (document.getElementById('checkoutWebsite')?.value || '').trim();
+                const checkoutTurnstile = (document.querySelector('#checkoutForm input[name="cf-turnstile-response"]')?.value || '').trim();
                 const res = await fetch(WEBHOOK_RESERVAS_URL, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
@@ -2145,6 +2162,8 @@
                         email,
                         vintedUser,
                         prenda: urlLegacyPrenda,
+                        website: checkoutWebsite,
+                        turnstileToken: checkoutTurnstile,
                         timestamp: new Date().toISOString()
                     })
                 });
@@ -2228,6 +2247,8 @@
             btn.textContent = 'Apuntándote en cola...';
 
             try {
+                const waitlistWebsite = (document.getElementById('waitlistWebsite')?.value || '').trim();
+                const waitlistTurnstile = (document.querySelector('#waitlistForm input[name="cf-turnstile-response"]')?.value || '').trim();
                 const res = await fetch(WEBHOOK_RESERVAS_URL, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
@@ -2236,6 +2257,8 @@
                         refs: [ref],
                         email,
                         vintedUser,
+                        website: waitlistWebsite,
+                        turnstileToken: waitlistTurnstile,
                         timestamp: new Date().toISOString()
                     })
                 });
@@ -2298,6 +2321,8 @@
             const consentTextVal = consentLabelEl ? consentLabelEl.textContent.replace(/\s+/g, ' ').trim() : 'Acepto recibir alertas privadas de lanzamientos (Drops) y mi ventaja de bienvenida conforme a la Política de Privacidad.';
 
             try {
+                const leadWebsite = (document.getElementById('leadWebsite')?.value || '').trim();
+                const leadTurnstile = (document.querySelector('#leadForm input[name="cf-turnstile-response"]')?.value || '').trim();
                 const response = await fetch(WEBHOOK_LEADS_URL, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
@@ -2308,6 +2333,8 @@
                         landingUrl: window.location.href,
                         policyVersion: 'v1.0-2026-11',
                         consentText: consentTextVal,
+                        website: leadWebsite,
+                        turnstileToken: leadTurnstile,
                         timestamp: new Date().toISOString()
                     })
                 });
@@ -2447,6 +2474,29 @@
                 };
             }
         }
+
+        // Cloudflare Turnstile (CAPTCHA invisible opcional)
+        const TURNSTILE_SITE_KEY = '0x4AAAAAAG61OGGJSQJEdOxG'; // Site Key pública de Cloudflare Turnstile
+        (function initTurnstileWidgets() {
+            if (!TURNSTILE_SITE_KEY) return;
+            const slots = document.querySelectorAll('[data-turnstile-slot]');
+            if (!slots.length) return;
+            slots.forEach((slot) => {
+                if (slot.querySelector('.cf-turnstile')) return;
+                const el = document.createElement('div');
+                el.className = 'cf-turnstile';
+                el.setAttribute('data-sitekey', TURNSTILE_SITE_KEY);
+                el.setAttribute('data-theme', document.documentElement.classList.contains('theme-light') ? 'light' : 'dark');
+                slot.appendChild(el);
+            });
+            if (!document.querySelector('script[src*="challenges.cloudflare.com/turnstile"]')) {
+                const s = document.createElement('script');
+                s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js';
+                s.async = true;
+                s.defer = true;
+                document.head.appendChild(s);
+            }
+        })();
     </script>
 </body>
 </html>

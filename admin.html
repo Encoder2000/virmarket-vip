@@ -4579,22 +4579,30 @@
             return '';
         }
 
-        function getStoredPassword() {
+        function purgeLegacyStoredPassword() {
+            try { localStorage.removeItem('vm_admin_session_pwd'); } catch (e) {}
+            try { sessionStorage.removeItem('vm_admin_session_pwd'); } catch (e) {}
+        }
+        purgeLegacyStoredPassword();
+
+        function getStoredToken() {
             try {
-                return localStorage.getItem('vm_admin_session_pwd') || sessionStorage.getItem('vm_admin_session_pwd') || '';
+                return localStorage.getItem('vm_admin_session_token') || sessionStorage.getItem('vm_admin_session_token') || '';
             } catch (e) {
-                return sessionStorage.getItem('vm_admin_session_pwd') || '';
+                return sessionStorage.getItem('vm_admin_session_token') || '';
             }
         }
 
-        function setStoredPassword(pwd) {
-            try { localStorage.setItem('vm_admin_session_pwd', pwd); } catch (e) {}
-            try { sessionStorage.setItem('vm_admin_session_pwd', pwd); } catch (e) {}
+        function setStoredToken(token) {
+            purgeLegacyStoredPassword();
+            try { localStorage.setItem('vm_admin_session_token', token); } catch (e) {}
+            try { sessionStorage.setItem('vm_admin_session_token', token); } catch (e) {}
         }
 
-        function clearStoredPassword() {
-            try { localStorage.removeItem('vm_admin_session_pwd'); } catch (e) {}
-            try { sessionStorage.removeItem('vm_admin_session_pwd'); } catch (e) {}
+        function clearStoredToken() {
+            purgeLegacyStoredPassword();
+            try { localStorage.removeItem('vm_admin_session_token'); } catch (e) {}
+            try { sessionStorage.removeItem('vm_admin_session_token'); } catch (e) {}
         }
 
         function getStoredTab() {
@@ -4610,7 +4618,7 @@
         }
 
         const adminState = {
-            password: getStoredPassword(),
+            sessionToken: getStoredToken(),
             hasPasswordConfigured: true,
             activeTab: getStoredTab(),
             statusFilter: 'ALL',
@@ -6128,7 +6136,7 @@
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
                         action,
-                        password: adminState.password,
+                        sessionToken: adminState.sessionToken,
                         ...extraPayload
                     })
                 });
@@ -6144,8 +6152,8 @@
             const data = await res.json().catch(() => ({}));
             const opDurationMs = Math.max(0, Date.now() - opStartedAt);
             if (res.status === 401) {
-                clearStoredPassword();
-                adminState.password = '';
+                clearStoredToken();
+                adminState.sessionToken = '';
                 showAuthScreen('Tu sesión ha caducado o la contraseña ha cambiado. Vuelve a entrar.');
                 throw new Error(data.message || 'No autorizado');
             }
@@ -6349,14 +6357,14 @@
                 });
                 return;
             }
-            if (!adminState.password) return;
+            if (!adminState.sessionToken) return;
             try {
                 fetch(WEBHOOK_ADMIN_URL, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
                         action: 'create_log',
-                        password: adminState.password,
+                        sessionToken: adminState.sessionToken,
                         logEntry
                     }),
                     keepalive: true
@@ -6378,7 +6386,7 @@
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
                         action,
-                        password: adminState.password,
+                        sessionToken: adminState.sessionToken,
                         ...extraPayload
                     })
                 });
@@ -6402,8 +6410,8 @@
             const data = await res.json().catch(() => ({}));
             const opDurationMs = Math.max(0, Date.now() - opStartedAt);
             if (res.status === 401) {
-                clearStoredPassword();
-                adminState.password = '';
+                clearStoredToken();
+                adminState.sessionToken = '';
                 showAuthScreen('Tu sesión ha caducado. Vuelve a iniciar sesión.');
                 throw new Error(data.message || 'No autorizado');
             }
@@ -6533,9 +6541,10 @@
                 const data = await res.json().catch(() => ({}));
                 if (!res.ok || data.ok === false) throw new Error(data.message || 'Código incorrecto o caducado.');
 
-                adminState.password = newPassword;
+                if (!data.sessionToken) throw new Error('El servidor no devolvió un token de sesión válido.');
+                adminState.sessionToken = data.sessionToken;
                 adminState.hasPasswordConfigured = true;
-                setStoredPassword(newPassword);
+                setStoredToken(data.sessionToken);
                 recordAuditLog({
                     level: 'SUCCESS',
                     category: 'AUTH',
@@ -6566,9 +6575,18 @@
             btn.disabled = true;
             btn.textContent = 'Verificando acceso...';
             try {
-                adminState.password = pwd;
+                const authRes = await fetch(WEBHOOK_ADMIN_AUTH_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action: 'verify_login', password: pwd })
+                });
+                const authData = await authRes.json().catch(() => ({}));
+                if (!authRes.ok || authData.ok === false || !authData.sessionToken) {
+                    throw new Error(authData.message || 'Contraseña incorrecta.');
+                }
+                adminState.sessionToken = authData.sessionToken;
+                setStoredToken(authData.sessionToken);
                 await loadDashboard();
-                setStoredPassword(pwd);
                 recordAuditLog({
                     level: 'INFO',
                     category: 'AUTH',
@@ -6579,8 +6597,8 @@
                     message: 'Inicio de sesión administrativo exitoso en VirMarket Studio.'
                 });
             } catch (err) {
-                adminState.password = '';
-                clearStoredPassword();
+                adminState.sessionToken = '';
+                clearStoredToken();
                 setAuthFeedback(err.message || 'Contraseña incorrecta.', true);
             } finally {
                 btn.disabled = false;
@@ -6589,6 +6607,7 @@
         });
 
         document.getElementById('logoutBtn').addEventListener('click', () => {
+            const tokenToRevoke = adminState.sessionToken || getStoredToken();
             recordAuditLog({
                 level: 'INFO',
                 category: 'AUTH',
@@ -6598,8 +6617,16 @@
                 statusCode: 200,
                 message: 'Sesión administrativa cerrada manualmente.'
             });
-            clearStoredPassword();
-            adminState.password = '';
+            if (tokenToRevoke && tokenToRevoke !== 'mock') {
+                fetch(WEBHOOK_ADMIN_AUTH_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action: 'logout', sessionToken: tokenToRevoke }),
+                    keepalive: true
+                }).catch(() => {});
+            }
+            clearStoredToken();
+            adminState.sessionToken = '';
             showAuthScreen('Has cerrado sesión correctamente.');
         });
 
@@ -6628,7 +6655,7 @@
                 }`;
             });
             // Sincronizaciones instantáneas al conmutar de pestaña
-            if (tabName === 'vinted' && adminState.password) {
+            if (tabName === 'vinted' && adminState.sessionToken) {
                 syncDashboardQuietly(true);
             } else if (tabName === 'registro') {
                 renderRegistroWorkspace();
@@ -6755,7 +6782,7 @@
         }
 
         async function syncDashboardQuietly(isAuto = false) {
-            if (!adminState.password || urlParams.get('mock') === '1') return;
+            if (!adminState.sessionToken || urlParams.get('mock') === '1') return;
             const refreshIcon = document.getElementById('refreshIcon');
             if (refreshIcon && !isAuto) refreshIcon.classList.add('animate-spin');
 
@@ -7832,7 +7859,7 @@
         // Auto-polling en segundo plano cada 15s si la ventana está activa
         if (autoPollingInterval) clearInterval(autoPollingInterval);
         autoPollingInterval = setInterval(() => {
-            if (!document.hidden && adminState.password) {
+            if (!document.hidden && adminState.sessionToken) {
                 syncDashboardQuietly(true);
             }
         }, 15000);
@@ -7844,10 +7871,10 @@
         let lastAutoFocusSyncMs = 0;
         function scheduleAutoFocusSync() {
             const now = Date.now();
-            if (!adminState.password || (now - lastAutoFocusSyncMs) < 2500) return;
+            if (!adminState.sessionToken || (now - lastAutoFocusSyncMs) < 2500) return;
             lastAutoFocusSyncMs = now;
             setTimeout(() => {
-                if (!document.hidden && adminState.password && navigator.onLine !== false) {
+                if (!document.hidden && adminState.sessionToken && navigator.onLine !== false) {
                     syncDashboardQuietly(true);
                 }
             }, 250);
@@ -12534,18 +12561,24 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
             }
 
             try {
-                const pwd = adminState.password || getStoredPassword();
+                const tok = adminState.sessionToken || getStoredToken();
                 const res = await fetch(WEBHOOK_ANALYTICS_URL, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
-                        password: pwd,
+                        sessionToken: tok,
                         startAt: params.startAt,
                         endAt: params.endAt,
                         rangeLabel: params.rangeLabel
                     })
                 });
                 const payload = await res.json().catch(() => ({}));
+                if (res.status === 401) {
+                    clearStoredToken();
+                    adminState.sessionToken = '';
+                    showAuthScreen('Tu sesión ha caducado. Vuelve a iniciar sesión.');
+                    throw new Error(payload.message || 'No autorizado');
+                }
                 if (!res.ok || !payload.ok) {
                     throw new Error(payload.message || `Error HTTP ${res.status}`);
                 }
@@ -16868,14 +16901,14 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
                         waitlist: []
                     }
                 ];
-                adminState.password = 'mock';
+                adminState.sessionToken = 'mock';
                 const initialTab = (window.location.hash || '').replace('#', '').trim().toLowerCase() || 'registro';
                 setActiveTab(['drops', 'vinted', 'registro', 'settings', 'logs', 'web', 'clientes'].includes(initialTab) ? initialTab : 'registro');
                 return;
             }
 
-            // 1. Si ya tenemos contraseña guardada en almacenamiento persistente, entrar directo
-            if (adminState.password) {
+            // 1. Si ya tenemos token de sesión válido en almacenamiento, entrar directo
+            if (adminState.sessionToken) {
                 try {
                     await loadDashboard();
                     if (!window._vmSessionLogged) {
@@ -16892,10 +16925,9 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
                     }
                     return;
                 } catch (e) {
-                    console.warn('Fallo inicial al cargar panel con contraseña guardada:', e);
-                    // Si el error fue 401 Unauthorized, callAdminApi ya borró la credencial y mostró la pantalla de login.
-                    // Si el error fue de red/servidor (no 401) y seguimos con contraseña guardada:
-                    if (adminState.password) {
+                    console.warn('Fallo inicial al cargar panel con token guardado:', e);
+                    // Si el error fue 401 Unauthorized, callAdminApi ya borró el token y mostró la pantalla de login.
+                    if (adminState.sessionToken) {
                         const authCheckingEl = document.getElementById('authChecking');
                         if (authCheckingEl) {
                             authCheckingEl.innerHTML = `
@@ -17028,7 +17060,7 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
         }
 
         async function refreshLogsBadgeQuietly() {
-            if (!adminState.password && urlParams.get('mock') !== '1') return;
+            if (!adminState.sessionToken && urlParams.get('mock') !== '1') return;
             try {
                 const res = await callAdminApi('get_logs', { limit: 100 });
                 if (res && res.ok && Array.isArray(res.logs)) {
@@ -17915,7 +17947,7 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
         window.switchLogsSubTab = switchLogsSubTab;
 
         async function refreshLatestVersionQuietly() {
-            if (!adminState.password && urlParams.get('mock') !== '1') return;
+            if (!adminState.sessionToken && urlParams.get('mock') !== '1') return;
             try {
                 const res = await callAdminApi('get_versions', { limit: 100 });
                 if (res && res.ok && Array.isArray(res.versions)) {
@@ -17927,7 +17959,7 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
         }
 
         async function loadAndRenderVersions(showSpinner = false) {
-            if (!adminState.password && urlParams.get('mock') !== '1') return;
+            if (!adminState.sessionToken && urlParams.get('mock') !== '1') return;
             const container = document.getElementById('versionsTimelineList');
             if (showSpinner && container) {
                 container.innerHTML = '<div class="p-8 rounded-2xl bg-obsidian-card border border-obsidian-border text-center text-zinc-400 font-mono text-xs">Consultando historial de versiones en Supabase...</div>';
@@ -18325,13 +18357,19 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
         }
 
         async function callPulsoWebAdmin(action, extra = {}) {
-            const pwd = adminState.password || getStoredPassword();
+            const tok = adminState.sessionToken || getStoredToken();
             const res = await fetch(WEBHOOK_PULSO_WEB_ADMIN_URL, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ password: pwd, action, ...extra })
+                body: JSON.stringify({ sessionToken: tok, action, ...extra })
             });
             const data = await res.json().catch(() => ({}));
+            if (res.status === 401) {
+                clearStoredToken();
+                adminState.sessionToken = '';
+                showAuthScreen('Tu sesión ha caducado. Vuelve a iniciar sesión.');
+                throw new Error(data.message || 'No autorizado');
+            }
             if (!res.ok || !data.ok) {
                 throw new Error(data.message || `Error HTTP ${res.status}`);
             }
