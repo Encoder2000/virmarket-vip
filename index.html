@@ -52,43 +52,7 @@
             });
         }
     </script>
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        acid: {
-                            DEFAULT: '#FAF8F5',
-                            hover: '#EDE8DF',
-                            muted: 'rgba(226, 168, 120, 0.16)'
-                        },
-                        sand: {
-                            DEFAULT: '#E2A878',
-                            hover: '#EBB98F',
-                            muted: 'rgba(226, 168, 120, 0.16)'
-                        },
-                        sage: {
-                            DEFAULT: '#A8D499',
-                            muted: 'rgba(13, 20, 15, 0.88)'
-                        },
-                        obsidian: {
-                            DEFAULT: '#0B0C0E',
-                            card: '#15171A',
-                            elevated: '#1E2126',
-                            border: 'rgba(255, 255, 255, 0.10)'
-                        }
-                    },
-                    fontFamily: {
-                        display: ['Newsreader', 'Georgia', 'serif'],
-                        sans: ['Plus Jakarta Sans', 'system-ui', 'sans-serif'],
-                        mono: ['JetBrains Mono', 'monospace']
-                    }
-                }
-            }
-        }
-    </script>
+    <link rel="stylesheet" href="styles-vip.css?v=1">
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -98,6 +62,8 @@
     <script defer src="https://stats.virmarsolutions.com/script.js" data-website-id="c3ff5fa2-af13-40d1-b7e0-fb0ad8dab1c8"></script>
     <style>
         :root {
+            --tw-acid: 250 248 245;
+            --tw-acid-hover: 237 232 223;
             --vm-bg: #0B0C0E;
             --vm-surface: #15171A;
             --vm-elevated: #1E2126;
