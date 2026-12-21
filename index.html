@@ -61,6 +61,8 @@
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://virmarsolutions-n8n.lxoozt.easypanel.host" crossorigin>
+    <link rel="preconnect" href="https://raw.githubusercontent.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <!-- Lucide Icons -->
     <script defer src="https://unpkg.com/lucide@1.94.0/dist/umd/lucide.min.js" integrity="sha384-79V7K2ABx1XIcmhJL1nqxIhJIS15boHtocvm5iUGC1xZ+f/rBP81SSy2YJm/k6OG" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
@@ -1683,10 +1685,12 @@
             legacyBox.classList.add('hidden');
             grid.classList.remove('hidden');
 
-            grid.innerHTML = state.garments.map(g => {
+            grid.innerHTML = state.garments.map((g, cardIdx) => {
                 const photos = Array.isArray(g.photos) ? g.photos : [];
                 const idx = state.carouselIdx[g.ref] || 0;
                 const currentPhoto = photos[idx] || '';
+                const imgLoading = cardIdx < 3 ? 'eager' : 'lazy';
+                const imgPriority = cardIdx === 0 ? ' fetchpriority="high"' : '';
                 const isSelected = state.selectedRefs.has(g.ref);
                 const st = g.status;
 
@@ -1747,7 +1751,7 @@
                     <div>
                         <div class="relative aspect-[4/5] bg-obsidian-elevated overflow-hidden select-none" data-swipe-ref="${escapeHtml(g.ref)}">
                             ${currentPhoto
-                                ? `<button type="button" data-lightbox-ref="${escapeHtml(g.ref)}" aria-label="Ampliar foto de ${escapeHtml(g.title)}" class="block w-full h-full p-0 border-0 bg-transparent cursor-zoom-in focus:outline-none focus:ring-2 focus:ring-inset focus:ring-sand"><img src="${escapeHtml(currentPhoto)}" alt="${escapeHtml(g.title)}" loading="lazy" class="w-full h-full object-cover ${st !== 'DISPONIBLE' ? 'opacity-75' : ''}"></button>`
+                                ? `<button type="button" data-lightbox-ref="${escapeHtml(g.ref)}" aria-label="Ampliar foto de ${escapeHtml(g.title)}" class="block w-full h-full p-0 border-0 bg-transparent cursor-zoom-in focus:outline-none focus:ring-2 focus:ring-inset focus:ring-sand"><img src="${escapeHtml(currentPhoto)}" alt="${escapeHtml(g.title)}" loading="${imgLoading}" decoding="async"${imgPriority} class="w-full h-full object-cover ${st !== 'DISPONIBLE' ? 'opacity-75' : ''}"></button>`
                                 : `<div class="w-full h-full flex flex-col items-center justify-center text-zinc-400 font-mono text-xs"><span>PULSO COTIDIANO</span><span>${escapeHtml(g.ref)}</span></div>`
                             }
                             <div class="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between gap-2 pointer-events-none">
@@ -1964,7 +1968,35 @@
             }
         });
 
-        // Carga del catálogo desde n8n
+        // Carga del catálogo desde n8n (con caché Stale-While-Revalidate en cliente)
+        const CATALOG_CACHE_KEY = 'vm_catalog_cache_v1_' + (urlDrop || 'default');
+        const CATALOG_CACHE_TTL_MS = 10 * 60 * 1000;
+
+        function hydrateCatalogFromCache() {
+            try {
+                const raw = localStorage.getItem(CATALOG_CACHE_KEY);
+                if (!raw) return false;
+                const parsed = JSON.parse(raw);
+                if (!parsed || !parsed.data || !parsed.data.ok || (Date.now() - Number(parsed.ts || 0)) > CATALOG_CACHE_TTL_MS) {
+                    return false;
+                }
+                const data = parsed.data;
+                state.config = data.config || state.config;
+                state.drop = data.drop || state.drop;
+                state.eligibleWelcomeDiscount = data.eligibleWelcomeDiscount !== false;
+                state.garments = Array.isArray(data.garments) ? data.garments : [];
+                applyDynamicConfigCopy();
+                if (state.garments.length > 0) {
+                    document.getElementById('afterLeadShowroomBtn').classList.remove('hidden');
+                    document.getElementById('afterLeadShowroomBtn').classList.add('inline-flex');
+                }
+                if (state.mode === 'showroom') renderShowroom();
+                return state.garments.length > 0;
+            } catch (_) {
+                return false;
+            }
+        }
+
         async function fetchCatalog(silent = false) {
             if (!silent && state.mode === 'showroom') {
                 document.getElementById('catalogLoading').classList.remove('hidden');
@@ -1982,6 +2014,9 @@
                     state.drop = data.drop || state.drop;
                     state.eligibleWelcomeDiscount = data.eligibleWelcomeDiscount !== false;
                     state.garments = Array.isArray(data.garments) ? data.garments : [];
+                    try {
+                        localStorage.setItem(CATALOG_CACHE_KEY, JSON.stringify({ ts: Date.now(), data }));
+                    } catch (_) {}
                     applyDynamicConfigCopy();
 
                     if (state.garments.length > 0) {
@@ -2434,7 +2469,8 @@
         initThemeEngine();
         renderDoiReturnBanner();
         updateViewVisibility();
-        fetchCatalog(false);
+        const hydratedFromCache = hydrateCatalogFromCache();
+        fetchCatalog(hydratedFromCache);
         if (window.location.hash === '#faqs') {
             setTimeout(() => {
                 const faqsEl = document.getElementById('faqs');

@@ -4,7 +4,7 @@
    y soporte nativo WebAPK / PWA sin degradación a Chrome Custom Tabs en Android.
    ========================================================================== */
 
-const CACHE_NAME = 'virmarket-cache-v60';
+const CACHE_NAME = 'virmarket-cache-v61';
 const PRECACHE_ASSETS = [
   './',
   './index.html',
@@ -61,6 +61,24 @@ self.addEventListener('fetch', (event) => {
   // Solo interceptar peticiones del mismo origen (no interceptar CDNs externas como images1.vinted.net ni webhooks)
   if (!event.request.url.startsWith(self.location.origin)) return;
   if (event.request.url.includes('/webhook/') || event.request.url.includes('easypanel.host')) {
+    return;
+  }
+
+  const reqUrl = new URL(event.request.url);
+  if (reqUrl.pathname.startsWith('/drops/')) {
+    event.respondWith(
+      caches.open(CACHE_NAME).then((cache) =>
+        cache.match(event.request).then((cached) => {
+          if (cached) return cached;
+          return fetch(event.request).then((networkResponse) => {
+            if (networkResponse && networkResponse.status === 200 && networkResponse.type === 'basic') {
+              cache.put(event.request, networkResponse.clone());
+            }
+            return networkResponse;
+          });
+        })
+      )
+    );
     return;
   }
 
