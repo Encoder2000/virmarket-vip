@@ -20573,6 +20573,7 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
             'payouts/', 'wallet_balance/', 'invoices/', 'alerts_by_other_members/'
         ];
         const OWN_CDN_MARKERS = ['virmarket.virmarsolutions.com', 'raw.githubusercontent.com/Encoder2000/virmarket-vip/'];
+        const getAdminState = () => (typeof adminState !== 'undefined' ? adminState : (window.adminState || {}));
         const hasOwnCdnUrl = (photos) => Array.isArray(photos) && photos.some(p => OWN_CDN_MARKERS.some(m => String(p || '').includes(m)));
         const vNorm = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
         const vRound2 = (n) => Math.round((Number(n || 0) + Number.EPSILON) * 100) / 100;
@@ -20979,7 +20980,8 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
                 });
 
                 // Cruce contra adminState.garments
-                const garments = Array.isArray(window.adminState?.garments) ? window.adminState.garments : [];
+                const st = getAdminState();
+                const garments = Array.isArray(st?.garments) ? st.garments : [];
                 const byTx = new Map();
                 garments.forEach(g => {
                     const tx = String(g.vintedTxId || '').trim();
@@ -21062,7 +21064,7 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
                 }
 
                 // Construir insightsPayload preservando claves existentes
-                const prevIns = window.adminState?.config?.vintedInsights || {};
+                const prevIns = getAdminState()?.config?.vintedInsights || {};
                 const monthlyMap = {};
                 unifiedSales.forEach(s => {
                     const m = s.completedAt.slice(0, 7);
@@ -21175,9 +21177,10 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
             const year = parseInt(yearStr, 10) || new Date().getFullYear();
             const now = new Date();
             const isYearClosed = now.getFullYear() > year;
-            const ins = window.adminState?.config?.vintedInsights || {};
-            const garments = Array.isArray(window.adminState?.garments) ? window.adminState.garments : [];
-            const globalExpenses = Array.isArray(window.adminState?.config?.globalExpenses) ? window.adminState.config.globalExpenses : [];
+            const st = getAdminState();
+            const ins = st?.config?.vintedInsights || {};
+            const garments = Array.isArray(st?.garments) ? st.garments : [];
+            const globalExpenses = Array.isArray(st?.config?.globalExpenses) ? st.config.globalExpenses : [];
 
             const soldRows = garments.filter(g => {
                 if (String(g.status || '').toUpperCase() !== 'VENDIDA') return false;
@@ -21269,7 +21272,7 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
             const srcSel = document.getElementById('financeYearSelect');
             const dstSel = document.getElementById('fiscalModalYearSelect');
             const yrs = new Set([String(new Date().getFullYear()), '2026', '2025']);
-            const insYrs = Object.keys(window.adminState?.config?.vintedInsights?.annualOfficial || {});
+            const insYrs = Object.keys(getAdminState()?.config?.vintedInsights?.annualOfficial || {});
             insYrs.forEach(y => yrs.add(y));
             dstSel.innerHTML = [...yrs].sort((a, b) => b.localeCompare(a)).map(y => `<option value="${y}">Año ${y}</option>`).join('');
             if (srcSel && srcSel.value && srcSel.value !== 'ALL') dstSel.value = srcSel.value;
