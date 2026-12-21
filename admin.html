@@ -793,6 +793,86 @@
             border: 1px solid #CBD5E1;
             box-shadow: 0 12px 28px -4px rgba(15, 23, 42, 0.16);
         }
+        .kpi-info-wrap {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            flex-shrink: 0;
+        }
+        .kpi-info-btn {
+            width: 15px;
+            height: 15px;
+            border-radius: 9999px;
+            border: 1px solid rgba(161, 161, 170, 0.45);
+            color: #a1a1aa;
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: 9px;
+            font-weight: 700;
+            line-height: 1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(24, 24, 27, 0.55);
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .kpi-info-btn:hover,
+        .kpi-info-btn:focus-visible,
+        .kpi-info-wrap.is-open .kpi-info-btn {
+            color: #0a0a0b;
+            background: #c6ff00;
+            border-color: #c6ff00;
+            outline: none;
+        }
+        .kpi-info-popover {
+            display: none;
+            position: absolute;
+            top: calc(100% + 6px);
+            right: 0;
+            width: 225px;
+            padding: 8px 10px;
+            border-radius: 10px;
+            background: #18181b;
+            color: #e4e4e7;
+            border: 1px solid rgba(198, 255, 0, 0.35);
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+            font-family: ui-sans-serif, system-ui, sans-serif;
+            font-size: 11px;
+            line-height: 1.38;
+            font-weight: 400;
+            text-transform: none;
+            letter-spacing: normal;
+            z-index: 45;
+            white-space: normal;
+            text-align: left;
+        }
+        .kpi-info-popover.pop-left {
+            right: auto;
+            left: 0;
+        }
+        .kpi-info-wrap:hover .kpi-info-popover,
+        .kpi-info-wrap:focus-within .kpi-info-popover,
+        .kpi-info-wrap.is-open .kpi-info-popover {
+            display: block;
+        }
+        html.theme-light .kpi-info-btn {
+            background: #f1f5f9;
+            border-color: #94a3b8;
+            color: #475569;
+        }
+        html.theme-light .kpi-info-btn:hover,
+        html.theme-light .kpi-info-btn:focus-visible,
+        html.theme-light .kpi-info-wrap.is-open .kpi-info-btn {
+            background: #0284c7;
+            border-color: #0284c7;
+            color: #ffffff;
+        }
+        html.theme-light .kpi-info-popover {
+            background: #ffffff;
+            color: #0f172a;
+            border-color: #cbd5e1;
+            box-shadow: 0 10px 24px rgba(15, 23, 42, 0.16);
+        }
     </style>
 </head>
 <body class="text-zinc-100 font-sans antialiased min-h-screen flex flex-col selection:bg-acid selection:text-obsidian">
@@ -968,27 +1048,42 @@
                     <div class="p-4 rounded-2xl bg-obsidian-card border border-obsidian-border">
                         <div class="flex items-center justify-between gap-1.5">
                             <span class="font-mono text-[10px] uppercase text-zinc-400">Drop Activo</span>
-                            <span id="statActiveDropBadge" class="hidden text-[9px] font-mono font-bold px-1.5 py-0.5 rounded uppercase tracking-wider shrink-0"></span>
+                            <div class="flex items-center gap-1 shrink-0">
+                                <span id="statActiveDropBadge" class="hidden text-[9px] font-mono font-bold px-1.5 py-0.5 rounded uppercase tracking-wider shrink-0"></span>
+                                <span class="kpi-info-wrap"><button type="button" class="kpi-info-btn" aria-label="Qué mide Drop Activo">i</button><span class="kpi-info-popover pop-left" role="tooltip">Drop VIP abierto actualmente al público. Muestra «Sin activar» si no hay ningún Drop en marcha o ya caducó su ventana de 24h.</span></span>
+                            </div>
                         </div>
                         <div id="statActiveDrop" class="mt-1 font-display text-base sm:text-lg font-bold text-acid truncate" title="Sin drop activo">Sin activar</div>
                     </div>
                     <div class="p-4 rounded-2xl bg-obsidian-card border border-obsidian-border">
-                        <span class="font-mono text-[10px] uppercase text-zinc-400">Reservadas (Vinted)</span>
+                        <div class="flex items-center justify-between gap-1.5">
+                            <span class="font-mono text-[10px] uppercase text-zinc-400">Reservadas (Vinted)</span>
+                            <span class="kpi-info-wrap"><button type="button" class="kpi-info-btn" aria-label="Qué mide Reservadas">i</button><span class="kpi-info-popover" role="tooltip">Prendas bloqueadas por compradoras VIP (estado RESERVADA) pendientes de completar el pago en Vinted.</span></span>
+                        </div>
                         <div id="statReservedCount" class="mt-1 font-display text-xl font-bold text-white">0</div>
                     </div>
                     <div class="p-4 rounded-2xl bg-obsidian-card border border-obsidian-border">
-                        <span class="font-mono text-[10px] uppercase text-zinc-400">Disponibles</span>
+                        <div class="flex items-center justify-between gap-1.5">
+                            <span class="font-mono text-[10px] uppercase text-zinc-400">Disponibles</span>
+                            <span class="kpi-info-wrap"><button type="button" class="kpi-info-btn" aria-label="Qué mide Disponibles">i</button><span class="kpi-info-popover" role="tooltip">Prendas actualmente en stock libre (estado DISPONIBLE), listas para venderse o incluir en un Drop.</span></span>
+                        </div>
                         <div id="statAvailableCount" class="mt-1 font-display text-xl font-bold text-zinc-200">0</div>
                     </div>
                     <div id="statWaitlistCard" class="p-4 rounded-2xl bg-obsidian-card border border-amber-500/30 hover:border-amber-400 transition-colors cursor-pointer group" title="Ver prendas con suplentes en lista de espera">
-                        <div class="flex items-center justify-between">
+                        <div class="flex items-center justify-between gap-1.5">
                             <span class="font-mono text-[10px] uppercase text-amber-400 font-bold">En Lista de Espera</span>
-                            <span class="text-xs group-hover:scale-110 transition-transform">⏳</span>
+                            <div class="flex items-center gap-1 shrink-0">
+                                <span class="text-xs group-hover:scale-110 transition-transform">⏳</span>
+                                <span class="kpi-info-wrap"><button type="button" class="kpi-info-btn" aria-label="Qué mide En Lista de Espera">i</button><span class="kpi-info-popover" role="tooltip">Suma total de personas apuntadas como suplentes en todas las prendas reservadas. Haz clic en la tarjeta para verlas.</span></span>
+                            </div>
                         </div>
                         <div id="statWaitlistCount" class="mt-1 font-display text-xl font-bold text-amber-300">0</div>
                     </div>
                     <div class="p-4 rounded-2xl bg-obsidian-card border border-obsidian-border col-span-2 sm:col-span-1">
-                        <span class="font-mono text-[10px] uppercase text-zinc-400">Regla Bienvenida</span>
+                        <div class="flex items-center justify-between gap-1.5">
+                            <span class="font-mono text-[10px] uppercase text-zinc-400">Regla Bienvenida</span>
+                            <span class="kpi-info-wrap"><button type="button" class="kpi-info-btn" aria-label="Qué mide Regla Bienvenida">i</button><span class="kpi-info-popover" role="tooltip">Descuento automático configurado en Ajustes para nuevos leads del Club VIP (% de descuento y tope máximo en euros).</span></span>
+                        </div>
                         <div id="statDiscountRule" class="mt-1 font-display text-base sm:text-lg font-bold text-acid">-10% (máx 15€)</div>
                     </div>
                 </div>
@@ -1444,36 +1539,54 @@
                     <!-- Panel de Métricas / KPIs Financieros Reactivos -->
                     <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
                         <div class="p-4 rounded-2xl bg-obsidian-card border border-obsidian-border flex flex-col justify-between">
-                            <span class="font-mono text-[10px] uppercase text-zinc-400">Facturación Cobrada</span>
+                            <div class="flex items-center justify-between gap-1">
+                                <span class="font-mono text-[10px] uppercase text-zinc-400">Facturación Cobrada</span>
+                                <span class="kpi-info-wrap"><button type="button" class="kpi-info-btn" aria-label="Qué mide Facturación Cobrada">i</button><span class="kpi-info-popover pop-left" role="tooltip">Suma de ventas cerradas y liquidadas (VENDIDA) en el periodo filtrado. La línea inferior suma también los pedidos EN_CAMINO pendientes de entrega.</span></span>
+                            </div>
                             <div id="kpiFacturacionReal" class="mt-1 font-display text-xl sm:text-2xl font-bold text-white tabular-nums">0,00 €</div>
                             <span id="kpiFacturacionSub" class="text-[10px] text-zinc-500 font-mono mt-1">0 ventas cerradas</span>
                             <div id="kpiFacturacionTotalConCamino" class="mt-1.5 font-display text-sm sm:text-base font-bold text-white tabular-nums">Total (+ en camino): 0,00 €</div>
                         </div>
                         <div class="p-4 rounded-2xl bg-obsidian-card border border-obsidian-border flex flex-col justify-between">
-                            <span class="font-mono text-[10px] uppercase text-zinc-400">Coste Stock + Gastos</span>
+                            <div class="flex items-center justify-between gap-1">
+                                <span class="font-mono text-[10px] uppercase text-zinc-400">Coste Stock + Gastos</span>
+                                <span class="kpi-info-wrap"><button type="button" class="kpi-info-btn" aria-label="Qué mide Coste Stock + Gastos">i</button><span class="kpi-info-popover" role="tooltip">Coste unitario de las prendas vendidas + gastos extra por pedido (sobres/tarjetas) + Pacas y Gastos Globales del periodo filtrado.</span></span>
+                            </div>
                             <div id="kpiCosteTotal" class="mt-1 font-display text-xl sm:text-2xl font-bold text-zinc-300 tabular-nums">0,00 €</div>
                             <span id="kpiCosteSub" class="text-[10px] text-zinc-500 font-mono mt-1">0,00 € en packaging</span>
                         </div>
                         <div class="p-4 rounded-2xl bg-obsidian-card border border-acid/40 shadow-lg shadow-acid/5 flex flex-col justify-between">
-                            <div class="flex items-center justify-between">
+                            <div class="flex items-center justify-between gap-1">
                                 <span class="font-mono text-[10px] uppercase text-acid font-bold">Beneficio Neto</span>
-                                <span id="kpiMargenPercentBadge" class="font-mono text-[10px] px-1.5 py-0.2 rounded bg-acid text-obsidian font-bold">0%</span>
+                                <div class="flex items-center gap-1 shrink-0">
+                                    <span id="kpiMargenPercentBadge" class="font-mono text-[10px] px-1.5 py-0.2 rounded bg-acid text-obsidian font-bold">0%</span>
+                                    <span class="kpi-info-wrap"><button type="button" class="kpi-info-btn" aria-label="Qué mide Beneficio Neto">i</button><span class="kpi-info-popover" role="tooltip">Facturación Cobrada menos Coste Stock + Gastos. El porcentaje superior indica el margen real sobre ventas (Beneficio ÷ Facturación × 100).</span></span>
+                                </div>
                             </div>
                             <div id="kpiBeneficioNeto" class="mt-1 font-display text-xl sm:text-2xl font-bold text-acid tabular-nums">0,00 €</div>
                             <span id="kpiBeneficioSub" class="text-[10px] text-zinc-400 font-mono mt-1">Margen real s/ventas</span>
                         </div>
                         <div class="p-4 rounded-2xl bg-obsidian-card border border-obsidian-border flex flex-col justify-between">
-                            <span class="font-mono text-[10px] uppercase text-zinc-400">Liquidación (Sell-Through)</span>
+                            <div class="flex items-center justify-between gap-1">
+                                <span class="font-mono text-[10px] uppercase text-zinc-400">Liquidación (Sell-Through)</span>
+                                <span class="kpi-info-wrap"><button type="button" class="kpi-info-btn" aria-label="Qué mide Liquidación Sell-Through">i</button><span class="kpi-info-popover" role="tooltip">Porcentaje del inventario filtrado que ya se ha vendido: Prendas VENDIDA ÷ Total de prendas del filtro × 100.</span></span>
+                            </div>
                             <div id="kpiSellThrough" class="mt-1 font-display text-xl sm:text-2xl font-bold text-white tabular-nums">0%</div>
                             <span id="kpiSellThroughSub" class="text-[10px] text-zinc-500 font-mono mt-1">0 vendidas / 0 total</span>
                         </div>
                         <div class="p-4 rounded-2xl bg-obsidian-card border border-obsidian-border flex flex-col justify-between">
-                            <span class="font-mono text-[10px] uppercase text-zinc-400">Ticket Medio</span>
+                            <div class="flex items-center justify-between gap-1">
+                                <span class="font-mono text-[10px] uppercase text-zinc-400">Ticket Medio</span>
+                                <span class="kpi-info-wrap"><button type="button" class="kpi-info-btn" aria-label="Qué mide Ticket Medio">i</button><span class="kpi-info-popover" role="tooltip">Importe medio cobrado por cada venta cerrada (Facturación Cobrada ÷ N.º de ventas). Debajo indica cuántas prendas siguen disponibles.</span></span>
+                            </div>
                             <div id="kpiTicketMedio" class="mt-1 font-display text-xl sm:text-2xl font-bold text-white tabular-nums">0,00 €</div>
                             <span id="kpiTicketMedioSub" class="text-[10px] text-zinc-500 font-mono mt-1">Por prenda vendida</span>
                         </div>
                         <div class="p-4 rounded-2xl bg-obsidian-card border border-obsidian-border flex flex-col justify-between">
-                            <span class="font-mono text-[10px] uppercase text-zinc-400">Stock Activo (Coste)</span>
+                            <div class="flex items-center justify-between gap-1">
+                                <span class="font-mono text-[10px] uppercase text-zinc-400">Stock Activo (Coste)</span>
+                                <span class="kpi-info-wrap"><button type="button" class="kpi-info-btn" aria-label="Qué mide Stock Activo Coste">i</button><span class="kpi-info-popover" role="tooltip">Capital inmovilizado: coste de compra de tus prendas aún DISPONIBLES. «PVP pot.» es el ingreso potencial si vendieras todo a su precio base.</span></span>
+                            </div>
                             <div id="kpiCapitalInmovilizado" class="mt-1 font-display text-xl sm:text-2xl font-bold text-amber-300 tabular-nums">0,00 €</div>
                             <span id="kpiCapitalPvpSub" class="text-[10px] text-zinc-400 font-mono mt-1">PVP pot.: 0,00 €</span>
                         </div>
@@ -21461,6 +21574,28 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
         document.getElementById('downloadFiscalPdfBtn')?.addEventListener('click', emitFiscalPdf);
         document.getElementById('downloadFiscalSalesCsvBtn')?.addEventListener('click', downloadFiscalSalesCsv);
         document.getElementById('downloadFiscalExpensesCsvBtn')?.addEventListener('click', downloadFiscalExpensesCsv);
+
+        // Tooltips explicativos interactivos (hover/focus en PC + tap en móvil/tablet)
+        document.addEventListener('click', (ev) => {
+            const btn = ev.target.closest?.('.kpi-info-btn');
+            if (btn) {
+                ev.preventDefault();
+                ev.stopPropagation();
+                const wrap = btn.closest('.kpi-info-wrap');
+                const wasOpen = wrap?.classList.contains('is-open');
+                document.querySelectorAll('.kpi-info-wrap.is-open').forEach(el => el.classList.remove('is-open'));
+                if (wrap && !wasOpen) wrap.classList.add('is-open');
+                return;
+            }
+            if (!ev.target.closest?.('.kpi-info-popover')) {
+                document.querySelectorAll('.kpi-info-wrap.is-open').forEach(el => el.classList.remove('is-open'));
+            }
+        });
+        document.addEventListener('keydown', (ev) => {
+            if (ev.key === 'Escape') {
+                document.querySelectorAll('.kpi-info-wrap.is-open').forEach(el => el.classList.remove('is-open'));
+            }
+        });
     })();
     </script>
 
