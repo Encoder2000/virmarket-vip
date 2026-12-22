@@ -1329,16 +1329,17 @@
             const res = await fetch(WEBHOOK_ADMIN_URL, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ action: 'list_versions', sessionToken: token })
+                body: JSON.stringify({ action: 'get_dashboard', sessionToken: token })
             });
             const data = await res.json().catch(() => ({}));
-            if (res.status === 401 || data.ok === false) {
-                const err = new Error(data.message || 'Sesión caducada o no autorizada.');
+            const msg = String(data.message || '');
+            if (res.status === 401 || (data.ok === false && /no autorizad|sesi[oó]n|token|contrase[nñ]a/i.test(msg))) {
+                const err = new Error(msg || 'Sesión caducada o no autorizada.');
                 err.status = 401;
                 throw err;
             }
-            if (!res.ok) {
-                const err = new Error(data.message || 'No se pudo verificar la sesión.');
+            if (!res.ok || data.ok === false) {
+                const err = new Error(msg || 'No se pudo verificar la sesión.');
                 err.status = res.status || 500;
                 throw err;
             }
