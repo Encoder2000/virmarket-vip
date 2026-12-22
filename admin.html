@@ -14165,6 +14165,36 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
             adminState.config.crmClientsMeta = crm;
         }
 
+        function resolveSyncEventThumb(ev, allEvents = []) {
+            if (!ev) return '';
+            if (ev.thumbUrl) return String(ev.thumbUrl).trim();
+            if (Array.isArray(ev.matchedPreview)) {
+                const mp = ev.matchedPreview.find(p => p && p.photo);
+                if (mp && mp.photo) return String(mp.photo).trim();
+            }
+            const garments = Array.isArray(adminState.garments) ? adminState.garments : [];
+            const refs = new Set([
+                ...(Array.isArray(ev.matchedRefs) ? ev.matchedRefs : []),
+                ...(Array.isArray(ev.matchedPreview) ? ev.matchedPreview.map(p => p && p.ref) : [])
+            ].map(r => String(r || '').trim().toUpperCase()).filter(Boolean));
+            if (refs.size > 0) {
+                const g = garments.find(item => item && refs.has(String(item.ref || '').trim().toUpperCase()) && ((item.photos && item.photos[0]) || item.vintedThumbUrl));
+                if (g) return String((g.photos && g.photos[0]) || g.vintedThumbUrl).trim();
+            }
+            const titleKey = String(ev.title || ev.displayTitle || '').trim().toLowerCase();
+            if (titleKey) {
+                const peer = (Array.isArray(allEvents) ? allEvents : []).find(other =>
+                    other && other !== ev && other.thumbUrl && String(other.title || other.displayTitle || '').trim().toLowerCase() === titleKey
+                );
+                if (peer) return String(peer.thumbUrl).trim();
+                const gByTitle = garments.find(item =>
+                    item && String(item.title || '').trim().toLowerCase() === titleKey && ((item.photos && item.photos[0]) || item.vintedThumbUrl)
+                );
+                if (gByTitle) return String((gByTitle.photos && gByTitle.photos[0]) || gByTitle.vintedThumbUrl).trim();
+            }
+            return '';
+        }
+
         function getSyncEventBadgeMeta(ev) {
             const isDispute = ev.matchType === 'DISPUTE_SNAD' || ev.stage === 'DISPUTE_SNAD';
             const isReturnToSender = ev.matchType === 'RETURN_TO_SENDER' || ev.stage === 'RETURN_TO_SENDER';
@@ -14400,12 +14430,13 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
                     const { typeBadge, borderClass } = getSyncEventBadgeMeta(ev);
                     const dt = ev.ignoredAt ? new Date(ev.ignoredAt) : null;
                     const ignoredFmt = (dt && !isNaN(dt.getTime())) ? dt.toLocaleString('es-ES', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
+                    const ignoredThumb = resolveSyncEventThumb(ev, sync.events || []);
                     return `
                     <div class="p-3.5 rounded-2xl bg-obsidian-elevated border ${borderClass} opacity-90 space-y-2">
                         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
                             <div class="flex items-start gap-3 min-w-0 flex-1">
-                                ${ev.thumbUrl
-                                    ? `<img src="${escapeHtml(ev.thumbUrl)}" alt="" class="w-12 h-14 object-cover rounded-xl border border-zinc-700 bg-zinc-900 shrink-0">`
+                                ${ignoredThumb
+                                    ? `<img src="${escapeHtml(ignoredThumb)}" alt="" class="w-12 h-14 object-cover rounded-xl border border-zinc-700 bg-zinc-900 shrink-0">`
                                     : `<div class="w-12 h-14 rounded-xl bg-obsidian border border-zinc-800 flex items-center justify-center text-zinc-500 text-xs font-mono shrink-0">VTD</div>`
                                 }
                                 <div class="min-w-0 flex-1 space-y-1">
@@ -14545,6 +14576,7 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
                 const chosenRefs = Array.isArray(sync.nativeLotSelections[ev.eventKey]) ? sync.nativeLotSelections[ev.eventKey] : [];
                 const labelDeadlineBadge = formatShipDeadlineBadge(ev.shipDeadlineAt, ev.stage === 'COMPLETED' ? 'VENDIDA' : 'EN_CAMINO', ev.deliveryEstimate);
 
+                const eventThumb = resolveSyncEventThumb(ev, sync.events || []);
                 return `
                 <div class="p-3.5 rounded-2xl bg-obsidian-elevated border ${borderClass} space-y-2.5">
                     <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-3">
@@ -14552,8 +14584,8 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
                             ${!ev.isExactAppMatch && !isCancellation ? `
                                 <input type="checkbox" data-sync-select="${escapeHtml(ev.eventKey)}" ${isSelected ? 'checked' : ''} class="mt-1.5 w-4 h-4 rounded border-zinc-700 text-emerald-400 focus:ring-0 cursor-pointer shrink-0">
                             ` : ''}
-                            ${ev.thumbUrl
-                                ? `<img src="${escapeHtml(ev.thumbUrl)}" alt="" class="w-12 h-14 object-cover rounded-xl border border-zinc-700 bg-zinc-900 shrink-0">`
+                            ${eventThumb
+                                ? `<img src="${escapeHtml(eventThumb)}" alt="" class="w-12 h-14 object-cover rounded-xl border border-zinc-700 bg-zinc-900 shrink-0">`
                                 : `<div class="w-12 h-14 rounded-xl bg-obsidian border border-zinc-800 flex items-center justify-center text-zinc-500 text-xs font-mono shrink-0">VTD</div>`
                             }
                             <div class="min-w-0 flex-1 space-y-1">
