@@ -14195,6 +14195,108 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
             return '';
         }
 
+        function getSyncStagePriority(ev) {
+            if (!ev) return 0;
+            const mt = String(ev.matchType || '').trim();
+            const st = String(ev.stage || '').trim();
+            if (mt === 'CANCELLED_SALE' || st === 'CANCELLED') return 50;
+            if (st === 'COMPLETED') return 45;
+            if (mt === 'RETURN_TO_SENDER' || st === 'RETURN_TO_SENDER') return 35;
+            if (mt === 'DISPUTE_SNAD' || st === 'DISPUTE_SNAD') return 25;
+            if (st === 'DELIVERED_PENDING_RELEASE') return 20;
+            if (st === 'IN_TRANSIT') return 15;
+            return 10;
+        }
+
+        function getSyncStageShortLabel(ev) {
+            if (!ev) return 'Evento';
+            const mt = String(ev.matchType || '').trim();
+            const st = String(ev.stage || '').trim();
+            if (mt === 'CANCELLED_SALE' || st === 'CANCELLED') return 'Pedido Cancelado / Reembolso';
+            if (st === 'COMPLETED') return 'Venta Completada';
+            if (mt === 'RETURN_TO_SENDER' || st === 'RETURN_TO_SENDER') return 'Devuelto al Remitente';
+            if (mt === 'DISPUTE_SNAD' || st === 'DISPUTE_SNAD') return 'Incidencia SNAD';
+            if (st === 'DELIVERED_PENDING_RELEASE') return 'Entregado (pendiente liberar)';
+            if (st === 'IN_TRANSIT') return 'En tránsito';
+            if (st === 'PAID_PENDING_SHIPMENT') return 'Pagado (pendiente envío)';
+            return st || mt || 'Evento';
+        }
+
+        function analyzeChainedSyncEvents(allEvents = []) {
+            const list = Array.isArray(allEvents) ? allEvents.filter(Boolean) : [];
+            const parent = list.map((_, i) => i);
+            const find = (i) => {
+                while (parent[i] !== i) {
+                    parent[i] = parent[parent[i]];
+                    i = parent[i];
+                }
+                return i;
+            };
+            const union = (a, b) => {
+                const ra = find(a);
+                const rb = find(b);
+                if (ra !== rb) parent[rb] = ra;
+            };
+
+            const byTitle = new Map();
+            const byRef = new Map();
+            list.forEach((ev, idx) => {
+                const titleKey = String(ev.title || ev.displayTitle || '').trim().toLowerCase();
+                if (titleKey) {
+                    if (byTitle.has(titleKey)) union(byTitle.get(titleKey), idx);
+                    else byTitle.set(titleKey, idx);
+                }
+                const refs = [
+                    ...(Array.isArray(ev.matchedRefs) ? ev.matchedRefs : []),
+                    ...(Array.isArray(ev.matchedPreview) ? ev.matchedPreview.map(p => p && p.ref) : [])
+                ].map(r => String(r || '').trim().toUpperCase()).filter(Boolean);
+                refs.forEach(ref => {
+                    if (byRef.has(ref)) union(byRef.get(ref), idx);
+                    else byRef.set(ref, idx);
+                });
+            });
+
+            const clusters = new Map();
+            list.forEach((ev, idx) => {
+                const root = find(idx);
+                if (!clusters.has(root)) clusters.set(root, []);
+                clusters.get(root).push(ev);
+            });
+
+            const groups = [];
+            const roleByKey = new Map();
+
+            clusters.forEach((events) => {
+                if (events.length < 2) return;
+                const sorted = [...events].sort((a, b) => {
+                    const pDiff = getSyncStagePriority(b) - getSyncStagePriority(a);
+                    if (pDiff !== 0) return pDiff;
+                    const ta = Date.parse(a.soldAt || a.completedAt || '') || 0;
+                    const tb = Date.parse(b.soldAt || b.completedAt || '') || 0;
+                    return tb - ta;
+                });
+                const latestEv = sorted[0];
+                const earlierEvents = sorted.slice(1);
+                const refs = [...new Set(events.flatMap(ev => [
+                    ...(Array.isArray(ev.matchedRefs) ? ev.matchedRefs : []),
+                    ...(Array.isArray(ev.matchedPreview) ? ev.matchedPreview.map(p => p && p.ref) : [])
+                ]).map(r => String(r || '').trim().toUpperCase()).filter(Boolean))];
+                const progression = [...events]
+                    .sort((a, b) => getSyncStagePriority(a) - getSyncStagePriority(b))
+                    .map(ev => getSyncStageShortLabel(ev));
+                const latestLabel = getSyncStageShortLabel(latestEv);
+                const title = String(latestEv.displayTitle || latestEv.title || 'Producto').trim();
+
+                groups.push({ title, refs, latestEv, earlierEvents, progression, latestLabel, count: events.length });
+                roleByKey.set(latestEv.eventKey, { role: 'latest', latestLabel, count: events.length });
+                earlierEvents.forEach(ev => {
+                    roleByKey.set(ev.eventKey, { role: 'superseded', latestLabel, count: events.length });
+                });
+            });
+
+            return { groups, roleByKey };
+        }
+
         function getSyncEventBadgeMeta(ev) {
             const isDispute = ev.matchType === 'DISPUTE_SNAD' || ev.stage === 'DISPUTE_SNAD';
             const isReturnToSender = ev.matchType === 'RETURN_TO_SENDER' || ev.stage === 'RETURN_TO_SENDER';
@@ -14556,8 +14658,43 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
             `;
             }).join('');
 
+            const chained = analyzeChainedSyncEvents(sync.events || []);
+            const chainedBannerHtml = chained.groups.length > 0 ? `
+                <div class="p-3.5 rounded-2xl border border-amber-400/60 bg-amber-950/25 space-y-2 text-xs">
+                    <div class="flex items-center justify-between gap-2 flex-wrap">
+                        <div class="font-bold text-amber-200 flex items-center gap-1.5">
+                            <span aria-hidden="true">🧭</span>
+                            <span>Aviso: eventos encadenados sobre el mismo producto</span>
+                        </div>
+                        <span class="px-2 py-0.5 rounded-full bg-amber-400/20 border border-amber-400/50 font-mono text-[10px] font-bold text-amber-200">
+                            ${chained.groups.length} ${chained.groups.length === 1 ? 'producto afectado' : 'productos afectados'}
+                        </span>
+                    </div>
+                    <ul class="space-y-1 text-zinc-200">
+                        ${chained.groups.map(g => `
+                            <li class="flex flex-wrap items-center gap-1.5">
+                                <strong class="text-white">${escapeHtml(g.title)}</strong>
+                                ${g.refs.length ? `<span class="px-1.5 py-0.5 rounded bg-obsidian border border-zinc-700 font-mono text-[10px] text-acid">${escapeHtml(g.refs.join(', '))}</span>` : ''}
+                                <span class="font-mono text-[10px] text-amber-300">(${g.progression.map(escapeHtml).join(' → ')})</span>
+                            </li>
+                        `).join('')}
+                    </ul>
+                    <ol class="list-decimal pl-5 space-y-1 text-[11px] text-zinc-300 leading-relaxed pt-1 border-t border-amber-400/20">
+                        <li><strong class="text-amber-200">Tarjeta previa («Superada»):</strong> pulsa <strong class="text-white">🙈 Ignorar</strong>. No pulses <strong class="text-white">MARCAR INCIDENCIA</strong>, porque devolvería la prenda a <code>EN_CAMINO</code> y pisaría el estado final.</li>
+                        <li><strong class="text-acid">Tarjeta más reciente («Actúa aquí»):</strong> si todavía estás esperando recibir el paquete de vuelta, <strong>no la marques aún</strong> (consulta <em>Chat Vinted ↗</em> para confirmar si hay devolución). Cuando se resuelva: pulsa <strong class="text-white">🔓 Pasar a Disponible</strong> si vuelve en buen estado, o <strong class="text-white">🚨 ANULAR Y OCULTAR</strong> si no regresa.</li>
+                        <li>Evita pulsar <strong class="text-white">⚡ APLICAR COINCIDENCIAS EXACTAS</strong> mientras existan avisos encadenados del mismo producto.</li>
+                    </ol>
+                </div>
+            ` : '';
+
             const eventCards = filteredEvents.map(ev => {
                 const isSelected = sync.selectedKeys.has(ev.eventKey);
+                const roleInfo = chained.roleByKey.get(ev.eventKey) || null;
+                const chainedInlineHtml = roleInfo
+                    ? (roleInfo.role === 'superseded'
+                        ? `<div class="px-2.5 py-1.5 rounded-lg bg-amber-950/35 border border-amber-400/45 text-[11px] text-amber-200">⏭️ <strong>Evento previo superado</strong> por «${escapeHtml(roleInfo.latestLabel)}» — Pulsa <strong>🙈 Ignorar</strong> aquí para no pisar la BD.</div>`
+                        : `<div class="px-2.5 py-1.5 rounded-lg bg-emerald-950/35 border border-acid/45 text-[11px] text-emerald-200">✅ <strong>Actúa aquí</strong> (${roleInfo.count} avisos del mismo producto) — Resuelve desde esta tarjeta cuando confirmes la recepción o resolución.</div>`)
+                    : '';
                 const dateStr = ev.soldAt || ev.completedAt || '';
                 let dateFmt = '';
                 if (dateStr) {
@@ -14579,6 +14716,7 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
                 const eventThumb = resolveSyncEventThumb(ev, sync.events || []);
                 return `
                 <div class="p-3.5 rounded-2xl bg-obsidian-elevated border ${borderClass} space-y-2.5">
+                    ${chainedInlineHtml}
                     <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-3">
                         <div class="flex items-start gap-3 min-w-0 flex-1">
                             ${!ev.isExactAppMatch && !isCancellation ? `
@@ -14698,9 +14836,9 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
                 </div>`;
             }).join('');
 
-            listEl.innerHTML = (highlightUnpaidOn || activeFilter === 'EXPIRED')
+            listEl.innerHTML = chainedBannerHtml + ((highlightUnpaidOn || activeFilter === 'EXPIRED')
                 ? (expiredCards + eventCards)
-                : (eventCards + expiredCards);
+                : (eventCards + expiredCards));
             safeCreateIcons();
 
             listEl.querySelectorAll('[data-sync-select]').forEach(chk => {
