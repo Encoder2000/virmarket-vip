@@ -14297,6 +14297,20 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
             return { groups, roleByKey };
         }
 
+        function getSafeBulkExactSyncEvents(allEvents = []) {
+            const list = Array.isArray(allEvents) ? allEvents : [];
+            const chained = analyzeChainedSyncEvents(list);
+            const blockedTypes = new Set(['CANCELLED_SALE', 'DISPUTE_SNAD', 'RETURN_TO_SENDER']);
+            const blockedStages = new Set(['CANCELLED', 'DISPUTE_SNAD', 'RETURN_TO_SENDER']);
+            return list.filter(ev =>
+                ev &&
+                ev.isExactAppMatch === true &&
+                !blockedTypes.has(String(ev.matchType || '').trim()) &&
+                !blockedStages.has(String(ev.stage || '').trim()) &&
+                !chained.roleByKey.has(ev.eventKey)
+            );
+        }
+
         function getSyncEventBadgeMeta(ev) {
             const isDispute = ev.matchType === 'DISPUTE_SNAD' || ev.stage === 'DISPUTE_SNAD';
             const isReturnToSender = ev.matchType === 'RETURN_TO_SENDER' || ev.stage === 'RETURN_TO_SENDER';
@@ -14376,7 +14390,7 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
 
         function updateVintedSyncBulkControls(filteredEvents) {
             const sync = adminState.vintedSync;
-            const exactVisible = (sync.events || []).filter(ev => ev.isExactAppMatch);
+            const exactVisible = getSafeBulkExactSyncEvents(sync.events || []);
             const importableVisible = filteredEvents.filter(ev => ev.matchType === 'UNMATCHED_VINTED_SALE' || ev.matchType === 'NATIVE_VINTED_LOT');
             const selectedCount = importableVisible.filter(ev => sync.selectedKeys.has(ev.eventKey)).length;
 
@@ -14682,7 +14696,7 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
                     <ol class="list-decimal pl-5 space-y-1 text-[11px] text-zinc-300 leading-relaxed pt-1 border-t border-amber-400/20">
                         <li><strong class="text-amber-200">Tarjeta previa («Superada»):</strong> pulsa <strong class="text-white">🙈 Ignorar</strong>. No pulses <strong class="text-white">MARCAR INCIDENCIA</strong>, porque devolvería la prenda a <code>EN_CAMINO</code> y pisaría el estado final.</li>
                         <li><strong class="text-acid">Tarjeta más reciente («Actúa aquí»):</strong> si todavía estás esperando recibir el paquete de vuelta, <strong>no la marques aún</strong> (consulta <em>Chat Vinted ↗</em> para confirmar si hay devolución). Cuando se resuelva: pulsa <strong class="text-white">🔓 Pasar a Disponible</strong> si vuelve en buen estado, o <strong class="text-white">🚨 ANULAR Y OCULTAR</strong> si no regresa.</li>
-                        <li>Evita pulsar <strong class="text-white">⚡ APLICAR COINCIDENCIAS EXACTAS</strong> mientras existan avisos encadenados del mismo producto.</li>
+                        <li><strong class="text-emerald-300">🛡️ Protección activa:</strong> los eventos encadenados, cancelaciones e incidencias quedan excluidos automáticamente de <strong class="text-white">⚡ APLICAR COINCIDENCIAS EXACTAS</strong> (no se aplicarán por error).</li>
                     </ol>
                 </div>
             ` : '';
@@ -15884,16 +15898,17 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
         });
 
         document.getElementById('applyAllExactSyncBtn')?.addEventListener('click', async () => {
-            const exact = (adminState.vintedSync.events || []).filter(e => e.isExactAppMatch);
-            const nonCancelled = exact.filter(e => e.matchType !== 'CANCELLED_SALE');
-            const cancelledCount = exact.length - nonCancelled.length;
-            if (nonCancelled.length > 0) {
-                await applyExactSyncEvents(nonCancelled);
-                if (cancelledCount > 0) {
-                    toast(`ℹ️ Quedan ${cancelledCount} cancelación(es) de pedido pendiente(s) que requieren tu decisión individual.`);
+            const allEvents = adminState.vintedSync.events || [];
+            const totalExact = allEvents.filter(e => e.isExactAppMatch).length;
+            const safeExact = getSafeBulkExactSyncEvents(allEvents);
+            const skippedCount = totalExact - safeExact.length;
+            if (safeExact.length > 0) {
+                await applyExactSyncEvents(safeExact);
+                if (skippedCount > 0) {
+                    toast(`🛡️ Se omitieron ${skippedCount} evento(s) encadenado(s), cancelación o incidencia para tu revisión manual.`);
                 }
-            } else if (cancelledCount > 0) {
-                toast('Las cancelaciones de pedido requieren que elijas si Anular y Ocultar o Pasar a Disponible.', true);
+            } else if (skippedCount > 0) {
+                toast('🛡️ Los eventos encadenados, cancelaciones e incidencias están protegidos y requieren resolución individual.', true);
             }
         });
 
