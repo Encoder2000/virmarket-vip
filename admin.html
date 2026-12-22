@@ -6156,9 +6156,12 @@
             const data = await res.json().catch(() => ({}));
             const opDurationMs = Math.max(0, Date.now() - opStartedAt);
             if (res.status === 401) {
-                clearStoredToken();
-                adminState.sessionToken = '';
-                showAuthScreen('Tu sesión ha caducado o la contraseña ha cambiado. Vuelve a entrar.');
+                const isMock = new URLSearchParams(window.location.search).get('mock') === '1';
+                if (!isMock) {
+                    clearStoredToken();
+                    adminState.sessionToken = '';
+                    showAuthScreen('Tu sesión ha caducado o la contraseña ha cambiado. Vuelve a entrar.');
+                }
                 throw new Error(data.message || 'No autorizado');
             }
             if (!res.ok || data.ok === false) {
@@ -6414,9 +6417,12 @@
             const data = await res.json().catch(() => ({}));
             const opDurationMs = Math.max(0, Date.now() - opStartedAt);
             if (res.status === 401) {
-                clearStoredToken();
-                adminState.sessionToken = '';
-                showAuthScreen('Tu sesión ha caducado. Vuelve a iniciar sesión.');
+                const isMock = new URLSearchParams(window.location.search).get('mock') === '1';
+                if (!isMock) {
+                    clearStoredToken();
+                    adminState.sessionToken = '';
+                    showAuthScreen('Tu sesión ha caducado. Vuelve a iniciar sesión.');
+                }
                 throw new Error(data.message || 'No autorizado');
             }
             if (!res.ok || data.ok === false) {
@@ -12684,9 +12690,12 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
                 });
                 const payload = await res.json().catch(() => ({}));
                 if (res.status === 401) {
-                    clearStoredToken();
-                    adminState.sessionToken = '';
-                    showAuthScreen('Tu sesión ha caducado. Vuelve a iniciar sesión.');
+                    const isMock = new URLSearchParams(window.location.search).get('mock') === '1';
+                    if (!isMock) {
+                        clearStoredToken();
+                        adminState.sessionToken = '';
+                        showAuthScreen('Tu sesión ha caducado. Vuelve a iniciar sesión.');
+                    }
                     throw new Error(payload.message || 'No autorizado');
                 }
                 if (!res.ok || !payload.ok) {
@@ -18678,9 +18687,12 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
             });
             const data = await res.json().catch(() => ({}));
             if (res.status === 401) {
-                clearStoredToken();
-                adminState.sessionToken = '';
-                showAuthScreen('Tu sesión ha caducado. Vuelve a iniciar sesión.');
+                const isMock = new URLSearchParams(window.location.search).get('mock') === '1';
+                if (!isMock) {
+                    clearStoredToken();
+                    adminState.sessionToken = '';
+                    showAuthScreen('Tu sesión ha caducado. Vuelve a iniciar sesión.');
+                }
                 throw new Error(data.message || 'No autorizado');
             }
             if (!res.ok || !data.ok) {
@@ -18692,6 +18704,38 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
         async function loadWebPulsoState(force = false) {
             if (pulsoWebState.loading) return;
             if (pulsoWebState.loaded && !force) {
+                renderWebCurrentSubView();
+                return;
+            }
+            const isMock = new URLSearchParams(window.location.search).get('mock') === '1';
+            if (isMock && !(adminState.sessionToken || getStoredToken())) {
+                pulsoWebState.products = [
+                    {
+                        id: 'mock-farmasi-1',
+                        pillar: 'tocador',
+                        tag: 'FARMASI · DR. C. TUNA',
+                        title: 'Aqua Crema Hidratante (Ejemplo)',
+                        subtitle: 'Hidratación ligera diaria en gel',
+                        format: '50 ml · Textura en gel',
+                        badge: 'Ejemplo Mock',
+                        url: 'https://www.farmasi.es/',
+                        image: '',
+                        imageAlt: 'Producto de ejemplo en modo vista previa',
+                        description: 'Ficha de demostración visible en modo vista previa (?mock=1).',
+                        active: true
+                    }
+                ];
+                pulsoWebState.slots = {
+                    portada: ['mock-farmasi-1'],
+                    armario: [],
+                    tocador: ['mock-farmasi-1'],
+                    bienestar: []
+                };
+                pulsoWebState.eligibleVinted = [];
+                pulsoWebState.vintedByRef = {};
+                pulsoWebState.metricsByProductId = {};
+                pulsoWebState.loaded = true;
+                setWebStatus('Modo vista previa (?mock=1): datos de ejemplo locales sin conexión a Supabase.');
                 renderWebCurrentSubView();
                 return;
             }
@@ -18974,8 +19018,8 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
 
             grid.innerHTML = filtered.map(p => `
                 <article class="rounded-2xl bg-obsidian-card border border-obsidian-border overflow-hidden flex flex-col">
-                    <div class="relative aspect-[4/3] bg-zinc-900">
-                        <img src="${webEscHtml(resolveWebImg(p.image))}" alt="${webEscHtml(p.imageAlt || p.title)}" class="w-full h-full object-cover">
+                    <div class="relative aspect-[4/3] w-full bg-zinc-900 overflow-hidden shrink-0">
+                        <img src="${webEscHtml(resolveWebImg(p.image))}" alt="${webEscHtml(p.imageAlt || p.title)}" class="absolute inset-0 w-full h-full object-cover">
                         <span class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-full bg-black/75 text-white font-mono text-[10px] uppercase tracking-wide">${webEscHtml(p.tag)}</span>
                         ${p.active === false ? '<span class="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-full bg-rose-600 text-white font-mono text-[10px]">Inactivo</span>' : ''}
                     </div>
@@ -19508,8 +19552,8 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
 
                 return `
                     <article class="rounded-2xl bg-obsidian-card border border-obsidian-border overflow-hidden flex flex-col">
-                        <div class="relative aspect-[4/3] bg-zinc-900">
-                            <img src="${webEscHtml(resolveWebImg(g.image))}" alt="${webEscHtml(g.imageAlt || g.title)}" class="w-full h-full object-cover">
+                        <div class="relative aspect-[4/3] w-full bg-zinc-900 overflow-hidden shrink-0">
+                            <img src="${webEscHtml(resolveWebImg(g.image))}" alt="${webEscHtml(g.imageAlt || g.title)}" class="absolute inset-0 w-full h-full object-cover">
                             <div class="absolute top-2.5 left-2.5 flex items-center gap-1.5 flex-wrap">
                                 <span class="px-2 py-0.5 rounded-full bg-black/75 text-white font-mono text-[10px] uppercase">${webEscHtml(g.pillarLabel || g.pillar)}</span>
                                 ${homeBadgeHtml}
