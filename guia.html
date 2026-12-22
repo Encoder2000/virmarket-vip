@@ -1225,24 +1225,29 @@
         });
 
         const WEBHOOK_ADMIN_AUTH_URL = 'https://virmarsolutions-n8n.lxoozt.easypanel.host/webhook/virmarket-admin-auth';
+        const WEBHOOK_ADMIN_URL = 'https://virmarsolutions-n8n.lxoozt.easypanel.host/webhook/virmarket-admin';
         const urlParams = new URLSearchParams(window.location.search);
 
-        function getStoredPassword() {
+        // Limpiar cualquier clave antigua de contraseña en texto plano heredada de versiones previas
+        try { localStorage.removeItem('vm_admin_session_pwd'); } catch (e) {}
+        try { sessionStorage.removeItem('vm_admin_session_pwd'); } catch (e) {}
+
+        function getStoredToken() {
             try {
-                return localStorage.getItem('vm_admin_session_pwd') || sessionStorage.getItem('vm_admin_session_pwd') || '';
+                return localStorage.getItem('vm_admin_session_token') || sessionStorage.getItem('vm_admin_session_token') || '';
             } catch (e) {
                 return '';
             }
         }
 
-        function setStoredPassword(pwd) {
-            try { localStorage.setItem('vm_admin_session_pwd', pwd); } catch (e) {}
-            try { sessionStorage.setItem('vm_admin_session_pwd', pwd); } catch (e) {}
+        function setStoredToken(token) {
+            try { localStorage.setItem('vm_admin_session_token', token); } catch (e) {}
+            try { sessionStorage.setItem('vm_admin_session_token', token); } catch (e) {}
         }
 
-        function clearStoredPassword() {
-            try { localStorage.removeItem('vm_admin_session_pwd'); } catch (e) {}
-            try { sessionStorage.removeItem('vm_admin_session_pwd'); } catch (e) {}
+        function clearStoredToken() {
+            try { localStorage.removeItem('vm_admin_session_token'); } catch (e) {}
+            try { sessionStorage.removeItem('vm_admin_session_token'); } catch (e) {}
         }
 
         function initThemeEngine() {
@@ -1320,6 +1325,26 @@
             if (window.lucide) lucide.createIcons();
         }
 
+        async function verifySessionToken(token) {
+            const res = await fetch(WEBHOOK_ADMIN_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ action: 'list_versions', sessionToken: token })
+            });
+            const data = await res.json().catch(() => ({}));
+            if (res.status === 401 || data.ok === false) {
+                const err = new Error(data.message || 'Sesión caducada o no autorizada.');
+                err.status = 401;
+                throw err;
+            }
+            if (!res.ok) {
+                const err = new Error(data.message || 'No se pudo verificar la sesión.');
+                err.status = res.status || 500;
+                throw err;
+            }
+            return true;
+        }
+
         async function verifySessionPassword(pwd) {
             const res = await fetch(WEBHOOK_ADMIN_AUTH_URL, {
                 method: 'POST',
@@ -1332,12 +1357,12 @@
                 err.status = 401;
                 throw err;
             }
-            if (!res.ok || !data.authenticated) {
+            if (!res.ok || !data.authenticated || !data.sessionToken) {
                 const err = new Error(data.message || 'No se pudo verificar la sesión.');
                 err.status = res.status || 500;
                 throw err;
             }
-            return true;
+            return data.sessionToken;
         }
 
         async function bootstrapAuth() {
@@ -1345,17 +1370,17 @@
                 showGuideApp();
                 return;
             }
-            const savedPwd = getStoredPassword();
-            if (!savedPwd) {
+            const savedToken = getStoredToken();
+            if (!savedToken) {
                 showAuthGate();
                 return;
             }
             try {
-                await verifySessionPassword(savedPwd);
+                await verifySessionToken(savedToken);
                 showGuideApp();
             } catch (err) {
                 if (err.status === 401) {
-                    clearStoredPassword();
+                    clearStoredToken();
                     showAuthGate('Tu sesión ha caducado o la contraseña cambió. Inicia sesión de nuevo.');
                 } else {
                     const txt = document.getElementById('authCheckingText');
@@ -1386,8 +1411,8 @@
             btn.disabled = true;
             btn.textContent = 'Verificando...';
             try {
-                await verifySessionPassword(pwd);
-                setStoredPassword(pwd);
+                const sessionToken = await verifySessionPassword(pwd);
+                setStoredToken(sessionToken);
                 showGuideApp();
             } catch (err) {
                 setGuideAuthFeedback(err.message || 'Contraseña incorrecta.', true);

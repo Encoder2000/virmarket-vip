@@ -17072,6 +17072,7 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
 
             // Modo Mock de Verificación Local e Inspección Visual (?mock=1)
             if (urlParams.get('mock') === '1') {
+                document.querySelectorAll('a[href="guia.html"]').forEach(a => a.setAttribute('href', 'guia.html?mock=1'));
                 document.getElementById('authSection')?.classList.add('hidden');
                 document.getElementById('studioSection')?.classList.remove('hidden');
                 document.getElementById('logoutBtn')?.classList.remove('hidden');
