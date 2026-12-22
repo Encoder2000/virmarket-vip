@@ -1519,6 +1519,38 @@
                         </div>
                     </div>
 
+                    <!-- Barra Global de Periodo y Filtros Activos (gobierna KPIs y tablas hacia abajo) -->
+                    <div id="erpTopPeriodBar" class="rounded-2xl bg-obsidian-card border border-obsidian-border px-4 py-3 space-y-2.5">
+                        <div class="flex flex-wrap items-center justify-between gap-2.5">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="font-mono text-[10px] uppercase tracking-wider text-zinc-400 font-bold flex items-center gap-1.5">
+                                    <i aria-hidden="true" data-lucide="calendar-range" class="w-3.5 h-3.5 text-acid"></i>
+                                    <span>Periodo ERP:</span>
+                                </span>
+                                <select id="erpFilterPeriod" aria-label="Filtrar ERP por periodo" class="px-3 py-1.5 rounded-xl bg-obsidian-elevated border border-zinc-700 hover:border-acid text-xs font-mono text-white focus:outline-none focus:border-acid cursor-pointer">
+                                    <option value="ALL" selected>Todo el Historial</option>
+                                    <option value="TODAY">Hoy</option>
+                                    <option value="7DAYS">Últimos 7 días</option>
+                                    <option value="THIS_MONTH">Este Mes</option>
+                                    <option value="LAST_MONTH">Mes Anterior</option>
+                                    <option value="THIS_YEAR">Este Año</option>
+                                    <option value="CUSTOM">Rango de Fechas...</option>
+                                </select>
+                                <button type="button" id="erpTopResetFiltersBtn" class="hidden px-2.5 py-1.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/40 text-[11px] font-mono font-semibold text-rose-300 transition-colors" title="Restablecer todos los filtros activos">
+                                    Limpiar todo
+                                </button>
+                            </div>
+                            <div id="erpActiveFilterChips" class="flex flex-wrap items-center gap-1.5"></div>
+                        </div>
+                        <!-- Fila de Rango de Fechas Personalizado -->
+                        <div id="erpCustomDateRow" class="hidden flex flex-wrap items-center gap-2.5 pt-2 border-t border-zinc-800">
+                            <span class="text-[11px] font-mono text-zinc-400">Desde:</span>
+                            <input type="date" id="erpDateFrom" aria-label="Fecha inicial del filtro ERP" class="px-3 py-1.5 rounded-lg bg-obsidian-elevated border border-zinc-700 font-mono text-xs text-white">
+                            <span class="text-[11px] font-mono text-zinc-400">Hasta:</span>
+                            <input type="date" id="erpDateTo" aria-label="Fecha final del filtro ERP" class="px-3 py-1.5 rounded-lg bg-obsidian-elevated border border-zinc-700 font-mono text-xs text-white">
+                        </div>
+                    </div>
+
                     <!-- Panel de Métricas / KPIs Financieros Reactivos -->
                     <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
                         <div class="p-4 rounded-2xl bg-obsidian-card border border-obsidian-border flex flex-col justify-between">
@@ -1685,27 +1717,10 @@
                                 <input type="search" id="erpFilterSearch" aria-label="Buscar en el inventario y ventas ERP" placeholder="Buscar por REF, título, marca, @vinted, email, lote..." class="w-full pl-9 pr-3.5 py-2.5 rounded-xl bg-obsidian-elevated border border-zinc-700 text-xs sm:text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-acid">
                             </div>
                             <div class="flex items-center gap-2">
-                                <select id="erpFilterPeriod" aria-label="Filtrar ERP por periodo" class="px-3 py-2.5 rounded-xl bg-obsidian-elevated border border-zinc-700 text-xs font-mono text-white focus:outline-none focus:border-acid">
-                                    <option value="ALL" selected>Todo el Historial</option>
-                                    <option value="TODAY">Hoy</option>
-                                    <option value="7DAYS">Últimos 7 días</option>
-                                    <option value="THIS_MONTH">Este Mes</option>
-                                    <option value="LAST_MONTH">Mes Anterior</option>
-                                    <option value="THIS_YEAR">Este Año</option>
-                                    <option value="CUSTOM">Rango de Fechas...</option>
-                                </select>
                                 <button type="button" id="erpResetFiltersBtn" class="px-3 py-2.5 rounded-xl bg-obsidian-elevated border border-zinc-700 hover:border-rose-400 text-xs font-mono text-zinc-400 hover:text-rose-300 transition-colors" title="Restablecer todos los filtros">
                                     Limpiar
                                 </button>
                             </div>
-                        </div>
-
-                        <!-- Fila de Rango de Fechas Personalizado -->
-                        <div id="erpCustomDateRow" class="hidden flex flex-wrap items-center gap-2.5 pt-1 border-t border-zinc-800">
-                            <span class="text-[11px] font-mono text-zinc-400">Desde:</span>
-                            <input type="date" id="erpDateFrom" aria-label="Fecha inicial del filtro ERP" class="px-3 py-1.5 rounded-lg bg-obsidian-elevated border border-zinc-700 font-mono text-xs text-white">
-                            <span class="text-[11px] font-mono text-zinc-400">Hasta:</span>
-                            <input type="date" id="erpDateTo" aria-label="Fecha final del filtro ERP" class="px-3 py-1.5 rounded-lg bg-obsidian-elevated border border-zinc-700 font-mono text-xs text-white">
                         </div>
 
                         <!-- Fila de Selectores Desplegables Específicos -->
@@ -11580,6 +11595,7 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
         function renderActiveSubView() {
             const filtered = getFilteredRegistroData();
             renderRegistroKpis(filtered);
+            renderErpActiveFilterChips();
 
             // Sincronizacion reactiva de badges numericos de las sub-vistas
             const salesCount = filtered.filter(g => g.status === 'VENDIDA' || g.status === 'EN_CAMINO' || g.status === 'RESERVADA').length;
@@ -11818,9 +11834,104 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
             return valid;
         }
 
+        function getActiveErpMonthKey() {
+            const f = adminState.registroFilters || {};
+            if (f.period !== 'CUSTOM') return '';
+            const m = /^(\d{4})-(\d{2})-01$/.exec(String(f.dateFrom || '').trim());
+            if (!m) return '';
+            const lastDay = String(new Date(Number(m[1]), Number(m[2]), 0).getDate()).padStart(2, '0');
+            return f.dateTo === `${m[1]}-${m[2]}-${lastDay}` ? `${m[1]}-${m[2]}` : '';
+        }
+
+        function renderErpActiveFilterChips() {
+            const wrap = document.getElementById('erpActiveFilterChips');
+            const topResetBtn = document.getElementById('erpTopResetFiltersBtn');
+            if (!wrap) return;
+            const f = adminState.registroFilters || {};
+            const periodNames = {
+                TODAY: 'Hoy',
+                '7DAYS': 'Últimos 7 días',
+                THIS_MONTH: 'Este Mes',
+                LAST_MONTH: 'Mes Anterior',
+                THIS_YEAR: 'Este Año'
+            };
+            const chips = [];
+            if (f.period && f.period !== 'ALL') {
+                const activeYm = getActiveErpMonthKey();
+                const pLabel = activeYm || periodNames[f.period] || `${f.dateFrom || '…'} → ${f.dateTo || '…'}`;
+                chips.push({ key: 'period', label: `Periodo: ${pLabel}` });
+            }
+            if (f.search && String(f.search).trim()) chips.push({ key: 'search', label: `Búsqueda: "${String(f.search).trim()}"` });
+            if (f.dropId && f.dropId !== 'ALL') chips.push({ key: 'dropId', label: `Drop: ${f.dropId}` });
+            if (f.status && f.status !== 'ALL') chips.push({ key: 'status', label: `Estado: ${f.status}` });
+            if (f.channel && f.channel !== 'ALL') chips.push({ key: 'channel', label: `Canal: ${f.channel}` });
+            if (f.brand && f.brand !== 'ALL') chips.push({ key: 'brand', label: `Marca: ${f.brand}` });
+            if (f.size && f.size !== 'ALL') chips.push({ key: 'size', label: `Talla: ${f.size}` });
+            if (f.profit && f.profit !== 'ALL') chips.push({ key: 'profit', label: `Margen: ${f.profit}` });
+
+            if (topResetBtn) topResetBtn.classList.toggle('hidden', chips.length === 0);
+
+            if (chips.length === 0) {
+                wrap.innerHTML = '<span class="text-[11px] font-mono text-zinc-500">Mostrando todo el historial</span>';
+                return;
+            }
+            wrap.innerHTML = chips.map(ch => `
+                <button type="button" data-clear-erp-filter="${escapeHtml(ch.key)}" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-acid/15 hover:bg-acid/25 border border-acid/45 font-mono text-[10px] font-bold text-acid transition-colors cursor-pointer" title="Quitar filtro">
+                    <span>${escapeHtml(ch.label)}</span>
+                    <span aria-hidden="true">×</span>
+                </button>
+            `).join('');
+
+            wrap.querySelectorAll('[data-clear-erp-filter]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const key = btn.getAttribute('data-clear-erp-filter');
+                    if (key === 'period') {
+                        adminState.registroFilters.period = 'ALL';
+                        adminState.registroFilters.dateFrom = '';
+                        adminState.registroFilters.dateTo = '';
+                        const pSel = document.getElementById('erpFilterPeriod');
+                        if (pSel) pSel.value = 'ALL';
+                        document.getElementById('erpCustomDateRow')?.classList.add('hidden');
+                        const dFrom = document.getElementById('erpDateFrom');
+                        if (dFrom) dFrom.value = '';
+                        const dTo = document.getElementById('erpDateTo');
+                        if (dTo) dTo.value = '';
+                    } else if (key === 'search') {
+                        adminState.registroFilters.search = '';
+                        const sIn = document.getElementById('erpFilterSearch');
+                        if (sIn) sIn.value = '';
+                    } else {
+                        const idMap = { dropId: 'erpFilterDrop', status: 'erpFilterStatus', channel: 'erpFilterChannel', brand: 'erpFilterBrand', size: 'erpFilterSize', profit: 'erpFilterProfit' };
+                        adminState.registroFilters[key] = 'ALL';
+                        const sel = document.getElementById(idMap[key]);
+                        if (sel) sel.value = 'ALL';
+                    }
+                    renderActiveSubView();
+                    renderFinanzasDac7Panel();
+                });
+            });
+        }
+
         function applyErpMonthDrilldown(ym) {
             const m = /^(\d{4})-(\d{2})$/.exec(String(ym || '').trim());
             if (!m) return;
+            if (getActiveErpMonthKey() === ym) {
+                adminState.registroFilters.period = 'ALL';
+                adminState.registroFilters.dateFrom = '';
+                adminState.registroFilters.dateTo = '';
+                const pSel = document.getElementById('erpFilterPeriod');
+                if (pSel) pSel.value = 'ALL';
+                const cRow = document.getElementById('erpCustomDateRow');
+                if (cRow) cRow.classList.add('hidden');
+                const dFrom = document.getElementById('erpDateFrom');
+                if (dFrom) dFrom.value = '';
+                const dTo = document.getElementById('erpDateTo');
+                if (dTo) dTo.value = '';
+                renderActiveSubView();
+                renderFinanzasDac7Panel();
+                toast('✓ Filtro mensual desactivado (Todo el Historial)');
+                return;
+            }
             const yr = Number(m[1]);
             const mo = Number(m[2]);
             const lastDay = String(new Date(yr, mo, 0).getDate()).padStart(2, '0');
@@ -11841,6 +11952,7 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
             if (dTo) dTo.value = toStr;
 
             renderActiveSubView();
+            renderFinanzasDac7Panel();
             toast(`📅 Filtro ERP aplicado a ${ym}`);
         }
 
@@ -12044,15 +12156,20 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
                         const yoyTxt = prevYearTotal > 0 ? ` • vs ${prevYearStr}: ${fmtEur(prevYearTotal)}` : '';
                         monthlyMetaEl.textContent = `${months.length} mes${months.length === 1 ? '' : 'es'} activos • Total ${selYear}: ${fmtEur(totYear)} (${yearCount} ventas)${yoyTxt} • Clic en un mes para filtrar ERP`;
                     }
+                    const activeMonthKey = getActiveErpMonthKey();
                     monthlyBarsEl.innerHTML = months.length === 0
                         ? `<p class="col-span-full text-center text-xs font-mono text-zinc-500 py-4">Sin ventas cobradas en ${escapeHtml(selYear)}.</p>`
                         : months.map(m => {
                             const w = Math.max(4, Math.round((m.totalEur / maxEur) * 100));
                             const ticket = m.count > 0 ? round2(m.totalEur / m.count) : 0;
+                            const isActiveMonth = activeMonthKey === m.month;
                             return `
-                            <button type="button" data-drill-month="${escapeHtml(m.month)}" class="text-left p-2.5 rounded-xl bg-obsidian-elevated border border-zinc-800 hover:border-acid transition-colors space-y-1.5 cursor-pointer" title="Filtrar todo el ERP a ${escapeHtml(m.month)}">
+                            <button type="button" data-drill-month="${escapeHtml(m.month)}" aria-pressed="${isActiveMonth ? 'true' : 'false'}" class="text-left p-2.5 rounded-xl bg-obsidian-elevated border ${isActiveMonth ? 'border-acid bg-acid/10 ring-1 ring-acid/40' : 'border-zinc-800 hover:border-acid'} transition-colors space-y-1.5 cursor-pointer" title="${isActiveMonth ? 'Pulsa para quitar el filtro de ' + escapeHtml(m.month) : 'Filtrar todo el ERP a ' + escapeHtml(m.month)}">
                                 <div class="flex items-center justify-between text-xs font-mono">
-                                    <span class="font-bold text-white">${escapeHtml(m.month)}</span>
+                                    <span class="font-bold text-white inline-flex items-center gap-1.5">
+                                        <span>${escapeHtml(m.month)}</span>
+                                        ${isActiveMonth ? '<span class="px-1.5 py-0.5 rounded bg-acid text-obsidian font-mono text-[9px] font-bold">Filtrado ✓</span>' : ''}
+                                    </span>
                                     <span class="text-acid font-bold">${fmtEur(m.totalEur)}</span>
                                 </div>
                                 <div class="w-full h-1.5 rounded-full bg-zinc-900 overflow-hidden">
@@ -13152,16 +13269,23 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
             const customRow = document.getElementById('erpCustomDateRow');
             if (customRow) customRow.classList.toggle('hidden', val !== 'CUSTOM');
             renderActiveSubView();
+            renderFinanzasDac7Panel();
         });
 
         document.getElementById('erpDateFrom')?.addEventListener('change', (e) => {
             adminState.registroFilters.dateFrom = e.target.value;
             renderActiveSubView();
+            renderFinanzasDac7Panel();
         });
 
         document.getElementById('erpDateTo')?.addEventListener('change', (e) => {
             adminState.registroFilters.dateTo = e.target.value;
             renderActiveSubView();
+            renderFinanzasDac7Panel();
+        });
+
+        document.getElementById('erpTopResetFiltersBtn')?.addEventListener('click', () => {
+            document.getElementById('erpResetFiltersBtn')?.click();
         });
 
         // Selectores
@@ -13314,6 +13438,8 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
             if (prSel) prSel.value = 'ALL';
 
             renderRegistroWorkspace();
+            renderErpActiveFilterChips();
+            renderFinanzasDac7Panel();
             toast('✓ Filtros restablecidos');
         });
 
