@@ -1026,8 +1026,35 @@
             <!-- =================================================================== -->
             <section id="studioSection" class="hidden space-y-6">
 
-                <!-- Resumen Rápido Superior -->
-                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+                <!-- Navegación por Pestañas (Optimizada para pulgar en móvil) -->
+                <div class="flex flex-wrap gap-2 p-1.5 rounded-2xl bg-obsidian-card border border-obsidian-border">
+                    <button type="button" data-tab="drops" class="tab-btn flex-1 min-w-[95px] py-3 px-2 sm:px-3 rounded-xl font-display font-bold text-xs sm:text-sm uppercase tracking-wide transition-colors bg-acid text-obsidian">
+                        🚀 1. Drops
+                    </button>
+                    <button type="button" data-tab="vinted" class="tab-btn flex-1 min-w-[105px] py-3 px-2 sm:px-3 rounded-xl font-display font-bold text-xs sm:text-sm uppercase tracking-wide transition-colors text-zinc-300 hover:text-white">
+                        📋 2. Reservas
+                    </button>
+                    <button type="button" data-tab="registro" class="tab-btn flex-1 min-w-[105px] py-3 px-2 sm:px-3 rounded-xl font-display font-bold text-xs sm:text-sm uppercase tracking-wide transition-colors text-zinc-300 hover:text-white">
+                        📊 3. Registro
+                    </button>
+                    <button type="button" data-tab="settings" class="tab-btn flex-1 min-w-[85px] sm:min-w-[95px] py-2.5 sm:py-3 px-1.5 sm:px-3 rounded-xl font-display font-bold text-xs sm:text-sm uppercase tracking-wide transition-colors text-zinc-300 hover:text-white">
+                        ⚙️ 4. Ajustes
+                    </button>
+                    <button type="button" data-tab="logs" class="tab-btn flex-1 min-w-[85px] sm:min-w-[95px] py-2.5 sm:py-3 px-1.5 sm:px-3 rounded-xl font-display font-bold text-xs sm:text-sm uppercase tracking-wide transition-colors text-zinc-300 hover:text-white relative">
+                        <span class="inline-flex items-center gap-1">📜 5. Logs</span>
+                        <span id="logsNavErrorBadge" class="hidden ml-1 px-1.5 py-0.2 rounded-full text-[10px] font-mono font-bold bg-rose-500 text-white animate-pulse">0</span>
+                    </button>
+                    <button type="button" data-tab="web" class="tab-btn flex-1 min-w-[85px] sm:min-w-[95px] py-2.5 sm:py-3 px-1.5 sm:px-3 rounded-xl font-display font-bold text-xs sm:text-sm uppercase tracking-wide transition-colors text-zinc-300 hover:text-white">
+                        🌐 6. Web
+                    </button>
+                    <button type="button" data-tab="clientes" class="tab-btn flex-1 min-w-[95px] py-2.5 sm:py-3 px-1.5 sm:px-3 rounded-xl font-display font-bold text-xs sm:text-sm uppercase tracking-wide transition-colors text-zinc-300 hover:text-white inline-flex items-center justify-center gap-1 whitespace-nowrap relative">
+                        <span class="inline-flex items-center gap-1">👥 7. Clientes</span>
+                        <span id="clientesUnsubPendingBadge" class="hidden ml-1 px-1.5 py-0.2 rounded-full text-[10px] font-mono font-bold bg-rose-500 text-white">0</span>
+                    </button>
+                </div>
+
+                <!-- Resumen Rápido Superior (visible solo en 1. Drops y 2. Reservas) -->
+                <div id="studioQuickStatsBar" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
                     <div class="p-4 rounded-2xl bg-obsidian-card border border-obsidian-border">
                         <div class="flex items-center justify-between gap-1.5">
                             <span class="font-mono text-[10px] uppercase text-zinc-400">Drop Activo</span>
@@ -1089,33 +1116,6 @@
                             🚀 Publicar Sobrantes Ahora
                         </button>
                     </div>
-                </div>
-
-                <!-- Navegación por Pestañas (Optimizada para pulgar en móvil) -->
-                <div class="flex flex-wrap gap-2 p-1.5 rounded-2xl bg-obsidian-card border border-obsidian-border">
-                    <button type="button" data-tab="drops" class="tab-btn flex-1 min-w-[95px] py-3 px-2 sm:px-3 rounded-xl font-display font-bold text-xs sm:text-sm uppercase tracking-wide transition-colors bg-acid text-obsidian">
-                        🚀 1. Drops
-                    </button>
-                    <button type="button" data-tab="vinted" class="tab-btn flex-1 min-w-[105px] py-3 px-2 sm:px-3 rounded-xl font-display font-bold text-xs sm:text-sm uppercase tracking-wide transition-colors text-zinc-300 hover:text-white">
-                        📋 2. Reservas
-                    </button>
-                    <button type="button" data-tab="registro" class="tab-btn flex-1 min-w-[105px] py-3 px-2 sm:px-3 rounded-xl font-display font-bold text-xs sm:text-sm uppercase tracking-wide transition-colors text-zinc-300 hover:text-white">
-                        📊 3. Registro
-                    </button>
-                    <button type="button" data-tab="settings" class="tab-btn flex-1 min-w-[85px] sm:min-w-[95px] py-2.5 sm:py-3 px-1.5 sm:px-3 rounded-xl font-display font-bold text-xs sm:text-sm uppercase tracking-wide transition-colors text-zinc-300 hover:text-white">
-                        ⚙️ 4. Ajustes
-                    </button>
-                    <button type="button" data-tab="logs" class="tab-btn flex-1 min-w-[85px] sm:min-w-[95px] py-2.5 sm:py-3 px-1.5 sm:px-3 rounded-xl font-display font-bold text-xs sm:text-sm uppercase tracking-wide transition-colors text-zinc-300 hover:text-white relative">
-                        <span class="inline-flex items-center gap-1">📜 5. Logs</span>
-                        <span id="logsNavErrorBadge" class="hidden ml-1 px-1.5 py-0.2 rounded-full text-[10px] font-mono font-bold bg-rose-500 text-white animate-pulse">0</span>
-                    </button>
-                    <button type="button" data-tab="web" class="tab-btn flex-1 min-w-[85px] sm:min-w-[95px] py-2.5 sm:py-3 px-1.5 sm:px-3 rounded-xl font-display font-bold text-xs sm:text-sm uppercase tracking-wide transition-colors text-zinc-300 hover:text-white">
-                        🌐 6. Web
-                    </button>
-                    <button type="button" data-tab="clientes" class="tab-btn flex-1 min-w-[95px] py-2.5 sm:py-3 px-1.5 sm:px-3 rounded-xl font-display font-bold text-xs sm:text-sm uppercase tracking-wide transition-colors text-zinc-300 hover:text-white relative">
-                        <span class="inline-flex items-center gap-1">👥 7. Clientes</span>
-                        <span id="clientesUnsubPendingBadge" class="hidden ml-1 px-1.5 py-0.2 rounded-full text-[10px] font-mono font-bold bg-rose-500 text-white">0</span>
-                    </button>
                 </div>
 
                 <!-- =============================================================== -->
@@ -3159,7 +3159,7 @@
         <!-- =============================================================== -->
         <!-- PESTAÑA 7: CLIENTES (CONTROL RGPD, PRUEBA/REAL Y TRACKING)      -->
         <!-- =============================================================== -->
-        <div id="tab-clientes" class="hidden space-y-5 sm:space-y-6">
+        <div id="tab-clientes" class="hidden mt-6 space-y-5 sm:space-y-6">
             <section class="rounded-2xl bg-obsidian-card border border-obsidian-border p-4 sm:p-6 space-y-5">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
@@ -6652,9 +6652,13 @@
                 const tabEl = document.getElementById(`tab-${t}`);
                 if (tabEl) tabEl.classList.toggle('hidden', t !== tabName);
             });
+            const quickStatsEl = document.getElementById('studioQuickStatsBar');
+            if (quickStatsEl) {
+                quickStatsEl.classList.toggle('hidden', tabName !== 'drops' && tabName !== 'vinted');
+            }
             document.querySelectorAll('.tab-btn').forEach(btn => {
                 const isAct = btn.getAttribute('data-tab') === tabName;
-                btn.className = `tab-btn flex-1 min-w-[95px] py-3 px-2 sm:px-3 rounded-xl font-display font-bold text-xs sm:text-sm uppercase tracking-wide transition-all ${
+                btn.className = `tab-btn flex-1 min-w-[95px] py-3 px-2 sm:px-3 rounded-xl font-display font-bold text-xs sm:text-sm uppercase tracking-wide transition-all inline-flex items-center justify-center gap-1 whitespace-nowrap ${
                     isAct ? 'bg-acid text-obsidian shadow-md shadow-acid/20' : 'text-zinc-300 hover:text-white'
                 }`;
             });
