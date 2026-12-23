@@ -3520,6 +3520,48 @@
         </div>
     </div>
 
+    <!-- Modal de Resolución: Paquete Perdido en Tránsito -->
+    <div id="vmLostTransitModal" role="dialog" aria-modal="true" aria-labelledby="vmLostTransitTitle" class="hidden fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+        <div class="relative w-full max-w-md rounded-3xl bg-obsidian-card border border-amber-400/50 p-6 shadow-2xl space-y-4">
+            <div class="flex items-start gap-3.5">
+                <div class="w-10 h-10 rounded-2xl bg-amber-500/15 border border-amber-400/40 flex items-center justify-center text-amber-300 shrink-0 text-lg">
+                    📦
+                </div>
+                <div class="min-w-0 flex-1">
+                    <span class="inline-block font-mono text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-400/30 font-bold mb-1">Incidencia Logística</span>
+                    <h3 id="vmLostTransitTitle" class="font-display text-lg font-bold text-white leading-snug">Paquete perdido en tránsito</h3>
+                    <p id="vmLostTransitSubtitle" class="text-xs text-zinc-400 mt-0.5 break-words"></p>
+                </div>
+            </div>
+
+            <div class="space-y-2">
+                <button type="button" id="vmLostTransitOptComp" class="w-full text-left p-3 rounded-xl border border-emerald-500/40 bg-emerald-500/15 transition-colors cursor-pointer">
+                    <div class="text-xs font-bold text-emerald-300">✅ Indemnizado por Vinted</div>
+                    <div class="text-[11px] text-zinc-300 mt-0.5">Se cerrará como <strong>VENDIDA</strong> con el importe cobrado (suma a caja y DAC7).</div>
+                </button>
+                <button type="button" id="vmLostTransitOptUncomp" class="w-full text-left p-3 rounded-xl border border-zinc-700 bg-obsidian-elevated hover:border-zinc-500 transition-colors cursor-pointer">
+                    <div class="text-xs font-bold text-rose-300">🚫 Sin indemnización (0,00 €)</div>
+                    <div class="text-[11px] text-zinc-300 mt-0.5">Se archivará como <strong>OCULTA</strong> con 0,00 € (no vuelve al catálogo ni suma a facturación).</div>
+                </button>
+            </div>
+
+            <div id="vmLostTransitAmountWrap" class="p-3.5 rounded-xl bg-obsidian-elevated border border-zinc-800 space-y-1.5">
+                <label for="vmLostTransitAmountInput" class="block text-[10px] font-mono uppercase text-zinc-400">Importe indemnizado total (€)</label>
+                <input type="number" id="vmLostTransitAmountInput" step="0.01" min="0" placeholder="0.00" class="w-full px-3 py-2 rounded-lg bg-obsidian border border-zinc-700 font-mono text-sm text-acid font-bold focus:outline-none focus:border-acid">
+                <p id="vmLostTransitAmountHint" class="text-[11px] text-zinc-400">Comprueba el saldo ingresado en Vinted antes de confirmar.</p>
+            </div>
+
+            <div class="flex flex-col-reverse sm:flex-row items-center justify-end gap-2.5 pt-1">
+                <button type="button" id="vmLostTransitCancelBtn" class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-xs font-semibold text-zinc-200 transition-colors cursor-pointer">
+                    Cancelar
+                </button>
+                <button type="button" id="vmLostTransitConfirmBtn" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-acid hover:bg-acid-hover text-obsidian font-display font-bold text-xs uppercase tracking-wider shadow-lg shadow-acid/20 transition-all cursor-pointer">
+                    Aplicar Resolución
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- Modal de Entrada de Texto/Número Propio de la Aplicación (reemplaza prompt() nativo del navegador) -->
     <div id="vmPromptModal" role="dialog" aria-modal="true" aria-labelledby="vmPromptTitle" class="hidden fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
         <div id="vmPromptCard" class="relative w-full max-w-md rounded-3xl bg-obsidian-card border border-acid/40 p-6 shadow-2xl space-y-4">
@@ -3815,6 +3857,8 @@
                                         <option value="DELIVERED_PENDING_RELEASE">⏱️ Recibido (cobro ≤48h)</option>
                                         <option value="RETURN_TO_SENDER">↩️ Devolución al remitente</option>
                                         <option value="DISPUTE_SNAD">⚠️ Incidencia SNAD</option>
+                                        <option value="LOST_COMPENSATED">📦 Perdido en tránsito (Indemnizado)</option>
+                                        <option value="LOST_UNCOMPENSATED">🚫 Perdido en tránsito (Sin indemnización)</option>
                                         <option value="COMPLETED">✅ Cobrada en saldo</option>
                                     </select>
                                 </div>
@@ -9245,6 +9289,12 @@
             if (st === 'DISPUTE_SNAD') {
                 return `<span class="inline-flex items-center gap-1 whitespace-nowrap ${compact ? '' : 'mt-0.5'} px-2 py-0.5 rounded font-mono text-[${compact ? '10' : '9'}px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40" title="Incidencia abierta por el comprador en Vinted">⚠️ Incidencia SNAD</span>`;
             }
+            if (st === 'LOST_COMPENSATED') {
+                return `<span class="inline-flex items-center gap-1 whitespace-nowrap ${compact ? '' : 'mt-0.5'} px-2 py-0.5 rounded font-mono text-[${compact ? '10' : '9'}px] font-bold bg-amber-500/20 text-amber-300 border border-amber-400/40" title="Paquete perdido en tránsito e indemnizado por Vinted">📦 Perdido · Indemnizado</span>`;
+            }
+            if (st === 'LOST_UNCOMPENSATED') {
+                return `<span class="inline-flex items-center gap-1 whitespace-nowrap ${compact ? '' : 'mt-0.5'} px-2 py-0.5 rounded font-mono text-[${compact ? '10' : '9'}px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40" title="Paquete perdido en tránsito sin indemnización (0,00 €)">🚫 Perdido (0 €)</span>`;
+            }
             if (st === 'RETURN_TO_SENDER') {
                 return `<span class="inline-flex items-center gap-1 whitespace-nowrap ${compact ? '' : 'mt-0.5'} px-2 py-0.5 rounded font-mono text-[${compact ? '10' : '9'}px] font-bold bg-rose-500/20 text-amber-300 border border-rose-400/50" title="El transportista no pudo entregar el paquete y viene de vuelta">↩️ Dev. en camino</span>`;
             }
@@ -9488,6 +9538,8 @@
             const inTransitTotal = inTransitItems.reduce((acc, g) => acc + getGarmentSoldPrice(g), 0);
             const costeStockVendido = soldItems.reduce((acc, g) => acc + Number(g.costEur || 0), 0);
             const gastosOperativos = soldItems.reduce((acc, g) => acc + Number(g.extraExpenseEur || 0), 0);
+            const lostUncompItems = filteredGarments.filter(g => g.status === 'OCULTA' && g.vintedSaleStage === 'LOST_UNCOMPENSATED');
+            const perdidasSinIndem = lostUncompItems.reduce((acc, g) => acc + Number(g.costEur || 0) + Number(g.extraExpenseEur || 0), 0);
 
             // Gastos y Pacas Globales filtrados por el mismo periodo temporal
             const fExp = adminState.registroFilters;
@@ -9495,7 +9547,7 @@
             const allExpenses = Array.isArray(adminState.config.globalExpenses) ? adminState.config.globalExpenses : [];
             const filteredExpenses = allExpenses.filter(x => matchesRegistroPeriod(x.date, fExp.period, expBounds, false));
             const totalGastosGlobales = filteredExpenses.reduce((acc, x) => acc + Number(x.amountEur || 0), 0);
-            const costeTotalVendido = costeStockVendido + gastosOperativos + totalGastosGlobales;
+            const costeTotalVendido = costeStockVendido + gastosOperativos + totalGastosGlobales + perdidasSinIndem;
             const beneficioNeto = facturacionReal - costeTotalVendido;
             const margenPercent = facturacionReal > 0 ? round2((beneficioNeto / facturacionReal) * 100) : 0;
 
@@ -9525,7 +9577,10 @@
             const elCost = document.getElementById('kpiCosteTotal');
             if (elCost) elCost.textContent = fmtEur(costeTotalVendido);
             const elCostSub = document.getElementById('kpiCosteSub');
-            if (elCostSub) elCostSub.textContent = totalGastosGlobales > 0 ? `${fmtEur(costeStockVendido)} stock + ${fmtEur(totalGastosGlobales)} pacas/gastos` : `${fmtEur(gastosOperativos)} en sobre/embalaje`;
+            if (elCostSub) {
+                const baseCostSub = totalGastosGlobales > 0 ? `${fmtEur(costeStockVendido)} stock + ${fmtEur(totalGastosGlobales)} pacas/gastos` : `${fmtEur(gastosOperativos)} en sobre/embalaje`;
+                elCostSub.textContent = perdidasSinIndem > 0 ? `${baseCostSub} + ${fmtEur(perdidasSinIndem)} perdidos` : baseCostSub;
+            }
 
             const elBenef = document.getElementById('kpiBeneficioNeto');
             if (elBenef) {
@@ -9791,11 +9846,15 @@
 
                         let stageBadgeHtml = '';
                         if (isSold) {
-                            if (g.vintedSaleStage === 'COMPLETED' || g.vintedTxId || g.completedAt) {
+                            if (g.vintedSaleStage === 'LOST_COMPENSATED') {
+                                stageBadgeHtml = `<span class="inline-flex items-center gap-1 whitespace-nowrap mt-0.5 px-2 py-0.5 rounded font-mono text-[9px] font-bold bg-amber-500/20 text-amber-300 border border-amber-400/40" title="Paquete perdido en tránsito e indemnizado por Vinted">📦 Perdido · Indemnizado</span>`;
+                            } else if (g.vintedSaleStage === 'COMPLETED' || g.vintedTxId || g.completedAt) {
                                 stageBadgeHtml = `<span class="inline-flex items-center gap-1 whitespace-nowrap mt-0.5 px-2 py-0.5 rounded font-mono text-[9px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40" title="Cobro confirmado con correo oficial de Vinted #${escapeHtml(g.vintedTxId || '')}">📧 Cobro Verificado</span>`;
                             } else {
                                 stageBadgeHtml = '<span class="inline-flex items-center gap-1 whitespace-nowrap mt-0.5 px-2 py-0.5 rounded font-mono text-[9px] font-bold bg-zinc-800 text-amber-300 border border-amber-400/30" title="Marcada manualmente por el vendedor sin correo oficial de liquidación">✋ Venta Manual</span>';
                             }
+                        } else if (g.status === 'OCULTA' && g.vintedSaleStage === 'LOST_UNCOMPENSATED') {
+                            stageBadgeHtml = `<span class="inline-flex items-center gap-1 whitespace-nowrap mt-0.5 px-2 py-0.5 rounded font-mono text-[9px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40" title="Paquete perdido en tránsito sin indemnización (0,00 €)">🚫 Perdido (0 €)</span>`;
                         } else if (g.status === 'EN_CAMINO') {
                             stageBadgeHtml = formatEnCaminoStageBadge(g, false);
                         }
@@ -9940,11 +9999,15 @@
 
                         let statusBadge = `<span class="inline-flex items-center whitespace-nowrap px-2 py-0.5 rounded font-mono text-[10px] font-bold bg-zinc-800 text-zinc-300">${escapeHtml(g.status)}</span>`;
                         if (g.status === 'VENDIDA') {
-                            if (g.vintedSaleStage === 'COMPLETED' || g.vintedTxId || g.completedAt) {
+                            if (g.vintedSaleStage === 'LOST_COMPENSATED') {
+                                statusBadge = `<div class="flex flex-col items-center gap-0.5"><span class="inline-flex items-center whitespace-nowrap px-2 py-0.5 rounded font-mono text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">Vendida</span><span class="inline-flex items-center whitespace-nowrap px-1.5 py-0.2 rounded font-mono text-[9px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-400/30" title="Paquete perdido en tránsito e indemnizado por Vinted">📦 Perdido · Indemnizado</span></div>`;
+                            } else if (g.vintedSaleStage === 'COMPLETED' || g.vintedTxId || g.completedAt) {
                                 statusBadge = `<div class="flex flex-col items-center gap-0.5"><span class="inline-flex items-center whitespace-nowrap px-2 py-0.5 rounded font-mono text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">Vendida</span><span class="inline-flex items-center whitespace-nowrap px-1.5 py-0.2 rounded font-mono text-[9px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30" title="Cobro verificado por correo #${escapeHtml(g.vintedTxId || '')}">📧 Correo verif.</span></div>`;
                             } else {
                                 statusBadge = `<div class="flex flex-col items-center gap-0.5"><span class="inline-flex items-center whitespace-nowrap px-2 py-0.5 rounded font-mono text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">Vendida</span><span class="inline-flex items-center whitespace-nowrap px-1.5 py-0.2 rounded font-mono text-[9px] font-semibold bg-zinc-800 text-amber-300 border border-amber-400/30" title="Marcada manualmente sin correo de cobro">✋ Manual</span></div>`;
                             }
+                        } else if (g.status === 'OCULTA' && g.vintedSaleStage === 'LOST_UNCOMPENSATED') {
+                            statusBadge = `<div class="flex flex-col items-center gap-0.5"><span class="inline-flex items-center whitespace-nowrap px-2 py-0.5 rounded font-mono text-[10px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40">Oculta</span><span class="inline-flex items-center whitespace-nowrap px-1.5 py-0.2 rounded font-mono text-[9px] font-semibold bg-rose-500/10 text-rose-300 border border-rose-500/30" title="Paquete perdido en tránsito sin indemnización (0,00 €)">🚫 Perdido (0 €)</span></div>`;
                         } else if (g.status === 'EN_CAMINO') {
                             const shipDeadlineChip = formatShipDeadlineBadge(g.vintedShipDeadlineAt, g.status, g.vintedDeliveryEstimate);
                             statusBadge = `<div class="flex flex-col items-center gap-0.5">${formatEnCaminoStageBadge(g, true)}${shipDeadlineChip}</div>`;
@@ -10080,11 +10143,15 @@
             } else if (st === 'EN_CAMINO') {
                 statusBadge = `<span class="px-2 py-0.5 rounded-full bg-sky-950/90 border border-sky-400/60 text-sky-300 font-mono text-[10px] font-bold uppercase">En camino</span>`;
             } else if (st === 'VENDIDA') {
-                if (g.vintedSaleStage === 'COMPLETED' || g.vintedTxId || g.completedAt) {
+                if (g.vintedSaleStage === 'LOST_COMPENSATED') {
+                    statusBadge = `<span class="px-2 py-0.5 rounded-full bg-amber-950/90 border border-amber-400/60 text-amber-300 font-mono text-[10px] font-bold uppercase" title="Paquete perdido en tránsito e indemnizado por Vinted">📦 Perdido · Indem.</span>`;
+                } else if (g.vintedSaleStage === 'COMPLETED' || g.vintedTxId || g.completedAt) {
                     statusBadge = `<span class="px-2 py-0.5 rounded-full bg-emerald-950/90 border border-emerald-400/60 text-emerald-300 font-mono text-[10px] font-bold uppercase" title="Cobro Verificado por Correo">📧 Vendida</span>`;
                 } else {
                     statusBadge = `<span class="px-2 py-0.5 rounded-full bg-zinc-900/90 border border-zinc-700 text-zinc-400 font-mono text-[10px] font-bold uppercase">Vendida</span>`;
                 }
+            } else if (st === 'OCULTA' && g.vintedSaleStage === 'LOST_UNCOMPENSATED') {
+                statusBadge = `<span class="px-2 py-0.5 rounded-full bg-rose-950/90 border border-rose-500/60 text-rose-300 font-mono text-[10px] font-bold uppercase" title="Paquete perdido en tránsito sin indemnización (0,00 €)">🚫 Perdido (0 €)</span>`;
             }
 
             // Flechas y Puntos del Carrusel
@@ -14938,6 +15005,11 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
                                         🔓 Revertir a Disponible
                                     </button>
                                 `}
+                                ${ev.matchedRefs?.length ? `
+                                    <button type="button" data-sync-lost-transit="${escapeHtml(ev.eventKey)}" class="px-3 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-xs font-bold text-amber-200 transition-colors" title="Resolver paquete perdido en tránsito (indemnizado o sin indemnización)">
+                                        📦 Perdido en tránsito
+                                    </button>
+                                ` : ''}
                             ` : ev.isExactAppMatch ? `
                                 <button type="button" data-sync-apply-exact="${escapeHtml(ev.eventKey)}" class="px-3 py-1.5 rounded-lg ${ev.stage === 'COMPLETED' ? 'bg-acid hover:bg-acid-hover text-obsidian' : 'bg-sky-500 hover:bg-sky-400 text-obsidian'} font-display font-bold text-xs uppercase tracking-wide transition-colors">
                                     ${ev.stage === 'COMPLETED' ? '✓ Confirmar Venta Cobrada' : '🚚 Pasar a En Camino'}
@@ -15032,6 +15104,14 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
                     const key = btn.getAttribute('data-sync-cancel-available');
                     const ev = (sync.events || []).find(e => e.eventKey === key);
                     if (ev) await resolveCancelledVintedSale(ev, 'DISPONIBLE');
+                });
+            });
+
+            listEl.querySelectorAll('[data-sync-lost-transit]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const key = btn.getAttribute('data-sync-lost-transit');
+                    const ev = (sync.events || []).find(e => e.eventKey === key);
+                    if (ev) openLostInTransitModal(ev);
                 });
             });
 
@@ -15172,6 +15252,132 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
                 await persistVintedSyncQueueToConfig('MANUAL');
 
                 toast(`✓ Cancelación aplicada: ${refs.join(', ')} en ${targetStatus}.`);
+                await loadDashboard();
+                renderVintedSyncModal();
+            } catch (err) {
+                toast(err.message, true);
+            }
+        }
+
+        function openLostInTransitModal(ev) {
+            const modal = document.getElementById('vmLostTransitModal');
+            if (!modal) return;
+            const refs = Array.isArray(ev.matchedRefs) ? ev.matchedRefs : [];
+            if (!refs.length) return;
+
+            const matchedGarments = refs.map(r => adminState.garments.find(x => x.ref === r)).filter(Boolean);
+            const suggestedTotal = round2(
+                matchedGarments.reduce((acc, g) => acc + Number(g.soldPriceEur || g.priceEur || 0), 0) || Number(ev.priceEur || 0)
+            );
+
+            const subtitleEl = document.getElementById('vmLostTransitSubtitle');
+            const optComp = document.getElementById('vmLostTransitOptComp');
+            const optUncomp = document.getElementById('vmLostTransitOptUncomp');
+            const amountWrap = document.getElementById('vmLostTransitAmountWrap');
+            const amountInput = document.getElementById('vmLostTransitAmountInput');
+            const cancelBtn = document.getElementById('vmLostTransitCancelBtn');
+            const confirmBtn = document.getElementById('vmLostTransitConfirmBtn');
+
+            if (subtitleEl) subtitleEl.textContent = `${refs.join(', ')} · ${ev.title || (matchedGarments[0]?.title || '')}`;
+            if (amountInput) amountInput.value = suggestedTotal > 0 ? suggestedTotal.toFixed(2) : '';
+
+            let compensated = true;
+            const paintMode = () => {
+                if (optComp) {
+                    optComp.className = compensated
+                        ? 'w-full text-left p-3 rounded-xl border border-emerald-500/40 bg-emerald-500/15 transition-colors cursor-pointer'
+                        : 'w-full text-left p-3 rounded-xl border border-zinc-700 bg-obsidian-elevated hover:border-zinc-500 transition-colors cursor-pointer';
+                }
+                if (optUncomp) {
+                    optUncomp.className = !compensated
+                        ? 'w-full text-left p-3 rounded-xl border border-rose-500/40 bg-rose-500/15 transition-colors cursor-pointer'
+                        : 'w-full text-left p-3 rounded-xl border border-zinc-700 bg-obsidian-elevated hover:border-zinc-500 transition-colors cursor-pointer';
+                }
+                if (amountWrap) amountWrap.classList.toggle('hidden', !compensated);
+            };
+            paintMode();
+
+            const closeModal = () => modal.classList.add('hidden');
+            optComp.onclick = () => { compensated = true; paintMode(); };
+            optUncomp.onclick = () => { compensated = false; paintMode(); };
+            cancelBtn.onclick = closeModal;
+            modal.onclick = (e) => { if (e.target === modal) closeModal(); };
+            confirmBtn.onclick = async () => {
+                const parsed = Number(String(amountInput?.value || '0').replace(',', '.'));
+                const amountEur = Number.isFinite(parsed) && parsed >= 0 ? round2(parsed) : 0;
+                closeModal();
+                await resolveLostInTransitVintedSale(ev, compensated, amountEur);
+            };
+
+            modal.classList.remove('hidden');
+        }
+
+        async function resolveLostInTransitVintedSale(ev, compensated, amountEur) {
+            const refs = Array.isArray(ev.matchedRefs) ? ev.matchedRefs : [];
+            if (!refs.length) return;
+            const matchedGarments = refs.map(r => adminState.garments.find(g => g.ref === r)).filter(Boolean);
+            const totalBase = matchedGarments.reduce((acc, g) => acc + Number(g.soldPriceEur || g.priceEur || 0), 0);
+            let accAmount = 0;
+
+            const updates = refs.map((ref, idx) => {
+                if (!compensated) {
+                    return {
+                        ref,
+                        status: 'OCULTA',
+                        soldPriceEur: 0,
+                        vintedSaleStage: 'LOST_UNCOMPENSATED',
+                        vintedDeliveryEstimate: 'Perdido en tránsito (sin indemnización)',
+                        completedAt: ev.soldAt || new Date().toISOString(),
+                        syncSource: 'VINTED_LOST_UNCOMPENSATED'
+                    };
+                }
+                let refAmount = amountEur;
+                if (refs.length > 1) {
+                    const g = matchedGarments.find(x => x.ref === ref);
+                    const gBase = Number(g?.soldPriceEur || g?.priceEur || 0);
+                    if (idx === refs.length - 1) {
+                        refAmount = round2(Math.max(0, amountEur - accAmount));
+                    } else if (totalBase > 0) {
+                        refAmount = round2((gBase / totalBase) * amountEur);
+                        accAmount = round2(accAmount + refAmount);
+                    } else {
+                        refAmount = round2(amountEur / refs.length);
+                        accAmount = round2(accAmount + refAmount);
+                    }
+                }
+                return {
+                    ref,
+                    status: 'VENDIDA',
+                    soldPriceEur: refAmount,
+                    vintedSaleStage: 'LOST_COMPENSATED',
+                    vintedDeliveryEstimate: 'Perdido en tránsito (indemnizado)',
+                    completedAt: ev.soldAt || new Date().toISOString(),
+                    syncSource: 'VINTED_LOST_COMPENSATED'
+                };
+            });
+
+            try {
+                toast(`Resolviendo paquete perdido para ${refs.join(', ')}...`);
+                await callAdminApi('bulk_update_garments', { updates });
+
+                const prev = Array.isArray(adminState.config?.vintedSyncConfig?.ignoredEventKeys)
+                    ? adminState.config.vintedSyncConfig.ignoredEventKeys
+                    : [];
+                const merged = [...new Set([...prev, ...(ev.eventKeys || [ev.eventKey])])];
+                await callAdminApi('save_config', {
+                    onlySyncConfig: true,
+                    vintedSyncConfig: { ignoredEventKeys: merged }
+                });
+                if (!adminState.config.vintedSyncConfig) adminState.config.vintedSyncConfig = {};
+                adminState.config.vintedSyncConfig.ignoredEventKeys = merged;
+
+                adminState.vintedSync.events = (adminState.vintedSync.events || []).filter(e => e.eventKey !== ev.eventKey);
+                adminState.vintedSync.selectedKeys.delete(ev.eventKey);
+                await persistVintedSyncQueueToConfig('MANUAL');
+
+                toast(compensated
+                    ? `📦 Resuelto como Perdido · Indemnizado (${amountEur.toFixed(2).replace('.', ',')} €): ${refs.join(', ')}.`
+                    : `🚫 Archivado como Perdido sin indemnización (0,00 €): ${refs.join(', ')}.`);
                 await loadDashboard();
                 renderVintedSyncModal();
             } catch (err) {
@@ -16738,6 +16944,9 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
                     return 'Anula la venta cancelada en Vinted y devuelve la prenda del catálogo a DISPONIBLE para futuras ventas.';
                 }
                 return 'Úsalo si ya se reembolsó o devolvió: limpia la venta fallida, silencia sus correos y devuelve la prenda a DISPONIBLE.';
+            }
+            if (el.hasAttribute('data-sync-lost-transit')) {
+                return 'Resuelve un paquete perdido en tránsito: ciérralo como VENDIDA (indemnizado por Vinted) o archívalo como OCULTA (0,00 € sin indemnización) sin devolverlo al catálogo.';
             }
             if (el.hasAttribute('data-sync-cancel-hide')) {
                 const txt = (el.textContent || '').toLowerCase();
@@ -21794,12 +22003,18 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
 
             const unitCosts = vRound2(soldRows.reduce((s, g) => s + Number(g.costEur || 0), 0));
             const extraCosts = vRound2(soldRows.reduce((s, g) => s + Number(g.extraExpenseEur || 0), 0));
+            const lostUncompRows = garments.filter(g => {
+                if (String(g.status || '').toUpperCase() !== 'OCULTA' || g.vintedSaleStage !== 'LOST_UNCOMPENSATED') return false;
+                const d = String(g.completedAt || g.soldAt || g.updatedAt || '').slice(0, 4);
+                return d === String(year);
+            });
+            const lostUncompCosts = vRound2(lostUncompRows.reduce((s, g) => s + Number(g.costEur || 0) + Number(g.extraExpenseEur || 0), 0));
             const yearExpenses = globalExpenses.filter(e => String(e.date || '').startsWith(String(year)));
             const globalExpTotal = vRound2(yearExpenses.reduce((s, e) => s + Number(e.amountEur || 0), 0));
             const invAll = Array.isArray(ins?.invoicesAudit?.records) ? ins.invoicesAudit.records : [];
             const yearInvReturns = vRound2(invAll.filter(r => r.category === 'DEVOLUCION' && String(r.date || '').startsWith(String(year))).reduce((s, r) => s + Number(r.totalEur || 0), 0));
             const yearInvPromos = vRound2(invAll.filter(r => r.category === 'PROMO' && String(r.date || '').startsWith(String(year))).reduce((s, r) => s + Number(r.totalEur || 0), 0));
-            const totalExpenses = vRound2(unitCosts + extraCosts + globalExpTotal + yearInvReturns + yearInvPromos);
+            const totalExpenses = vRound2(unitCosts + extraCosts + lostUncompCosts + globalExpTotal + yearInvReturns + yearInvPromos);
             const netProfit = vRound2(totalIncome - totalExpenses);
 
             const payAll = Array.isArray(ins?.payouts?.recent) ? ins.payouts.recent : [];
@@ -21826,7 +22041,7 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
                 year, isYearClosed, isReconciled, isDefinitive, cutDate, daysLeft,
                 soldRows, yearExpenses, yearPayouts, monthly, officialYr,
                 incomeVinted, incomeOther, totalIncome,
-                unitCosts, extraCosts, globalExpTotal, yearInvReturns, yearInvPromos, totalExpenses, netProfit,
+                unitCosts, extraCosts, lostUncompCosts, globalExpTotal, yearInvReturns, yearInvPromos, totalExpenses, netProfit,
                 payoutsTotal, walletAvailable: Number(ins?.payouts?.walletAvailableEur || 0), walletPending: Number(ins?.payouts?.walletPendingEur || 0),
                 dac7Exceeded: soldRows.length >= 30 || totalIncome >= 2000
             };
