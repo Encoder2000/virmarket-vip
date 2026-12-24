@@ -1697,12 +1697,12 @@
                                     <span>Periodo ERP:</span>
                                 </span>
                                 <select id="erpFilterPeriod" aria-label="Filtrar ERP por periodo" class="px-3 py-1.5 rounded-xl bg-obsidian-elevated border border-zinc-700 hover:border-acid text-xs font-mono text-white focus:outline-none focus:border-acid cursor-pointer">
-                                    <option value="ALL" selected>Todo el Historial</option>
+                                    <option value="ALL">Todo el Historial</option>
                                     <option value="TODAY">Hoy</option>
                                     <option value="7DAYS">Últimos 7 días</option>
                                     <option value="THIS_MONTH">Este Mes</option>
                                     <option value="LAST_MONTH">Mes Anterior</option>
-                                    <option value="THIS_YEAR">Este Año</option>
+                                    <option value="THIS_YEAR" selected>Este Año</option>
                                     <option value="CUSTOM">Rango de Fechas...</option>
                                 </select>
                                 <button type="button" id="erpTopResetFiltersBtn" class="hidden px-2.5 py-1.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/40 text-[11px] font-mono font-semibold text-rose-300 transition-colors" title="Restablecer todos los filtros activos">
@@ -4865,7 +4865,7 @@
             contacts: [],
             registroFilters: {
                 search: '',
-                period: 'ALL',
+                period: 'THIS_YEAR',
                 dateFrom: '',
                 dateTo: '',
                 dropId: 'ALL',
@@ -9797,7 +9797,7 @@
 
             // Badge indicador de filtros activos
             const isFiltering = adminState.registroFilters.search ||
-                adminState.registroFilters.period !== 'ALL' ||
+                adminState.registroFilters.period !== 'THIS_YEAR' ||
                 adminState.registroFilters.dropId !== 'ALL' ||
                 adminState.registroFilters.status !== 'ALL' ||
                 adminState.registroFilters.channel !== 'ALL' ||
@@ -12109,6 +12109,7 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
             if (!wrap) return;
             const f = adminState.registroFilters || {};
             const periodNames = {
+                ALL: 'Todo el Historial',
                 TODAY: 'Hoy',
                 '7DAYS': 'Últimos 7 días',
                 THIS_MONTH: 'Este Mes',
@@ -12116,7 +12117,7 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
                 THIS_YEAR: 'Este Año'
             };
             const chips = [];
-            if (f.period && f.period !== 'ALL') {
+            if (f.period && f.period !== 'THIS_YEAR') {
                 const activeYm = getActiveErpMonthKey();
                 const pLabel = activeYm || periodNames[f.period] || `${f.dateFrom || '…'} → ${f.dateTo || '…'}`;
                 chips.push({ key: 'period', label: `Periodo: ${pLabel}` });
@@ -12132,7 +12133,7 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
             if (topResetBtn) topResetBtn.classList.toggle('hidden', chips.length === 0);
 
             if (chips.length === 0) {
-                wrap.innerHTML = '<span class="text-[11px] font-mono text-zinc-500">Mostrando todo el historial</span>';
+                wrap.innerHTML = '<span class="text-[11px] font-mono text-zinc-500">Mostrando este año</span>';
                 return;
             }
             wrap.innerHTML = chips.map(ch => `
@@ -12146,11 +12147,11 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
                 btn.addEventListener('click', () => {
                     const key = btn.getAttribute('data-clear-erp-filter');
                     if (key === 'period') {
-                        adminState.registroFilters.period = 'ALL';
+                        adminState.registroFilters.period = 'THIS_YEAR';
                         adminState.registroFilters.dateFrom = '';
                         adminState.registroFilters.dateTo = '';
                         const pSel = document.getElementById('erpFilterPeriod');
-                        if (pSel) pSel.value = 'ALL';
+                        if (pSel) pSel.value = 'THIS_YEAR';
                         document.getElementById('erpCustomDateRow')?.classList.add('hidden');
                         const dFrom = document.getElementById('erpDateFrom');
                         if (dFrom) dFrom.value = '';
@@ -12176,11 +12177,11 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
             const m = /^(\d{4})-(\d{2})$/.exec(String(ym || '').trim());
             if (!m) return;
             if (getActiveErpMonthKey() === ym) {
-                adminState.registroFilters.period = 'ALL';
+                adminState.registroFilters.period = 'THIS_YEAR';
                 adminState.registroFilters.dateFrom = '';
                 adminState.registroFilters.dateTo = '';
                 const pSel = document.getElementById('erpFilterPeriod');
-                if (pSel) pSel.value = 'ALL';
+                if (pSel) pSel.value = 'THIS_YEAR';
                 const cRow = document.getElementById('erpCustomDateRow');
                 if (cRow) cRow.classList.add('hidden');
                 const dFrom = document.getElementById('erpDateFrom');
@@ -12189,7 +12190,7 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
                 if (dTo) dTo.value = '';
                 renderActiveSubView();
                 renderFinanzasDac7Panel();
-                toast('✓ Filtro mensual desactivado (Todo el Historial)');
+                toast('✓ Filtro mensual desactivado (Este Año)');
                 return;
             }
             const yr = Number(m[1]);
@@ -13663,7 +13664,7 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
         document.getElementById('erpResetFiltersBtn')?.addEventListener('click', () => {
             adminState.registroFilters = {
                 search: '',
-                period: 'ALL',
+                period: 'THIS_YEAR',
                 dateFrom: '',
                 dateTo: '',
                 dropId: 'ALL',
@@ -13680,7 +13681,7 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
             const sIn = document.getElementById('erpFilterSearch');
             if (sIn) sIn.value = '';
             const pSel = document.getElementById('erpFilterPeriod');
-            if (pSel) pSel.value = 'ALL';
+            if (pSel) pSel.value = 'THIS_YEAR';
             const cRow = document.getElementById('erpCustomDateRow');
             if (cRow) cRow.classList.add('hidden');
             const dFrom = document.getElementById('erpDateFrom');
