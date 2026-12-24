@@ -872,6 +872,13 @@
             transform: translateY(0);
             visibility: visible;
         }
+        .vm-global-tooltip.is-touch-card {
+            pointer-events: auto;
+            max-width: min(320px, calc(100vw - 20px));
+            font-size: 12.5px;
+            padding: 10px 13px;
+            cursor: pointer;
+        }
         html.theme-light .vm-global-tooltip {
             background-color: #FFFFFF;
             color: #0F172A;
@@ -16512,9 +16519,13 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
             if (!wrap || !select || !popover) return;
 
             const isFineHover = () => window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+            const isSelectOpen = () => {
+                try { return select.matches(':open'); } catch (e) { return false; }
+            };
             let pinnedOpen = false;
 
             const show = (anchorEl) => {
+                if (isSelectOpen()) return;
                 popover.classList.remove('hidden');
                 clampFixedPopoverToViewport(popover, anchorEl || select);
                 if (guideBtn) guideBtn.setAttribute('aria-expanded', 'true');
@@ -16526,18 +16537,22 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
             };
 
             wrap.addEventListener('mouseenter', () => {
-                if (isFineHover()) show(select);
+                if (isFineHover() && !isSelectOpen()) show(select);
             });
             wrap.addEventListener('mouseleave', () => {
                 if (isFineHover() && !pinnedOpen) hide();
             });
-            select.addEventListener('focusin', () => {
-                if (isFineHover()) show(select);
+            select.addEventListener('pointerdown', hide);
+            select.addEventListener('mousedown', hide);
+            select.addEventListener('click', hide);
+            select.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+                    hide();
+                }
             });
             select.addEventListener('focusout', () => {
                 if (!pinnedOpen) hide();
             });
-            select.addEventListener('mousedown', hide);
             select.addEventListener('change', () => {
                 hide();
                 updateExpenseCategoryHint();
@@ -17521,7 +17536,7 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
                 tipEl.style.top = '0px';
                 const tipRect = tipEl.getBoundingClientRect();
                 const margin = 10;
-                const gap = 8;
+                const gap = isFineHover() ? 8 : 14;
 
                 let left = rect.left + (rect.width / 2) - (tipRect.width / 2);
                 left = Math.max(margin, Math.min(left, window.innerWidth - tipRect.width - margin));
@@ -17560,10 +17575,16 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
                 }
                 activeTarget = target;
                 tipEl.textContent = text;
+                tipEl.classList.toggle('is-touch-card', !isFineHover());
                 positionTip(activeTarget);
                 tipEl.classList.add('is-visible');
                 return true;
             }
+
+            tipEl.addEventListener('click', (e) => {
+                e.stopPropagation();
+                hideTip();
+            });
 
             function scheduleTip(target) {
                 if (!target) return;
@@ -17587,9 +17608,11 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
                 }, 280);
             }
 
+            const TIP_SELECTOR = 'button, a, select, input, [data-vm-tip], [title], [data-native-tip]';
+
             document.addEventListener('mouseover', (e) => {
                 if (!isFineHover()) return;
-                const candidate = e.target && e.target.closest ? e.target.closest('button, a, [data-vm-tip], [title], [data-native-tip]') : null;
+                const candidate = e.target && e.target.closest ? e.target.closest(TIP_SELECTOR) : null;
                 if (!candidate) {
                     hideTip();
                     return;
@@ -17606,11 +17629,11 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
                 hideTip();
             });
 
-            // Soporte táctil: mantener pulsado (long-press) para consultar ayudas sin disparar el botón
+            // Soporte táctil: mantener pulsado (~450 ms) para consultar ayudas sin disparar el botón
             document.addEventListener('touchstart', (e) => {
                 if (isFineHover() || touchInspectMode) return;
-                const candidate = e.target && e.target.closest ? e.target.closest('button, a, [data-vm-tip], [title], [data-native-tip]') : null;
-                if (!candidate || candidate.closest('.kpi-info-btn') || candidate.id === 'expenseCategoryGuideBtn' || candidate.id === 'vmTouchInspectExitBtn') {
+                const candidate = e.target && e.target.closest ? e.target.closest(TIP_SELECTOR) : null;
+                if (!candidate || candidate.closest('.kpi-info-btn') || candidate.id === 'expenseCategoryGuideBtn' || candidate.id === 'vmTouchInspectExitBtn' || candidate.id === 'vmGlobalTooltip') {
                     return;
                 }
                 if (e.touches.length !== 1) return;
@@ -17620,9 +17643,9 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
                 longPressTimer = setTimeout(() => {
                     longPressTimer = null;
                     if (showTipNow(candidate)) {
-                        suppressNextClickUntil = Date.now() + 700;
+                        suppressNextClickUntil = Date.now() + 800;
                     }
-                }, 420);
+                }, 450);
             }, { passive: true });
 
             document.addEventListener('touchmove', (e) => {
@@ -17642,7 +17665,13 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
                 }
             }, { passive: true });
 
-            // Captura de clics en modo táctil: modo consulta o toque simple en etiquetas informativas no interactivas
+            document.addEventListener('contextmenu', (e) => {
+                if (!isFineHover() && (longPressTimer || Date.now() < suppressNextClickUntil || touchInspectMode)) {
+                    e.preventDefault();
+                }
+            }, true);
+
+            // Captura de clics en modo táctil: modo consulta o toque simple en etiquetas/textos informativos no interactivos
             document.addEventListener('click', (e) => {
                 if (Date.now() < suppressNextClickUntil) {
                     e.preventDefault();
@@ -17652,11 +17681,11 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
                 if (isFineHover()) return;
 
                 const targetEl = e.target;
-                if (targetEl && targetEl.closest && (targetEl.closest('#tooltipToggleBtn') || targetEl.closest('#vmTouchInspectBanner') || targetEl.closest('.kpi-info-btn') || targetEl.closest('#expenseCategoryGuideBtn'))) {
+                if (targetEl && targetEl.closest && (targetEl.closest('#vmGlobalTooltip') || targetEl.closest('#tooltipToggleBtn') || targetEl.closest('#vmTouchInspectBanner') || targetEl.closest('.kpi-info-btn') || targetEl.closest('#expenseCategoryGuideBtn'))) {
                     return;
                 }
 
-                const candidate = targetEl && targetEl.closest ? targetEl.closest('button, a, [data-vm-tip], [title], [data-native-tip]') : null;
+                const candidate = targetEl && targetEl.closest ? targetEl.closest(TIP_SELECTOR) : null;
                 if (touchInspectMode) {
                     if (candidate) {
                         e.preventDefault();
@@ -17668,7 +17697,9 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
                     return;
                 }
 
-                if (candidate && candidate.hasAttribute('data-vm-tip') && !candidate.matches('button, a, input, select, textarea')) {
+                const hasExplicitTip = candidate && (candidate.hasAttribute('data-vm-tip') || candidate.hasAttribute('title') || candidate.hasAttribute('data-native-tip'));
+                const isInteractive = candidate && (candidate.matches('button, a, input, select, textarea') || candidate.closest('button, a, input, select, textarea'));
+                if (hasExplicitTip && !isInteractive) {
                     e.preventDefault();
                     e.stopPropagation();
                     if (activeTarget === candidate && tipEl.classList.contains('is-visible')) {
@@ -17684,7 +17715,9 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
                 }
             }, true);
 
-            document.addEventListener('mousedown', hideTip, true);
+            document.addEventListener('mousedown', () => {
+                if (isFineHover()) hideTip();
+            }, true);
             document.addEventListener('scroll', hideTip, true);
             window.addEventListener('resize', () => {
                 syncToggleUi();
