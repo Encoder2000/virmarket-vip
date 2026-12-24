@@ -749,7 +749,7 @@
             position: fixed;
             z-index: 9999;
             pointer-events: none;
-            max-width: 310px;
+            max-width: min(310px, calc(100vw - 20px));
             padding: 8px 11px;
             border-radius: 10px;
             font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
@@ -776,6 +776,58 @@
             border: 1px solid #CBD5E1;
             box-shadow: 0 12px 28px -4px rgba(15, 23, 42, 0.16);
         }
+        .vm-touch-inspect-banner {
+            position: fixed;
+            left: 50%;
+            bottom: max(12px, env(safe-area-inset-bottom));
+            transform: translateX(-50%);
+            z-index: 9998;
+            display: none;
+            align-items: center;
+            gap: 10px;
+            max-width: calc(100vw - 20px);
+            padding: 8px 12px;
+            border-radius: 9999px;
+            background-color: rgba(24, 24, 27, 0.96);
+            color: #F4F4F5;
+            border: 1px solid rgba(163, 230, 53, 0.55);
+            box-shadow: 0 12px 28px -4px rgba(0, 0, 0, 0.55);
+            font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+            font-size: 12px;
+            line-height: 1.3;
+        }
+        .vm-touch-inspect-banner.is-visible {
+            display: inline-flex;
+        }
+        .vm-touch-inspect-exit {
+            border: 0;
+            border-radius: 9999px;
+            padding: 4px 10px;
+            background: #A3E635;
+            color: #09090B;
+            font-size: 11px;
+            font-weight: 700;
+            white-space: nowrap;
+            cursor: pointer;
+        }
+        html.theme-light .vm-touch-inspect-banner {
+            background-color: rgba(255, 255, 255, 0.97);
+            color: #0F172A;
+            border: 1px solid #84CC16;
+            box-shadow: 0 12px 28px -4px rgba(15, 23, 42, 0.18);
+        }
+        html.theme-light #expenseCategoryGuidePopover {
+            background-color: #FFFFFF !important;
+            border-color: #CBD5E1 !important;
+            color: #0F172A !important;
+            box-shadow: 0 12px 28px -4px rgba(15, 23, 42, 0.16) !important;
+        }
+        html.theme-light #expenseCategoryGuidePopover p {
+            color: #334155 !important;
+        }
+        html.theme-light #expenseCategoryGuidePopover .border-zinc-800 {
+            border-color: #E2E8F0 !important;
+        }
         .kpi-info-wrap {
             position: relative;
             display: inline-flex;
@@ -799,6 +851,13 @@
             cursor: pointer;
             transition: all 0.15s ease;
         }
+        @media (pointer: coarse) {
+            .kpi-info-btn {
+                width: 20px;
+                height: 20px;
+                font-size: 11px;
+            }
+        }
         .kpi-info-btn:hover,
         .kpi-info-btn:focus-visible,
         .kpi-info-wrap.is-open .kpi-info-btn {
@@ -813,6 +872,7 @@
             top: calc(100% + 6px);
             right: 0;
             width: 225px;
+            max-width: calc(100vw - 20px);
             padding: 8px 10px;
             border-radius: 10px;
             background: #18181b;
@@ -4367,17 +4427,31 @@
                         <label class="block font-mono text-[10px] text-zinc-400 mb-1">Concepto</label>
                         <input type="text" id="expenseConceptInput" aria-label="Concepto del gasto" placeholder="Ej. Paca Invierno 50 prendas, 100 sobres..." required class="w-full px-2.5 py-1.5 rounded-lg bg-obsidian border border-zinc-700 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-amber-400">
                     </div>
-                    <div>
-                        <label class="block font-mono text-[10px] text-zinc-400 mb-1">Categoría</label>
-                        <select id="expenseCategoryInput" aria-label="Categoría del gasto" class="w-full px-2.5 py-1.5 rounded-lg bg-obsidian border border-zinc-700 text-xs font-mono text-white focus:outline-none focus:border-amber-400">
+                    <div id="expenseCategoryWrap" class="relative">
+                        <label for="expenseCategoryInput" class="flex items-center gap-1.5 font-mono text-[10px] text-zinc-400 mb-1">
+                            <span>Categoría</span>
+                            <button type="button" id="expenseCategoryGuideBtn" aria-label="Ver qué gastos engloba cada categoría" aria-expanded="false" aria-controls="expenseCategoryGuidePopover" class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-300 hover:bg-amber-400 hover:text-obsidian text-[11px] font-bold transition-colors cursor-pointer">ⓘ</button>
+                        </label>
+                        <select id="expenseCategoryInput" aria-label="Categoría del gasto" aria-describedby="expenseCategoryHint" class="w-full px-2.5 py-1.5 rounded-lg bg-obsidian border border-zinc-700 text-xs font-mono text-white focus:outline-none focus:border-amber-400">
                             <option value="PACA">Paca / Stock</option>
                             <option value="PACKAGING">Packaging</option>
                             <option value="ENVIO">Envío</option>
                             <option value="DEVOLUCION_VINTED">Devolución Vinted</option>
+                            <option value="SERVICIOS">Servicios / Asesoría</option>
                             <option value="OTROS">Otros</option>
                         </select>
+                        <div id="expenseCategoryGuidePopover" role="tooltip" style="max-width: calc(100vw - 20px);" class="hidden fixed z-[70] w-72 sm:w-80 p-3 rounded-xl bg-obsidian-card border border-amber-400/50 shadow-2xl text-[11px] leading-relaxed space-y-1.5">
+                            <div class="font-mono text-[10px] uppercase tracking-wider text-amber-300 font-bold border-b border-zinc-800 pb-1">Guía rápida de categorías</div>
+                            <p class="text-zinc-300"><strong class="text-amber-300">Paca / Stock:</strong> Compra de pacas, lotes de ropa o mercancía para revender.</p>
+                            <p class="text-zinc-300"><strong class="text-sky-300">Packaging:</strong> Sobres, bolsas de envío, etiquetas térmicas, precinto o cajas.</p>
+                            <p class="text-zinc-300"><strong class="text-emerald-300">Envío:</strong> Portes de compra de pacas o envíos pagados de tu bolsillo (fuera de Vinted).</p>
+                            <p class="text-zinc-300"><strong class="text-rose-300">Devolución Vinted:</strong> Costes o ajustes por devoluciones/reembolsos en Vinted.</p>
+                            <p class="text-zinc-300"><strong class="text-indigo-300">Servicios / Asesoría:</strong> Asesoría fiscal, gestoría, hosting, dominios, software o cuotas.</p>
+                            <p class="text-zinc-300"><strong class="text-zinc-200">Otros:</strong> Gastos puntuales o extraordinarios que no encajan en las anteriores.</p>
+                        </div>
                     </div>
                 </div>
+                <p id="expenseCategoryHint" class="text-[11px] text-zinc-400 font-mono leading-snug"></p>
                 <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5 items-end">
                     <div>
                         <label class="block font-mono text-[10px] text-zinc-400 mb-1">Importe Total (€)</label>
@@ -16293,6 +16367,108 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
         // ======================== LIBRO DE PACAS & GASTOS GLOBALES ========================
         let editingGlobalExpenseId = null;
 
+        const EXPENSE_CATEGORY_DESCRIPTIONS = {
+            PACA: 'Paca / Stock: compra de pacas, lotes de ropa o mercancía para revender.',
+            PACKAGING: 'Packaging: sobres, bolsas de envío, etiquetas térmicas, precinto o cajas.',
+            ENVIO: 'Envío: portes de compra de pacas o envíos pagados de tu bolsillo (fuera de Vinted).',
+            DEVOLUCION_VINTED: 'Devolución Vinted: costes o ajustes por devoluciones/reembolsos en Vinted.',
+            SERVICIOS: 'Servicios / Asesoría: asesoría fiscal, gestoría, hosting, dominios, software o cuotas.',
+            OTROS: 'Otros: gastos puntuales o extraordinarios que no encajan en las anteriores.'
+        };
+
+        function updateExpenseCategoryHint() {
+            const catInput = document.getElementById('expenseCategoryInput');
+            const hintEl = document.getElementById('expenseCategoryHint');
+            if (!catInput || !hintEl) return;
+            hintEl.textContent = EXPENSE_CATEGORY_DESCRIPTIONS[catInput.value] || '';
+        }
+
+        function clampFixedPopoverToViewport(popover, anchor) {
+            if (!popover || !anchor) return;
+            const margin = 10;
+            const gap = 8;
+            const rect = anchor.getBoundingClientRect();
+            popover.style.left = '0px';
+            popover.style.top = '0px';
+            const popRect = popover.getBoundingClientRect();
+            let left = rect.right - popRect.width;
+            left = Math.max(margin, Math.min(left, window.innerWidth - popRect.width - margin));
+            let top = rect.bottom + gap;
+            if (top + popRect.height > window.innerHeight - margin) {
+                const above = rect.top - popRect.height - gap;
+                top = above >= margin ? above : Math.max(margin, window.innerHeight - popRect.height - margin);
+            }
+            popover.style.left = `${Math.round(left)}px`;
+            popover.style.top = `${Math.round(top)}px`;
+        }
+
+        function bindExpenseCategoryGuide() {
+            const wrap = document.getElementById('expenseCategoryWrap');
+            const select = document.getElementById('expenseCategoryInput');
+            const guideBtn = document.getElementById('expenseCategoryGuideBtn');
+            const popover = document.getElementById('expenseCategoryGuidePopover');
+            if (!wrap || !select || !popover) return;
+
+            const isFineHover = () => window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+            let pinnedOpen = false;
+
+            const show = (anchorEl) => {
+                popover.classList.remove('hidden');
+                clampFixedPopoverToViewport(popover, anchorEl || select);
+                if (guideBtn) guideBtn.setAttribute('aria-expanded', 'true');
+            };
+            const hide = () => {
+                pinnedOpen = false;
+                popover.classList.add('hidden');
+                if (guideBtn) guideBtn.setAttribute('aria-expanded', 'false');
+            };
+
+            wrap.addEventListener('mouseenter', () => {
+                if (isFineHover()) show(select);
+            });
+            wrap.addEventListener('mouseleave', () => {
+                if (isFineHover() && !pinnedOpen) hide();
+            });
+            select.addEventListener('focusin', () => {
+                if (isFineHover()) show(select);
+            });
+            select.addEventListener('focusout', () => {
+                if (!pinnedOpen) hide();
+            });
+            select.addEventListener('mousedown', hide);
+            select.addEventListener('change', () => {
+                hide();
+                updateExpenseCategoryHint();
+            });
+
+            if (guideBtn) {
+                guideBtn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    if (!popover.classList.contains('hidden') && pinnedOpen) {
+                        hide();
+                    } else {
+                        pinnedOpen = true;
+                        show(guideBtn);
+                    }
+                });
+            }
+
+            document.addEventListener('click', (e) => {
+                if (!popover.classList.contains('hidden') && !wrap.contains(e.target)) {
+                    hide();
+                }
+            });
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && !popover.classList.contains('hidden')) hide();
+            });
+            window.addEventListener('resize', () => {
+                if (!popover.classList.contains('hidden')) clampFixedPopoverToViewport(popover, pinnedOpen && guideBtn ? guideBtn : select);
+            });
+            updateExpenseCategoryHint();
+        }
+        bindExpenseCategoryGuide();
+
         function resetGlobalExpenseForm() {
             editingGlobalExpenseId = null;
             const heading = document.getElementById('expenseFormHeading');
@@ -16315,6 +16491,7 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
             if (cInput) cInput.value = '';
             const catInput = document.getElementById('expenseCategoryInput');
             if (catInput) catInput.value = 'PACA';
+            updateExpenseCategoryHint();
             const aInput = document.getElementById('expenseAmountInput');
             if (aInput) aInput.value = '';
             const nInput = document.getElementById('expenseNotesInput');
@@ -16329,6 +16506,7 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
             if (dInput && !dInput.value) {
                 dInput.value = new Date().toISOString().slice(0, 10);
             }
+            updateExpenseCategoryHint();
             renderGlobalExpensesTable();
             safeCreateIcons();
         }
@@ -16362,6 +16540,7 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
                 if (x.category === 'PACKAGING') catBadge = '<span class="px-1.5 py-0.5 rounded font-mono text-[9px] font-bold bg-sky-500/20 text-sky-300">PACKAGING</span>';
                 else if (x.category === 'ENVIO') catBadge = '<span class="px-1.5 py-0.5 rounded font-mono text-[9px] font-bold bg-emerald-500/20 text-emerald-300">ENVÍO</span>';
                 else if (x.category === 'DEVOLUCION_VINTED') catBadge = '<span class="px-1.5 py-0.5 rounded font-mono text-[9px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/30">DEVOLUCIÓN</span>';
+                else if (x.category === 'SERVICIOS') catBadge = '<span class="px-1.5 py-0.5 rounded font-mono text-[9px] font-bold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">SERVICIOS</span>';
                 else if (x.category === 'OTROS') catBadge = '<span class="px-1.5 py-0.5 rounded font-mono text-[9px] font-bold bg-zinc-800 text-zinc-400">OTROS</span>';
 
                 const isEditingRow = x.id === editingGlobalExpenseId;
@@ -16401,6 +16580,7 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
                     if (dInput) dInput.value = item.date || '';
                     if (cInput) cInput.value = item.concept || '';
                     if (catInput) catInput.value = item.category || 'PACA';
+                    updateExpenseCategoryHint();
                     if (aInput) aInput.value = item.amountEur !== undefined ? String(item.amountEur) : '';
                     if (nInput) nInput.value = item.notes || '';
                     const heading = document.getElementById('expenseFormHeading');
@@ -17138,20 +17318,43 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
                 tipEl.className = 'vm-global-tooltip';
                 document.body.appendChild(tipEl);
             }
+            let touchBannerEl = document.getElementById('vmTouchInspectBanner');
+            if (!touchBannerEl) {
+                touchBannerEl = document.createElement('div');
+                touchBannerEl.id = 'vmTouchInspectBanner';
+                touchBannerEl.className = 'vm-touch-inspect-banner';
+                touchBannerEl.innerHTML = '<span>Modo Ayuda activo: toca cualquier botón para ver qué hace</span><button type="button" id="vmTouchInspectExitBtn" class="vm-touch-inspect-exit">Salir</button>';
+                document.body.appendChild(touchBannerEl);
+            }
             const toggleBtn = document.getElementById('tooltipToggleBtn');
+            const isFineHover = () => window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
             let tooltipsEnabled = true;
+            let touchInspectMode = false;
             try {
                 tooltipsEnabled = localStorage.getItem('vm_tooltips_enabled') !== '0';
             } catch (e) {}
 
             function syncToggleUi() {
                 if (!toggleBtn) return;
-                toggleBtn.setAttribute('aria-pressed', tooltipsEnabled ? 'true' : 'false');
-                if (tooltipsEnabled) {
-                    toggleBtn.innerHTML = `<i aria-hidden="true" data-lucide="help-circle" class="w-3.5 h-3.5 text-acid"></i><span id="tooltipToggleLabel" class="hidden lg:inline">Ayuda ON</span>`;
+                const fine = isFineHover();
+                if (!fine) {
+                    toggleBtn.setAttribute('aria-pressed', touchInspectMode ? 'true' : 'false');
+                    toggleBtn.classList.toggle('border-acid', touchInspectMode);
+                    toggleBtn.classList.toggle('bg-acid/15', touchInspectMode);
+                    toggleBtn.innerHTML = touchInspectMode
+                        ? `<i aria-hidden="true" data-lucide="help-circle" class="w-3.5 h-3.5 text-acid"></i><span id="tooltipToggleLabel" class="text-[10px] font-bold text-acid">Ayuda</span>`
+                        : `<i aria-hidden="true" data-lucide="help-circle" class="w-3.5 h-3.5 text-zinc-300"></i><span id="tooltipToggleLabel" class="hidden lg:inline">Ayuda</span>`;
+                    touchBannerEl.classList.toggle('is-visible', touchInspectMode);
                 } else {
-                    toggleBtn.innerHTML = `<i aria-hidden="true" data-lucide="help-circle" class="w-3.5 h-3.5 text-zinc-400"></i><span id="tooltipToggleLabel" class="hidden lg:inline text-zinc-400">Ayuda OFF</span>`;
+                    toggleBtn.setAttribute('aria-pressed', tooltipsEnabled ? 'true' : 'false');
+                    toggleBtn.classList.remove('border-acid', 'bg-acid/15');
+                    touchBannerEl.classList.remove('is-visible');
+                    if (tooltipsEnabled) {
+                        toggleBtn.innerHTML = `<i aria-hidden="true" data-lucide="help-circle" class="w-3.5 h-3.5 text-acid"></i><span id="tooltipToggleLabel" class="hidden lg:inline">Ayuda ON</span>`;
+                    } else {
+                        toggleBtn.innerHTML = `<i aria-hidden="true" data-lucide="help-circle" class="w-3.5 h-3.5 text-zinc-400"></i><span id="tooltipToggleLabel" class="hidden lg:inline text-zinc-400">Ayuda OFF</span>`;
+                    }
                 }
                 if (window.lucide && typeof lucide.createIcons === 'function') {
                     lucide.createIcons();
@@ -17161,23 +17364,47 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
             syncToggleUi();
 
             if (toggleBtn) {
-                toggleBtn.addEventListener('click', () => {
+                toggleBtn.addEventListener('click', (e) => {
+                    if (!isFineHover()) {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        touchInspectMode = !touchInspectMode;
+                        syncToggleUi();
+                        if (!touchInspectMode) hideTip();
+                        return;
+                    }
                     tooltipsEnabled = !tooltipsEnabled;
                     try {
                         localStorage.setItem('vm_tooltips_enabled', tooltipsEnabled ? '1' : '0');
-                    } catch (e) {}
+                    } catch (err) {}
                     syncToggleUi();
                     if (!tooltipsEnabled) hideTip();
                 });
             }
 
+            touchBannerEl.querySelector('#vmTouchInspectExitBtn')?.addEventListener('click', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                touchInspectMode = false;
+                syncToggleUi();
+                hideTip();
+            });
+
             let showTimer = null;
+            let longPressTimer = null;
+            let touchStartX = 0;
+            let touchStartY = 0;
+            let suppressNextClickUntil = 0;
             let activeTarget = null;
 
             function hideTip() {
                 if (showTimer) {
                     clearTimeout(showTimer);
                     showTimer = null;
+                }
+                if (longPressTimer) {
+                    clearTimeout(longPressTimer);
+                    longPressTimer = null;
                 }
                 activeTarget = null;
                 tipEl.classList.remove('is-visible');
@@ -17220,10 +17447,25 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
                 }
             }
 
+            function showTipNow(target) {
+                if (!target || !target.isConnected) return false;
+                preserveAndStripNativeTitle(target);
+                const text = resolveDynamicButtonTooltip(target).trim();
+                if (!text) return false;
+                if (showTimer) {
+                    clearTimeout(showTimer);
+                    showTimer = null;
+                }
+                activeTarget = target;
+                tipEl.textContent = text;
+                positionTip(activeTarget);
+                tipEl.classList.add('is-visible');
+                return true;
+            }
+
             function scheduleTip(target) {
                 if (!target) return;
-                // Solo dispositivos con puntero fino y hover real (no táctil móvil)
-                if (window.matchMedia && !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+                if (!isFineHover()) return;
 
                 preserveAndStripNativeTitle(target);
                 if (!tooltipsEnabled && target.id !== 'tooltipToggleBtn') return;
@@ -17244,6 +17486,7 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
             }
 
             document.addEventListener('mouseover', (e) => {
+                if (!isFineHover()) return;
                 const candidate = e.target && e.target.closest ? e.target.closest('button, a, [data-vm-tip], [title], [data-native-tip]') : null;
                 if (!candidate) {
                     hideTip();
@@ -17254,17 +17497,105 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
             });
 
             document.addEventListener('mouseout', (e) => {
-                if (!activeTarget) return;
+                if (!isFineHover() || !activeTarget) return;
                 const related = e.relatedTarget;
                 if (related && activeTarget.contains(related)) return;
                 if (!e.target || !activeTarget.contains(e.target)) return;
                 hideTip();
             });
 
+            // Soporte táctil: mantener pulsado (long-press) para consultar ayudas sin disparar el botón
+            document.addEventListener('touchstart', (e) => {
+                if (isFineHover() || touchInspectMode) return;
+                const candidate = e.target && e.target.closest ? e.target.closest('button, a, [data-vm-tip], [title], [data-native-tip]') : null;
+                if (!candidate || candidate.closest('.kpi-info-btn') || candidate.id === 'expenseCategoryGuideBtn' || candidate.id === 'vmTouchInspectExitBtn') {
+                    return;
+                }
+                if (e.touches.length !== 1) return;
+                touchStartX = e.touches[0].clientX;
+                touchStartY = e.touches[0].clientY;
+                if (longPressTimer) clearTimeout(longPressTimer);
+                longPressTimer = setTimeout(() => {
+                    longPressTimer = null;
+                    if (showTipNow(candidate)) {
+                        suppressNextClickUntil = Date.now() + 700;
+                    }
+                }, 420);
+            }, { passive: true });
+
+            document.addEventListener('touchmove', (e) => {
+                if (!longPressTimer || !e.touches.length) return;
+                const dx = Math.abs(e.touches[0].clientX - touchStartX);
+                const dy = Math.abs(e.touches[0].clientY - touchStartY);
+                if (dx > 10 || dy > 10) {
+                    clearTimeout(longPressTimer);
+                    longPressTimer = null;
+                }
+            }, { passive: true });
+
+            document.addEventListener('touchend', () => {
+                if (longPressTimer) {
+                    clearTimeout(longPressTimer);
+                    longPressTimer = null;
+                }
+            }, { passive: true });
+
+            // Captura de clics en modo táctil: modo consulta o toque simple en etiquetas informativas no interactivas
+            document.addEventListener('click', (e) => {
+                if (Date.now() < suppressNextClickUntil) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    return;
+                }
+                if (isFineHover()) return;
+
+                const targetEl = e.target;
+                if (targetEl && targetEl.closest && (targetEl.closest('#tooltipToggleBtn') || targetEl.closest('#vmTouchInspectBanner') || targetEl.closest('.kpi-info-btn') || targetEl.closest('#expenseCategoryGuideBtn'))) {
+                    return;
+                }
+
+                const candidate = targetEl && targetEl.closest ? targetEl.closest('button, a, [data-vm-tip], [title], [data-native-tip]') : null;
+                if (touchInspectMode) {
+                    if (candidate) {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        showTipNow(candidate);
+                    } else {
+                        hideTip();
+                    }
+                    return;
+                }
+
+                if (candidate && candidate.hasAttribute('data-vm-tip') && !candidate.matches('button, a, input, select, textarea')) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    if (activeTarget === candidate && tipEl.classList.contains('is-visible')) {
+                        hideTip();
+                    } else {
+                        showTipNow(candidate);
+                    }
+                    return;
+                }
+
+                if (activeTarget && (!targetEl || !activeTarget.contains(targetEl))) {
+                    hideTip();
+                }
+            }, true);
+
             document.addEventListener('mousedown', hideTip, true);
             document.addEventListener('scroll', hideTip, true);
+            window.addEventListener('resize', () => {
+                syncToggleUi();
+                if (activeTarget && tipEl.classList.contains('is-visible')) positionTip(activeTarget);
+            });
             document.addEventListener('keydown', (e) => {
-                if (e.key === 'Escape') hideTip();
+                if (e.key === 'Escape') {
+                    hideTip();
+                    if (touchInspectMode) {
+                        touchInspectMode = false;
+                        syncToggleUi();
+                    }
+                }
             });
         }
 
@@ -22190,7 +22521,27 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
         document.getElementById('downloadFiscalSalesCsvBtn')?.addEventListener('click', downloadFiscalSalesCsv);
         document.getElementById('downloadFiscalExpensesCsvBtn')?.addEventListener('click', downloadFiscalExpensesCsv);
 
-        // Tooltips explicativos interactivos (hover/focus en PC + tap en móvil/tablet)
+        // Tooltips explicativos interactivos (hover/focus en PC + tap en móvil/tablet con clamp al viewport)
+        function clampKpiPopover(wrap) {
+            const pop = wrap?.querySelector('.kpi-info-popover');
+            if (!pop) return;
+            pop.style.transform = '';
+            const rect = pop.getBoundingClientRect();
+            if (rect.width === 0) return;
+            const margin = 10;
+            let shiftX = 0;
+            if (rect.left < margin) shiftX = margin - rect.left;
+            else if (rect.right > window.innerWidth - margin) shiftX = (window.innerWidth - margin) - rect.right;
+            if (shiftX !== 0) pop.style.transform = `translateX(${Math.round(shiftX)}px)`;
+        }
+        document.addEventListener('mouseenter', (ev) => {
+            const wrap = ev.target && ev.target.closest ? ev.target.closest('.kpi-info-wrap') : null;
+            if (wrap) requestAnimationFrame(() => clampKpiPopover(wrap));
+        }, true);
+        document.addEventListener('focusin', (ev) => {
+            const wrap = ev.target && ev.target.closest ? ev.target.closest('.kpi-info-wrap') : null;
+            if (wrap) requestAnimationFrame(() => clampKpiPopover(wrap));
+        });
         document.addEventListener('click', (ev) => {
             const btn = ev.target.closest?.('.kpi-info-btn');
             if (btn) {
@@ -22198,17 +22549,32 @@ Al liberarla a DISPONIBLE, volverá al catálogo abierto y el evento se registra
                 ev.stopPropagation();
                 const wrap = btn.closest('.kpi-info-wrap');
                 const wasOpen = wrap?.classList.contains('is-open');
-                document.querySelectorAll('.kpi-info-wrap.is-open').forEach(el => el.classList.remove('is-open'));
-                if (wrap && !wasOpen) wrap.classList.add('is-open');
+                document.querySelectorAll('.kpi-info-wrap.is-open').forEach(el => {
+                    el.classList.remove('is-open');
+                    const p = el.querySelector('.kpi-info-popover');
+                    if (p) p.style.transform = '';
+                });
+                if (wrap && !wasOpen) {
+                    wrap.classList.add('is-open');
+                    requestAnimationFrame(() => clampKpiPopover(wrap));
+                }
                 return;
             }
             if (!ev.target.closest?.('.kpi-info-popover')) {
-                document.querySelectorAll('.kpi-info-wrap.is-open').forEach(el => el.classList.remove('is-open'));
+                document.querySelectorAll('.kpi-info-wrap.is-open').forEach(el => {
+                    el.classList.remove('is-open');
+                    const p = el.querySelector('.kpi-info-popover');
+                    if (p) p.style.transform = '';
+                });
             }
         });
         document.addEventListener('keydown', (ev) => {
             if (ev.key === 'Escape') {
-                document.querySelectorAll('.kpi-info-wrap.is-open').forEach(el => el.classList.remove('is-open'));
+                document.querySelectorAll('.kpi-info-wrap.is-open').forEach(el => {
+                    el.classList.remove('is-open');
+                    const p = el.querySelector('.kpi-info-popover');
+                    if (p) p.style.transform = '';
+                });
             }
         });
     })();
